@@ -35,6 +35,26 @@
 //// - aᵢᵢ : cạnh tranh trong loài (< 0), giữ quần thể không bùng nổ vô hạn
 //// - aᵢⱼ : với mỗi cạnh "p ăn q": a_qp = −β (q bị ăn), a_pq = +ε·β (p lớn lên)
 ////
+//// Hỗ sinh (mutualism, `CauHinh.ho_sinh` = γ > 0): mỗi loài i nhận thêm
+//// lợi ích từ các đối tác j (thụ phấn, phát tán hạt, nấm rễ...), bão hòa
+//// như Holling II để tránh "cuộc truy hoan của lợi ích qua lại" (May 1981):
+////
+////     φ(nhóm) = Σⱼ γᵢⱼ·xⱼ / (1 + h_m · Σⱼ |γᵢⱼ|·xⱼ)      (j trong nhóm)
+////     Mᵢ = sᵢ · φ_bb · (w + φ_khác / 2)   nếu i có đối tác bắt buộc
+////     Mᵢ = sᵢ · φ_khác / 2                nếu không
+////
+//// - φ_bb tính trên các đối tác bắt buộc, φ_khác trên các đối tác còn lại.
+////   Lợi ích phụ nhân với φ_bb: không có thụ phấn thì không có hạt, nên chim
+////   và dơi phát tán hạt cũng không cứu được cây sung.
+//// - γᵢⱼ = γ nếu i được lợi, −γ/5 nếu i bị hại (lan lừa ruồi).
+//// - sᵢ là thang tốc độ của loài: r của thực vật, tỷ lệ chết m của động
+////   vật. Lợi ích của một con hổ không thể nhanh như của một bụi cỏ.
+//// - Loài phụ thuộc bắt buộc: thực vật có rᵢ = −0,1·sᵢ và w = 1 (đủ đối
+////   tác thì về gần r gốc); động vật, nấm có rᵢ = −m và w = 2.
+//// - Loài không bắt buộc giữ r gốc: lợi ích cộng thêm tối đa một nửa thang
+////   tốc độ của nó. Loài chỉ vào lưới qua hỗ sinh mà không
+////   ăn ai trong dữ liệu có r = +m/2 (sống nhờ nguồn ngoài dữ liệu).
+////
 //// Ma trận được lưu dạng THƯA: mỗi loài chỉ giữ danh sách các loài nó tương
 //// tác. Lưới có ~40 loài nhưng chỉ ~70 cạnh, nên cách lưu này nhanh hơn
 //// nhiều so với ma trận đầy đủ 40×40.
@@ -48,6 +68,7 @@ import gleam/order
 import gleam/result
 import gleam/set
 import gleam/string
+import sinh_quyen/cong_sinh.{type QuanHe} as cs
 import sinh_quyen/loai.{TuDuong}
 import sinh_quyen/luoi_thuc_an as lta
 
@@ -71,6 +92,16 @@ pub type Nut {
     /// Phản ứng phụ thuộc tỉ lệ (Arditi–Ginzburg).
     ty_le: Bool,
     bac: Int,
+    /// (chỉ số đối tác j, γᵢⱼ, bắt buộc?): γ > 0 là lợi ích, < 0 là thiệt hại.
+    doi_tac: List(#(Int, Float, Bool)),
+    /// Hệ số bão hòa của lợi ích hỗ sinh.
+    h_ho_sinh: Float,
+    /// sᵢ: thang tốc độ của loài.
+    thang_ho_sinh: Float,
+    /// w: trọng số lợi ích từ đối tác bắt buộc.
+    trong_so_bat_buoc: Float,
+    /// Mã các đối tác mà loài phụ thuộc bắt buộc.
+    can_doi_tac: List(String),
   )
 }
 
@@ -102,6 +133,10 @@ pub type CauHinh {
     /// Phản ứng phụ thuộc tỉ lệ (Arditi–Ginzburg). Cần can_tro_ke_san > 0
     /// và thoi_gian_xu_ly > 0.
     ty_le: Bool,
+    /// γ: lợi ích hỗ sinh trên mỗi đơn vị sinh khối đối tác. 0 = tắt.
+    ho_sinh: Float,
+    /// h_m: bão hòa của lợi ích hỗ sinh (0 = tuyến tính, có thể bùng nổ).
+    bao_hoa_ho_sinh: Float,
   )
 }
 
@@ -119,7 +154,13 @@ pub const mac_dinh = CauHinh(
   nua_tim_kiem: 0.0,
   can_tro_ke_san: 0.0,
   ty_le: False,
+  ho_sinh: 0.0,
+  bao_hoa_ho_sinh: 1.0,
 )
+
+/// Thực vật phụ thuộc bắt buộc: thiếu đối tác thì r = −0,1·r_thực_vật
+/// (không ra hạt, cây già chết dần).
+pub const r_bat_buoc_thuc_vat = -0.1
 
 fn mu(co_so: Float, so_mu: Int) -> Float {
   case so_mu <= 0 {
@@ -156,6 +197,20 @@ pub fn thanh_vien(luoi: lta.Luoi) -> List(String) {
   })
 }
 
+/// Các loài tham gia khi bật hỗ sinh: thành viên lưới thức ăn cùng mọi loài
+/// có quan hệ hỗ trợ.
+pub fn thanh_vien_ho_sinh(luoi: lta.Luoi, qs: List(QuanHe)) -> List(String) {
+  list.flat_map(qs, fn(q) { [q.a, q.b] })
+  |> list.filter(dict.has_key(luoi, _))
+  |> list.append(thanh_vien(luoi))
+  |> set.from_list()
+  |> set.to_list()
+  |> list.sort(fn(a, b) {
+    int.compare(bac(luoi, a), bac(luoi, b))
+    |> order.break_tie(string.compare(a, b))
+  })
+}
+
 /// Dựng hệ GLV từ lưới thức ăn.
 /// `khai_thac`: danh sách (mã loài, cường độ e), trừ thẳng vào rᵢ.
 pub fn dung(
@@ -163,7 +218,24 @@ pub fn dung(
   ch: CauHinh,
   khai_thac: List(#(String, Float)),
 ) -> List(Nut) {
-  let mas = thanh_vien(luoi)
+  dung_ho_sinh(luoi, ch, khai_thac, [])
+}
+
+/// Như `dung`, thêm các quan hệ hỗ sinh khi `ch.ho_sinh > 0`.
+pub fn dung_ho_sinh(
+  luoi: lta.Luoi,
+  ch: CauHinh,
+  khai_thac: List(#(String, Float)),
+  qs: List(QuanHe),
+) -> List(Nut) {
+  let qs = case ch.ho_sinh >. 0.0 {
+    True -> qs
+    False -> []
+  }
+  let mas = case qs {
+    [] -> thanh_vien(luoi)
+    _ -> thanh_vien_ho_sinh(luoi, qs)
+  }
   let chi_so = mas |> list.index_map(fn(m, i) { #(m, i) }) |> dict.from_list()
   let idx = fn(m) {
     let assert Ok(i) = dict.get(chi_so, m)
@@ -172,12 +244,28 @@ pub fn dung(
   list.map(mas, fn(ma) {
     let assert Ok(l) = dict.get(luoi, ma)
     let e = list.key_find(khai_thac, ma) |> result.unwrap(0.0)
-    let #(r, tu_han_che) = case l.che_do_an {
-      TuDuong -> #(ch.r_thuc_vat, 0.0 -. ch.r_thuc_vat /. ch.k_thuc_vat)
-      _ -> {
-        let he_so = mu(ch.giam_chet_theo_bac, bac(luoi, ma) - 2)
-        #(0.0 -. ch.chet *. he_so, 0.0 -. ch.canh_tranh)
-      }
+    let doi = cs.doi_tac(qs, ma)
+    let can_doi_tac =
+      doi
+      |> list.filter(fn(d) { d.can && d.nhan == cs.Loi })
+      |> list.map(fn(d) { d.ma })
+    let bat_buoc = can_doi_tac != []
+    let m = ch.chet *. mu(ch.giam_chet_theo_bac, bac(luoi, ma) - 2)
+    let thuc_vat = l.che_do_an == TuDuong
+    // sᵢ: thang tốc độ; w_bb: trọng số với đối tác bắt buộc.
+    let #(thang, w_bb) = case thuc_vat {
+      True -> #(ch.r_thuc_vat, 1.0)
+      False -> #(m, 2.0)
+    }
+    let #(r, tu_han_che) = case thuc_vat, bat_buoc, l.thuc_an {
+      True, False, _ -> #(ch.r_thuc_vat, 0.0 -. ch.r_thuc_vat /. ch.k_thuc_vat)
+      True, True, _ -> #(
+        r_bat_buoc_thuc_vat *. ch.r_thuc_vat,
+        0.0 -. ch.r_thuc_vat /. ch.k_thuc_vat,
+      )
+      // Chỉ vào lưới qua hỗ sinh, không bắt buộc: sống nhờ nguồn ngoài dữ liệu.
+      False, False, [] -> #(0.5 *. m, 0.0 -. ch.canh_tranh)
+      False, _, _ -> #(0.0 -. m, 0.0 -. ch.canh_tranh)
     }
     // Tổng cường độ săn chia đều cho các con mồi: β_iq = β / n_mồi.
     let moi = l.thuc_an
@@ -193,6 +281,18 @@ pub fn dung(
       can_tro: ch.can_tro_ke_san,
       ty_le: ch.ty_le,
       bac: bac(luoi, ma),
+      doi_tac: list.filter_map(doi, fn(d) {
+        let bb = list.contains(can_doi_tac, d.ma)
+        case d.nhan, dict.get(chi_so, d.ma) {
+          cs.Loi, Ok(j) -> Ok(#(j, ch.ho_sinh, bb))
+          cs.Hai, Ok(j) -> Ok(#(j, 0.0 -. ch.ho_sinh /. 5.0, bb))
+          _, _ -> Error(Nil)
+        }
+      }),
+      h_ho_sinh: ch.bao_hoa_ho_sinh,
+      thang_ho_sinh: thang,
+      trong_so_bat_buoc: w_bb,
+      can_doi_tac:,
     )
   })
 }
@@ -240,6 +340,8 @@ pub type KetQua {
     mau: List(List(Float)),
     /// Chỉ số loài → năm biến mất (giảm dưới ngưỡng).
     mat: Dict(Int, Float),
+    /// Năm một loài vượt `tran_bung_no` (bùng nổ); mô phỏng dừng tại đó.
+    bung_no: option.Option(Float),
   )
 }
 
@@ -263,6 +365,58 @@ fn mau_so(n: Nut, xp: Float, gia_tri: fn(Int) -> Float) -> Float {
   +. n.can_tro
   *. xp
 }
+
+/// Lợi ích hỗ sinh bình quân đầu người Mᵢ của loài `n`.
+fn phi(n: Nut, gia_tri: fn(Int) -> Float, bb: Bool) -> Float {
+  let #(tu, mau) =
+    n.doi_tac
+    |> list.filter(fn(d) { d.2 == bb })
+    |> list.fold(#(0.0, 0.0), fn(acc, d) {
+      let x = gia_tri(d.0)
+      #(acc.0 +. d.1 *. x, acc.1 +. float.absolute_value(d.1) *. x)
+    })
+  tu /. { 1.0 +. n.h_ho_sinh *. mau }
+}
+
+/// Động vật phụ thuộc bắt buộc chỉ tiêu hóa được thức ăn nhờ đối tác (mối
+/// cần nấm mối để phân giải cỏ khô): hiệu suất ε nhân với h_m·φ_bb ∈ [0, 1).
+/// Với loài khác hệ số này là 1.
+pub fn tieu_hoa(n: Nut, gia_tri: fn(Int) -> Float) -> Float {
+  case n.can_doi_tac, n.con_moi {
+    [], _ | _, [] -> 1.0
+    _, _ -> {
+      let p = phi(n, gia_tri, True)
+      case n.h_ho_sinh >. 0.0 {
+        True -> float.clamp(n.h_ho_sinh *. p, 0.0, 1.0)
+        False -> float.clamp(p, 0.0, 1.0)
+      }
+    }
+  }
+}
+
+pub fn loi_ich_ho_sinh(n: Nut, gia_tri: fn(Int) -> Float) -> Float {
+  case n.doi_tac {
+    [] -> 0.0
+    _ -> {
+      let phi = fn(bb) { phi(n, gia_tri, bb) }
+      let phu = 0.5 *. phi(False)
+      case n.can_doi_tac {
+        [] -> n.thang_ho_sinh *. phu
+        _ -> n.thang_ho_sinh *. phi(True) *. { n.trong_so_bat_buoc +. phu }
+      }
+    }
+  }
+}
+
+/// Mᵢ của mọi loài ở trạng thái `x`.
+pub fn cac_loi_ich_ho_sinh(he: List(Nut), x: List(Float)) -> List(Float) {
+  let bang = x |> list.index_map(fn(v, i) { #(i, v) }) |> dict.from_list()
+  let gia_tri = fn(j) { result.unwrap(dict.get(bang, j), 0.0) }
+  list.map(he, loi_ich_ho_sinh(_, gia_tri))
+}
+
+/// Sinh khối vượt mức này coi là bùng nổ.
+pub const tran_bung_no = 1.0e6
 
 /// Với mỗi kẻ săn còn sống, phần lượng ăn bị mất do cản trở lẫn nhau:
 /// 1 − F(c)/F(c = 0) = c·x_p / (1 + h·Σβsx + c·x_p).
@@ -307,25 +461,24 @@ fn dao_ham(he: List(Nut), x: List(Float)) -> List(Float) {
         _, True -> {
           let gap = fn(beta, xq) { gap(n, beta, xq) }
           let mau = mau_so(n, xp, gia_tri)
+          let eps = n.hieu_suat *. tieu_hoa(n, gia_tri)
           list.fold(n.con_moi, acc, fn(acc2, m) {
             let #(q, beta) = m
             let f = gap(beta, gia_tri(q)) *. xp /. mau
             let #(loi, mat) = acc2
             #(
-              dict.upsert(loi, p, fn(cu) {
-                option.unwrap(cu, 0.0) +. n.hieu_suat *. f
-              }),
+              dict.upsert(loi, p, fn(cu) { option.unwrap(cu, 0.0) +. eps *. f }),
               dict.upsert(mat, q, fn(cu) { option.unwrap(cu, 0.0) +. f }),
             )
           })
         }
       }
     })
-  // Lượt 2: dxᵢ/dt = xᵢ·(rᵢ + aᵢᵢ·xᵢ) + lợi − mất.
+  // Lượt 2: dxᵢ/dt = xᵢ·(rᵢ + aᵢᵢ·xᵢ + Mᵢ) + lợi − mất.
   list.index_map(list.zip(he, x), fn(c, i) {
     let #(n, xi) = c
     xi
-    *. { n.r +. n.tu_han_che *. xi }
+    *. { n.r +. n.tu_han_che *. xi +. loi_ich_ho_sinh(n, gia_tri) }
     +. result.unwrap(dict.get(loi, i), 0.0)
     -. result.unwrap(dict.get(mat, i), 0.0)
   })
@@ -370,29 +523,36 @@ fn lap(
   mat: Dict(Int, Float),
 ) -> KetQua {
   case i >= so_buoc {
-    True -> KetQua(list.reverse(acc), mat)
+    True -> KetQua(list.reverse(acc), mat, option.None)
     False -> {
       let i = i + 1
       let t = int.to_float(i) *. dt
       let x_moi = buoc_rk4(he, x, dt)
-      // Cắt ngưỡng: loài vừa tụt dưới ngưỡng thì ghi lại năm và đặt về 0.
-      let #(x_moi, mat) =
-        list.zip(x, x_moi)
-        |> list.index_fold(#([], mat), fn(st, cap, j) {
-          let #(ds, m) = st
-          let #(cu, moi) = cap
-          case moi <. nguong {
-            True if cu >. 0.0 -> #([0.0, ..ds], dict.insert(m, j, t))
-            True -> #([0.0, ..ds], m)
-            False -> #([moi, ..ds], m)
+      // Hỗ sinh tuyến tính có thể nổ trong thời gian HỮU HẠN (dx/dt ∝ x²):
+      // giá trị nhảy thẳng tới vô cực hoặc NaN. `v < trần` sai với cả NaN.
+      case list.all(x_moi, fn(v) { v <. tran_bung_no }) {
+        False -> KetQua(list.reverse(acc), mat, option.Some(t))
+        True -> {
+          // Cắt ngưỡng: loài vừa tụt dưới ngưỡng thì ghi lại năm và đặt về 0.
+          let #(x_moi, mat) =
+            list.zip(x, x_moi)
+            |> list.index_fold(#([], mat), fn(st, cap, j) {
+              let #(ds, m) = st
+              let #(cu, moi) = cap
+              case moi <. nguong {
+                True if cu >. 0.0 -> #([0.0, ..ds], dict.insert(m, j, t))
+                True -> #([0.0, ..ds], m)
+                False -> #([moi, ..ds], m)
+              }
+            })
+          let x_moi = list.reverse(x_moi)
+          let acc = case i % moi_n == 0 {
+            True -> [x_moi, ..acc]
+            False -> acc
           }
-        })
-      let x_moi = list.reverse(x_moi)
-      let acc = case i % moi_n == 0 {
-        True -> [x_moi, ..acc]
-        False -> acc
+          lap(he, dt, so_buoc, moi_n, i, x_moi, acc, mat)
+        }
       }
-      lap(he, dt, so_buoc, moi_n, i, x_moi, acc, mat)
     }
   }
 }

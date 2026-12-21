@@ -74,7 +74,7 @@ gleam test
 | | `thu-phan` | Mạng thụ phấn: ma trận, độ kết nối, độ lồng NODF, sức chịu đựng |
 | | `ho-sinh <mã1> <mã2> [h=] [b=] [x0=] [y0=] [nam=]` | Động lực hai loài hỗ trợ nhau (xem bên dưới) |
 | | `quan-the <mồi> <kẻ săn> [tùy chọn]` | Lotka–Volterra cho một cặp (xem bên dưới) |
-| | `luoi-dong [bo=<mã>] [san=<mã>:<e>] [h=<số>] [xn=<số>] [c=<số>] [ag]` | Lotka–Volterra cho cả lưới thức ăn (xem bên dưới) |
+| | `luoi-dong [bo=<mã>] [san=<mã>:<e>] [h=<số>] [xn=<số>] [c=<số>] [ag] [hs=<γ>] [hsh=<h>]` | Lotka–Volterra cho cả lưới thức ăn (xem bên dưới) |
 | Tiền sử | `dong-thoi-gian` | 538 triệu năm sự sống, 5 lần đại tuyệt chủng, "đồng hồ 24 giờ" |
 | | `ky <mã-kỷ>` | Các loài sống trong một kỷ (`cambri`, `devon`, `than-da`, `jura`, `phan-trang`, `de-tu`…) |
 | | `cung-thoi <mã1> <mã2>` | Hai loài có từng cùng thời? |
@@ -599,6 +599,60 @@ chia đôi. Ổn định xét qua vết và định thức của ma trận Jacob
 - **Lợi dụng** (`ho-sinh lan-hai-hong ruoi-gia-ong`): lan tăng 51%, ruồi giảm 86%
   nhưng vẫn còn, vì thiệt hại bão hòa và ruồi có nguồn sống khác.
 
+### Hỗ sinh trong cả lưới thức ăn (`luoi-dong hs=1`)
+
+Bật `hs=<γ>` thì 18 quan hệ hỗ trợ đi vào GLV, cùng với quan hệ ăn. Lưới tăng
+từ 62 lên 76 loài: 14 loài chỉ vào lưới nhờ hỗ sinh (ong sung, dơi, chim hút
+mật, nấm rễ, sầu riêng, thông ba lá...). Lợi ích bão hòa như Holling II:
+
+```
+φ(nhóm) = Σⱼ γ·xⱼ / (1 + h_m · Σⱼ γ·xⱼ)
+Mᵢ = sᵢ · φ_bắt_buộc · (w + φ_khác / 2)   loài phụ thuộc bắt buộc
+Mᵢ = sᵢ · φ_khác / 2                      loài không bắt buộc
+dxᵢ/dt = xᵢ · (rᵢ + aᵢᵢxᵢ + Mᵢ) + (phần ăn được) − (phần bị ăn)
+```
+
+- **sᵢ là thang tốc độ của từng loài**: r của thực vật, tỷ lệ chết m của động
+  vật. Bản đầu tiên cho mọi loài cùng lợi ích tối đa 1/h_m = 1, nên voi, ong,
+  dơi (m ≈ 0,05) tăng vọt, ăn cạn cỏ và kéo theo 16 loài. Lợi ích của một
+  con voi không thể nhanh như của một bụi cỏ.
+- **Loài bắt buộc** có r < 0 khi thiếu đối tác: thực vật r = −0,1, động vật và
+  nấm r = −m, với w = 1 (thực vật) hoặc 2.
+- **Lợi ích phụ nhân với φ_bắt_buộc**: không có thụ phấn thì không có hạt, nên
+  chim, dơi phát tán hạt không cứu được cây sung. Ở bản trước đó, sung vẫn sống
+  khi mất ong sung vì lợi ích từ hồng hoàng bù vào, sai về sinh học.
+- **Động vật bắt buộc tiêu hóa nhờ đối tác**: hiệu suất ε của mối nhân với
+  h_m·φ_bb ∈ [0, 1), vì nấm mới là thứ phân giải cỏ khô.
+- γ ≈ 1 khớp với thang sinh khối của mô hình (động vật vài đơn vị). Với
+  γ = 0,05, các cặp bắt buộc khởi đầu dưới ngưỡng Allee và sụp ngay.
+- `hs=0` (mặc định) cho đúng lưới cũ (có test so sánh từng nút).
+
+Kết quả (Holling I, 300 năm, γ = 1, h_m = 1):
+
+| Thí nghiệm | Mô hình động | Mô hình tĩnh (`tuyet-chung`) |
+|---|---|---|
+| Gốc | Chỉ ếch đồng bị loại (năm 91,3), như lưới không hỗ sinh | |
+| `bo=ong-sung` | Sung chết năm 20,4, rồi chà vá (118,2), sao la và 2 voọc (145,9), vượn Cao vít (147,1) | Đúng 6 loài đó |
+| `bo=doi-mat-hang` | Sầu riêng chết năm 90,3 dù ong nội vẫn ghé hoa | Sầu riêng |
+| `bo=nam-moi` | Mối chết năm 124,2, gấu chó năm 242,3 (dù cỏ còn đầy) | Mối, gấu chó |
+| `bo=nam-doc-tan-trang` | Thông ba lá chết năm 90,3 | Thông ba lá |
+| `hsh=0` | 💥 Bùng nổ ở năm 0,3 | |
+
+- **Bùng nổ trong thời gian hữu hạn.** Với `hsh=0`, hai loài nuôi nhau theo
+  dx/dt ∝ x², nên sinh khối không chỉ tăng mũ mà nổ ra vô cực sau một thời
+  gian hữu hạn. Bản đầu tiên chỉ kiểm `x > 10⁶`. Giá trị nhảy thẳng từ dưới
+  ngưỡng lên vô cực / NaN trong một bước, nên mô phỏng chạy tiếp với NaN và
+  báo nhầm "mọi loài cùng tồn tại". Giờ kiểm `!(x < 10⁶)`, đúng cả với NaN.
+- **Kẻ săn + ngưỡng Allee.** `h=0.5 c=0.5 ag hs=1 nam=1500`: chỉ AG thì giữ đủ
+  loài, nhưng thêm hỗ sinh thì mối (năm 765,6), nấm mối (826,9) và gấu chó
+  (947,9) cùng mất. Gấu chó chỉ ăn mối, và AG giữ kẻ săn hiệu quả cả khi
+  hiếm. Áp lực săn ép cặp mối – nấm mối chậm chạp xuống dưới ngưỡng Allee,
+  rồi cả cặp sụp, kéo theo kẻ săn. Đây là cơ chế mà phân tích từng cặp
+  (`ho-sinh`) không thấy được.
+- Với Beddington–DeAngelis (`h=0.5 c=0.5 hs=1 nam=1500`): vẫn mất ếch đồng
+  (năm 381,7, sớm hơn 495,9 khi không hỗ sinh), tê tê (822,1, muộn hơn 564,4)
+  và rắn hổ mang chúa (1246,5).
+
 ## Các khái niệm khoa học được mô hình hóa
 
 **Phân loại & tiến hóa**
@@ -650,7 +704,7 @@ chia đôi. Ổn định xét qua vết và định thức của ma trận Jacob
 6. **Phép toán số thực có toán tử riêng:** `+.`, `/.`, `<.`. Gleam không tự đổi
    `Int` sang `Float`.
 7. **FFI:** `sinh_quyen_ffi.mjs` đọc `process.argv` của Node qua `@external`.
-8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 108 test,
+8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 114 test,
    một số test kiểm tra *toàn vẹn dữ liệu*: các kỷ phải liên tục, loài bị đe
    dọa phải ghi mối đe dọa, loài tuyệt chủng phải mang nhãn EX…
 
@@ -675,7 +729,8 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [ ] Thêm cột Sách Đỏ Việt Nam và nhóm bảo vệ theo Nghị định (cần nguồn chính thức)
 - [ ] Đọc dữ liệu từ file JSON/CSV bằng `gleam/dynamic/decode`
 - [x] Thêm quan hệ **cộng sinh** và **thụ phấn**: phân loại +/+, +/0, +/−, tuyệt chủng đồng hành, mạng thụ phấn (NODF), mô hình hỗ sinh có ngưỡng Allee
-- [ ] Đưa quan hệ hỗ sinh vào `luoi-dong` (GLV có cả ăn lẫn hỗ trợ, kiểm tra tính ổn định khi tỉ lệ hỗ sinh tăng)
+- [x] Đưa quan hệ hỗ sinh vào `luoi-dong`: lợi ích bão hòa theo thang tốc độ, tuyệt chủng đồng hành động, bùng nổ thời gian hữu hạn
+- [ ] Ổn định của lưới khi tỉ lệ hỗ sinh / ăn thịt thay đổi (Mougi & Kondoh 2012): trị riêng ma trận Jacobi tại điểm cân bằng
 - [x] Mô phỏng quần thể Lotka–Volterra (RK4, sức chứa K, khai thác)
 - [x] Lotka–Volterra nhiều loài (ma trận tương tác cho cả lưới thức ăn)
 - [ ] Tìm điểm cân bằng nội của GLV bằng giải hệ tuyến tính (x* = −A⁻¹r) và xét ổn định qua trị riêng ma trận Jacobi
@@ -710,7 +765,7 @@ src/
     luoi_thuc_an.gleam          Bậc dinh dưỡng, BFS, DFS, tuyệt chủng dây chuyền
     quan_the.gleam              Lotka–Volterra: RK4, cân bằng, chu kỳ, đại lượng bảo toàn
     lenh_quan_the.gleam         Lệnh CLI quan-the: kịch bản, tùy chọn, biểu đồ ASCII
-    luoi_dong.gleam             GLV nhiều loài: ma trận thưa, RK4, kim tự tháp sinh khối
+    luoi_dong.gleam             GLV nhiều loài: ma trận thưa, RK4, hỗ sinh bão hòa, kim tự tháp sinh khối
     lenh_luoi_dong.gleam        Lệnh CLI luoi-dong: thí nghiệm, thác dinh dưỡng, so sánh tĩnh–động
     dia_chat.gleam              Các kỷ, đại tuyệt chủng, cùng thời, đồng hồ 24h
     bao_ton.gleam               Thống kê Sách Đỏ, mối đe dọa, EDGE
@@ -720,6 +775,6 @@ src/
     cong_sinh.gleam             Phân loại quan hệ, tuyệt chủng đồng hành, mạng thụ phấn, NODF
     ho_sinh.gleam               Mô hình hai loài hỗ sinh: RK4, cân bằng, ngưỡng Allee
     lenh_cong_sinh.gleam        Lệnh CLI cong-sinh, thu-phan, ho-sinh
-test/sinh_quyen_test.gleam      108 test (gleeunit)
+test/sinh_quyen_test.gleam      114 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 ```

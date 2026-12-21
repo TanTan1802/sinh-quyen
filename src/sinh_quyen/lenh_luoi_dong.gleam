@@ -5,9 +5,11 @@ import gleam/dict
 import gleam/float
 import gleam/int
 import gleam/list
+import gleam/option.{None, Some}
 import gleam/result
 import gleam/set
 import gleam/string
+import sinh_quyen/cong_sinh.{type QuanHe} as cs
 import sinh_quyen/hien_thi.{so_2}
 import sinh_quyen/loai.{type Loai}
 import sinh_quyen/luoi_dong.{type KetQua, type Nut} as ld
@@ -26,6 +28,12 @@ pub type ThiNghiem {
     c: Float,
     /// Phản ứng phụ thuộc tỉ lệ (Arditi–Ginzburg).
     ag: Bool,
+    /// γ: cường độ hỗ sinh (0 = tắt).
+    hs: Float,
+    /// h_m: bão hòa của lợi ích hỗ sinh.
+    hsh: Float,
+    /// Các quan hệ hỗ sinh đang dùng ([] khi hs = 0).
+    quan_he: List(QuanHe),
   )
 }
 
@@ -47,6 +55,11 @@ Cách dùng: gleam run -- luoi-dong [tùy chọn...]
                      mẫu số cộng thêm c·x_kẻ_săn
   ag                 Arditi–Ginzburg: lượng ăn chỉ phụ thuộc tỉ lệ mồi/kẻ săn
                      (cần c > 0 và h > 0; bỏ số hạng 1 trong mẫu số)
+  hs=0.05            Hỗ sinh: thêm quan hệ thụ phấn, phát tán hạt, nấm rễ...
+                     vào lưới. Mỗi loài nhận Mᵢ = Σ γxⱼ / (1 + h_m·Σ γxⱼ).
+                     Loài phụ thuộc bắt buộc có r < 0 khi thiếu đối tác.
+  hsh=1              Bão hòa của lợi ích hỗ sinh (tối đa 1/h_m). hsh=0 là
+                     tuyến tính, có thể bùng nổ (May 1981)
 
 Ví dụ:
   gleam run -- luoi-dong
@@ -57,7 +70,10 @@ Ví dụ:
   gleam run -- luoi-dong h=0.5 san=ho:0.05
   gleam run -- luoi-dong h=0.5 xn=1
   gleam run -- luoi-dong h=0.5 c=0.5
-  gleam run -- luoi-dong h=0.5 c=0.5 ag"
+  gleam run -- luoi-dong h=0.5 c=0.5 ag
+  gleam run -- luoi-dong hs=0.05
+  gleam run -- luoi-dong hs=0.05 bo=ong-sung
+  gleam run -- luoi-dong hs=0.05 hsh=0"
 }
 
 // ── Đọc tùy chọn ─────────────────────────────────────────────────────
@@ -86,7 +102,7 @@ fn doc_tuy_chon(
   }
   list.try_fold(
     args,
-    ThiNghiem(300.0, [], [], 0.0, 0.0, 0.0, False),
+    ThiNghiem(300.0, [], [], 0.0, 0.0, 0.0, False, 0.0, 1.0, []),
     fn(tn, arg) {
       case string.split_once(arg, "=") {
         Ok(#("nam", v)) ->
@@ -108,6 +124,16 @@ fn doc_tuy_chon(
           case doc_so(v) {
             Ok(c) if c >=. 0.0 && c <=. 1000.0 -> Ok(ThiNghiem(..tn, c: c))
             _ -> Error("'c' phải là số trong khoảng [0, 1000].")
+          }
+        Ok(#("hs", v)) ->
+          case doc_so(v) {
+            Ok(g) if g >=. 0.0 && g <=. 10.0 -> Ok(ThiNghiem(..tn, hs: g))
+            _ -> Error("'hs' phải là số trong khoảng [0, 10].")
+          }
+        Ok(#("hsh", v)) ->
+          case doc_so(v) {
+            Ok(g) if g >=. 0.0 && g <=. 100.0 -> Ok(ThiNghiem(..tn, hsh: g))
+            _ -> Error("'hsh' phải là số trong khoảng [0, 100].")
           }
         Ok(#("bo", v)) -> {
           use mas <- result.try(list.try_map(string.split(v, ","), kiem_ma))
@@ -145,9 +171,29 @@ fn doc_tuy_chon(
 
 // ── Lệnh chính ───────────────────────────────────────────────────────
 
-pub fn chay(ds: List(Loai), luoi: lta.Luoi, args: List(String)) -> String {
+pub fn chay(
+  ds: List(Loai),
+  luoi: lta.Luoi,
+  qs: List(QuanHe),
+  args: List(String),
+) -> String {
   let mas = ld.thanh_vien(luoi)
-  case doc_tuy_chon(args, set.from_list(mas)) {
+  let mas_hs = ld.thanh_vien_ho_sinh(luoi, qs)
+  let tn =
+    doc_tuy_chon(args, set.from_list(mas_hs))
+    |> result.try(fn(tn) {
+      case tn.hs >. 0.0, list.find(tn.bo, fn(m) { !list.contains(mas, m) }) {
+        False, Ok(m) ->
+          Error(
+            "'"
+            <> m
+            <> "' chỉ vào lưới qua quan hệ hỗ sinh. Thêm hs=0.05 để bật hỗ sinh.",
+          )
+        True, _ -> Ok(ThiNghiem(..tn, quan_he: qs))
+        False, Error(Nil) -> Ok(tn)
+      }
+    })
+  case tn {
     Error(loi) ->
       "❌ " <> loi <> "\nXem hướng dẫn: gleam run -- luoi-dong tro-giup"
     Ok(tn) -> {
@@ -158,13 +204,15 @@ pub fn chay(ds: List(Loai), luoi: lta.Luoi, args: List(String)) -> String {
           nua_tim_kiem: tn.xn,
           can_tro_ke_san: tn.c,
           ty_le: tn.ag,
+          ho_sinh: tn.hs,
+          bao_hoa_ho_sinh: tn.hsh,
         )
-      let goc_he = ld.dung(luoi, ch, [])
+      let goc_he = ld.dung_ho_sinh(luoi, ch, [], tn.quan_he)
       let goc = ld.mo_phong(goc_he, ld.khoi_dau(goc_he, []), tn.nam, dt, 400)
       case tn.bo, tn.san {
         [], [] -> bao_cao_goc(ds, luoi, goc_he, goc, tn)
         _, _ -> {
-          let he = ld.dung(luoi, ch, tn.san)
+          let he = ld.dung_ho_sinh(luoi, ch, tn.san, tn.quan_he)
           let kq = ld.mo_phong(he, ld.khoi_dau(he, tn.bo), tn.nam, dt, 400)
           bao_cao_so_sanh(ds, luoi, he, goc, kq, tn)
         }
@@ -201,22 +249,36 @@ fn tieu_de(he: List(Nut), luoi: lta.Luoi, tn: ThiNghiem) -> List(String) {
         "   dxᵢ/dt = xᵢ·(rᵢ + Σⱼ aᵢⱼ·xⱼ) · Holling I · RK4 dt="
         <> float.to_string(dt)
     },
-    ..case tn.c >. 0.0 {
-      True -> [
-        case tn.ag {
-          True ->
-            "   + Arditi–Ginzburg · c="
-            <> float.to_string(tn.c)
-            <> " · mẫu số c·x_p + h·Σβsx (phụ thuộc tỉ lệ mồi / kẻ săn)"
-          False ->
-            "   + Beddington–DeAngelis · c="
-            <> float.to_string(tn.c)
-            <> " · mẫu số thêm c·x_p (kẻ săn cùng loài cản trở nhau)"
-        },
-        "",
-      ]
-      False -> [""]
-    }
+    ..list.append(
+      case tn.hs >. 0.0 {
+        True -> [
+          "   + Hỗ sinh · γ="
+          <> float.to_string(tn.hs)
+          <> " · h_m="
+          <> float.to_string(tn.hsh)
+          <> " · Mᵢ = Σⱼ γxⱼ / (1 + h_m·Σⱼ γxⱼ) · "
+          <> int.to_string(list.length(tn.quan_he))
+          <> " quan hệ hỗ trợ",
+        ]
+        False -> []
+      },
+      case tn.c >. 0.0 {
+        True -> [
+          case tn.ag {
+            True ->
+              "   + Arditi–Ginzburg · c="
+              <> float.to_string(tn.c)
+              <> " · mẫu số c·x_p + h·Σβsx (phụ thuộc tỉ lệ mồi / kẻ săn)"
+            False ->
+              "   + Beddington–DeAngelis · c="
+              <> float.to_string(tn.c)
+              <> " · mẫu số thêm c·x_p (kẻ săn cùng loài cản trở nhau)"
+          },
+          "",
+        ]
+        False -> [""]
+      },
+    )
   ]
 }
 
@@ -253,9 +315,16 @@ fn bao_cao_goc(
     list.zip(he, cuoi)
     |> list.filter(fn(c) { c.1 >. ld.nguong })
     |> list.map(fn(c) { { c.0 }.ma })
-  let ghi_mat = case mat {
-    [] -> ["✅ Mọi loài cùng tồn tại."]
-    _ ->
+  let ghi_mat = case kq.bung_no, mat {
+    Some(t), _ -> [
+      "💥 BÙNG NỔ ở năm "
+      <> so_2(t)
+      <> ": sinh khối vượt "
+      <> float.to_string(ld.tran_bung_no)
+      <> ", mô phỏng dừng lại. Xem phần HỖ SINH bên dưới.",
+    ]
+    None, [] -> ["✅ Mọi loài cùng tồn tại."]
+    None, _ ->
       [
         "☠ "
           <> int.to_string(list.length(mat))
@@ -267,7 +336,7 @@ fn bao_cao_goc(
           <> " (năm "
           <> so_2(t)
           <> "): "
-          <> nguyen_nhan(ds, luoi, n.ma, con_song)
+          <> nguyen_nhan(ds, luoi, n, con_song)
         })
       ]
       |> list.append([
@@ -290,6 +359,7 @@ fn bao_cao_goc(
     ghi_holling_3(ds, he, cuoi, tn),
     ghi_bd(ds, he, cuoi, tn),
     ghi_ag(ds, he, cuoi, tn),
+    ghi_ho_sinh(ds, he, kq, tn),
     [
       "",
       "Thử nghiệm: gleam run -- luoi-dong bo=<mã>  ·  luoi-dong san=<mã>:<cường độ>",
@@ -570,7 +640,12 @@ fn bao_cao_so_sanh(
   // Dự đoán tĩnh (chỉ dựa trên cấu trúc lưới) cho các loài bị loại bỏ.
   let tinh =
     tn.bo
-    |> list.flat_map(lta.tuyet_chung_day_chuyen(luoi, _))
+    |> list.flat_map(fn(m) {
+      case tn.quan_he {
+        [] -> lta.tuyet_chung_day_chuyen(luoi, m)
+        qs -> cs.tuyet_chung_toan_dien(luoi, qs, m) |> list.map(fn(x) { x.0 })
+      }
+    })
     |> list.unique()
     |> list.filter(fn(m) { !list.contains(tn.bo, m) })
   let ca_hai = list.filter(mat_moi_ma, list.contains(tinh, _))
@@ -629,7 +704,12 @@ fn bao_cao_so_sanh(
       [] -> []
       _ -> [
         "",
-        "🔍 So với mô hình TĨNH (lệnh tuyet-chung, chỉ xét ai mất hết thức ăn):",
+        case tn.quan_he {
+          [] ->
+            "🔍 So với mô hình TĨNH (lệnh tuyet-chung, chỉ xét ai mất hết thức ăn):"
+          _ ->
+            "🔍 So với mô hình TĨNH (lệnh tuyet-chung, xét ai mất hết thức ăn hoặc mất đối tác bắt buộc):"
+        },
         "   Cả hai cùng dự đoán mất : " <> danh(ca_hai),
         "   Chỉ mô hình động thấy   : " <> danh(chi_dong),
         "   Chỉ mô hình tĩnh dự đoán: " <> danh(chi_tinh),
@@ -932,10 +1012,32 @@ fn mat_trong(he: List(Nut), kq: KetQua) -> List(#(Nut, Float)) {
 fn nguyen_nhan(
   ds: List(Loai),
   luoi: lta.Luoi,
-  ma: String,
+  n: Nut,
   con_song: List(String),
 ) -> String {
+  let ma = n.ma
   let moi = lta.con_moi(luoi, ma)
+  let doi_con = list.filter(n.can_doi_tac, list.contains(con_song, _))
+  let ly_do_ho_sinh = case n.can_doi_tac, doi_con, moi, n.doi_tac {
+    [_, ..] as doi, [], _, _ ->
+      Ok(
+        "mất đối tác bắt buộc ("
+        <> hien_thi.danh_ten(ds, doi)
+        <> "): không sinh sản được, quần thể già dần rồi mất.",
+      )
+    [_, ..] as doi, _, [], _ ->
+      Ok(
+        "đối tác bắt buộc ("
+        <> hien_thi.danh_ten(ds, doi)
+        <> ") còn nhưng quá ít, lợi ích không bù được r < 0.",
+      )
+    [], _, [], [_, ..] ->
+      Ok("lợi ích hỗ sinh không bù được cạnh tranh và việc bị ăn.")
+    _, _, _, _ -> Error(Nil)
+  }
+  use <- bool_guard(result.is_ok(ly_do_ho_sinh), fn() {
+    result.unwrap(ly_do_ho_sinh, "")
+  })
   let doi_thu =
     dict.values(luoi)
     |> list.filter(fn(l) {
@@ -968,4 +1070,103 @@ fn phan_tram(p: Float) -> String {
     True -> "+" <> so_2(p) <> "%"
     False -> so_2(p) <> "%"
   }
+}
+
+/// `bool.guard` viết gọn: nếu `dk` đúng thì trả `khac()`, không thì chạy tiếp.
+fn bool_guard(dk: Bool, khac: fn() -> String, tiep: fn() -> String) -> String {
+  case dk {
+    True -> khac()
+    False -> tiep()
+  }
+}
+
+// ── Hỗ sinh ──────────────────────────────────────────────────────────
+
+fn ghi_ho_sinh(
+  ds: List(Loai),
+  he: List(Nut),
+  kq: KetQua,
+  tn: ThiNghiem,
+) -> List(String) {
+  case tn.hs >. 0.0 {
+    False -> []
+    True -> {
+      let cuoi = ld.cuoi(kq)
+      let m = ld.cac_loi_ich_ho_sinh(he, cuoi)
+      let them =
+        he
+        |> list.filter(fn(n) { n.con_moi == [] })
+        |> list.filter(fn(n) {
+          !list.any(he, fn(k) {
+            list.any(k.con_moi, fn(c) { c.0 == idx(he, n.ma) })
+          })
+        })
+      let bat_buoc =
+        list.zip(he, list.zip(cuoi, m))
+        |> list.filter(fn(c) { { c.0 }.can_doi_tac != [] })
+        |> list.map(fn(c) {
+          let #(n, #(x, mi)) = c
+          "   "
+          <> string.pad_end(hien_thi.ten(ds, n.ma), 22, " ")
+          <> " cần "
+          <> string.pad_end(hien_thi.danh_ten(ds, n.can_doi_tac), 22, " ")
+          <> case x >. ld.nguong {
+            True ->
+              " còn "
+              <> so_2(x)
+              <> " · lợi ích Mᵢ = "
+              <> so_2(mi)
+              <> " ("
+              <> so_2(mi /. n.thang_ho_sinh *. 100.0)
+              <> "% thang tốc độ)"
+            False -> " ☠ đã mất"
+          }
+        })
+      let bung_no = case kq.bung_no {
+        Some(t) -> [
+          "",
+          "   💥 Bùng nổ ở năm "
+            <> so_2(t)
+            <> ". Với h_m = "
+            <> float.to_string(tn.hsh)
+            <> case tn.hsh >. 0.0 {
+            True -> ", lợi ích vẫn quá lớn so với cạnh tranh trong loài."
+            False ->
+              ", lợi ích tăng TUYẾN TÍNH theo đối tác. Hai loài nuôi nhau thì dx/dt ∝ x², nên nổ ra vô cực trong thời gian hữu hạn: \"cuộc truy hoan của lợi ích qua lại\" (May 1981)."
+          },
+          "   Ngoài tự nhiên lợi ích luôn bão hòa: hoa chỉ cần đủ phấn, ong chỉ uống được ngần ấy mật. Thử hsh=1.",
+        ]
+        None -> []
+      }
+      list.flatten([
+        [
+          "",
+          "🤝 HỖ SINH TRONG LƯỚI (γ = "
+            <> float.to_string(tn.hs)
+            <> ", h_m = "
+            <> float.to_string(tn.hsh)
+            <> ")",
+          "   "
+            <> int.to_string(list.length(tn.quan_he))
+            <> " quan hệ hỗ trợ. "
+            <> int.to_string(list.length(them))
+            <> " loài chỉ vào lưới nhờ hỗ sinh (không ăn ai, không bị ai ăn): "
+            <> hien_thi.danh_ten(ds, list.map(them, fn(n) { n.ma })),
+          "   Loài phụ thuộc bắt buộc (r < 0 khi thiếu đối tác):",
+        ],
+        bat_buoc,
+        bung_no,
+        [
+          "   💡 Thử bo=ong-sung: không loài nào ăn ong sung, nhưng mất nó thì sung không ra hạt và 5 loài linh trưởng, sao la chết đói theo. Lưới thức ăn đơn thuần không thấy được điều này.",
+        ],
+      ])
+    }
+  }
+}
+
+fn idx(he: List(Nut), ma: String) -> Int {
+  he
+  |> list.index_map(fn(n, i) { #(n.ma, i) })
+  |> list.key_find(ma)
+  |> result.unwrap(-1)
 }

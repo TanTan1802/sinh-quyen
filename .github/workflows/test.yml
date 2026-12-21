@@ -46,3 +46,5 @@ jobs:
           gleam run -- thu-phan | grep "NODF = 32.00"
           gleam run -- ho-sinh sung ong-sung | grep "(2.98; 2.98) · yên ngựa"
           gleam run -- ho-sinh sen ong-mat h=0 | grep "BÙNG NỔ"
+          gleam run -- luoi-dong hs=1 bo=ong-sung | grep "Mất thêm so với kịch bản gốc: Sung"
+          gleam run -- luoi-dong hs=1 hsh=0 | grep "BÙNG NỔ ở năm 0.30"

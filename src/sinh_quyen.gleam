@@ -76,7 +76,7 @@ pub fn chay(args: List(String)) -> String {
         lenh_quan_the.chay(ds, luoi, moi, san, tuy_chon)
       })
     ["luoi-dong", "tro-giup"] -> lenh_luoi_dong.huong_dan()
-    ["luoi-dong", ..tuy_chon] -> lenh_luoi_dong.chay(ds, luoi, tuy_chon)
+    ["luoi-dong", ..tuy_chon] -> lenh_luoi_dong.chay(ds, luoi, qs, tuy_chon)
     // ── Tiền sử ──
     ["dong-thoi-gian"] -> lenh_tien_su.dong_thoi_gian(ds)
     ["ky", ma] -> lenh_tien_su.ky(ds, ma)

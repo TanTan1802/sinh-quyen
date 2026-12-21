@@ -371,6 +371,86 @@ pub fn cong_sinh_cli_test() {
   assert string.contains(chay(["then-chot"]), "đứng đầu là Ong sung")
 }
 
+// ── Hỗ sinh trong lưới động ──────────────────────────────────────────
+
+fn he_ho_sinh(gamma: Float, h_m: Float) {
+  ld.dung_ho_sinh(
+    luoi(),
+    ld.CauHinh(..ld.mac_dinh, ho_sinh: gamma, bao_hoa_ho_sinh: h_m),
+    [],
+    du_lieu.quan_he(),
+  )
+}
+
+fn mat_khi_bo(he, bo: List(String), nam: Float) -> List(String) {
+  let kq = ld.mo_phong(he, ld.khoi_dau(he, bo), nam, 0.1, 30)
+  he
+  |> list.index_map(fn(n, i) { #(n.ma, dict.has_key(kq.mat, i)) })
+  |> list.filter(fn(c) { c.1 })
+  |> list.map(fn(c) { c.0 })
+  |> list.sort(string.compare)
+}
+
+pub fn ho_sinh_tat_thi_giu_nguyen_luoi_cu_test() {
+  // γ = 0: bỏ qua mọi quan hệ hỗ sinh, hệ giống hệt lưới thức ăn thuần.
+  let cu = ld.dung(luoi(), ld.mac_dinh, [])
+  let moi = ld.dung_ho_sinh(luoi(), ld.mac_dinh, [], du_lieu.quan_he())
+  assert moi == cu
+}
+
+pub fn ho_sinh_them_loai_vao_luoi_test() {
+  let he = he_ho_sinh(1.0, 1.0)
+  assert list.length(he) == list.length(ld.thanh_vien(luoi())) + 14
+  let assert Ok(sung) = list.find(he, fn(n) { n.ma == "sung" })
+  assert sung.can_doi_tac == ["ong-sung"]
+  assert sung.r <. 0.0
+  // Kịch bản gốc: chỉ ếch đồng bị loại (như lưới không có hỗ sinh).
+  assert mat_khi_bo(he, [], 300.0) == ["ech-dong"]
+}
+
+pub fn ho_sinh_mat_ong_sung_keo_theo_sung_test() {
+  // Không ai ăn ong sung, nhưng mất nó thì sung không ra hạt, rồi mọi loài
+  // chỉ ăn sung chết đói. Chim và dơi phát tán hạt không cứu được sung.
+  let he = he_ho_sinh(1.0, 1.0)
+  let mat = mat_khi_bo(he, ["ong-sung"], 300.0)
+  let tinh =
+    cs.tuyet_chung_toan_dien(luoi(), du_lieu.quan_he(), "ong-sung")
+    |> list.map(fn(x) { x.0 })
+  list.each(tinh, fn(m) {
+    assert list.contains(mat, m)
+  })
+  assert list.contains(mat, "sung")
+}
+
+pub fn ho_sinh_mat_nam_moi_keo_theo_moi_va_gau_cho_test() {
+  // Mối cần nấm mối để tiêu hóa cỏ: còn cỏ mà mất nấm thì mối vẫn chết.
+  let he = he_ho_sinh(1.0, 1.0)
+  let mat = mat_khi_bo(he, ["nam-moi"], 300.0)
+  assert list.contains(mat, "moi")
+  assert list.contains(mat, "gau-cho")
+}
+
+pub fn ho_sinh_tuyen_tinh_bung_no_trong_luoi_test() {
+  let he = he_ho_sinh(1.0, 0.0)
+  let kq = ld.mo_phong(he, ld.khoi_dau(he, []), 300.0, 0.1, 30)
+  let assert Some(t) = kq.bung_no
+  assert t <. 10.0
+  // Có bão hòa thì không nổ.
+  let he = he_ho_sinh(1.0, 1.0)
+  assert ld.mo_phong(he, ld.khoi_dau(he, []), 300.0, 0.1, 30).bung_no == None
+}
+
+pub fn ho_sinh_luoi_dong_cli_test() {
+  let chay = sinh_quyen.chay
+  let ra = chay(["luoi-dong", "hs=1"])
+  assert string.contains(ra, "HỖ SINH TRONG LƯỚI")
+  assert string.contains(ra, "76 loài")
+  assert string.contains(chay(["luoi-dong", "hs=1", "hsh=0"]), "BÙNG NỔ")
+  let bo = chay(["luoi-dong", "hs=1", "bo=ong-sung"])
+  assert string.contains(bo, "mất đối tác bắt buộc")
+  assert string.contains(chay(["luoi-dong", "bo=ong-sung"]), "Thêm hs=")
+}
+
 // ── Bảo tồn & CLI ────────────────────────────────────────────────────
 
 pub fn thong_ke_test() {
