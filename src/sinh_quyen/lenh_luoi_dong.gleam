@@ -24,6 +24,8 @@ pub type ThiNghiem {
     xn: Float,
     /// Mức cản trở giữa kẻ săn cùng loài (Beddington–DeAngelis).
     c: Float,
+    /// Phản ứng phụ thuộc tỉ lệ (Arditi–Ginzburg).
+    ag: Bool,
   )
 }
 
@@ -43,6 +45,8 @@ Cách dùng: gleam run -- luoi-dong [tùy chọn...]
                      sang mồi đông hơn. Nhân β với s = x/(x + xn)
   c=0.5              Beddington–DeAngelis: kẻ săn cùng loài cản trở nhau,
                      mẫu số cộng thêm c·x_kẻ_săn
+  ag                 Arditi–Ginzburg: lượng ăn chỉ phụ thuộc tỉ lệ mồi/kẻ săn
+                     (cần c > 0 và h > 0; bỏ số hạng 1 trong mẫu số)
 
 Ví dụ:
   gleam run -- luoi-dong
@@ -52,7 +56,8 @@ Ví dụ:
   gleam run -- luoi-dong h=0.5
   gleam run -- luoi-dong h=0.5 san=ho:0.05
   gleam run -- luoi-dong h=0.5 xn=1
-  gleam run -- luoi-dong h=0.5 c=0.5"
+  gleam run -- luoi-dong h=0.5 c=0.5
+  gleam run -- luoi-dong h=0.5 c=0.5 ag"
 }
 
 // ── Đọc tùy chọn ─────────────────────────────────────────────────────
@@ -79,45 +84,61 @@ fn doc_tuy_chon(
         )
     }
   }
-  list.try_fold(args, ThiNghiem(300.0, [], [], 0.0, 0.0, 0.0), fn(tn, arg) {
-    case string.split_once(arg, "=") {
-      Ok(#("nam", v)) ->
-        case doc_so(v) {
-          Ok(n) if n >. 0.0 && n <=. 2000.0 -> Ok(ThiNghiem(..tn, nam: n))
-          _ -> Error("'nam' phải là số trong khoảng (0, 2000].")
-        }
-      Ok(#("h", v)) ->
-        case doc_so(v) {
-          Ok(h) if h >=. 0.0 && h <=. 100.0 -> Ok(ThiNghiem(..tn, h: h))
-          _ -> Error("'h' phải là số trong khoảng [0, 100].")
-        }
-      Ok(#("xn", v)) ->
-        case doc_so(v) {
-          Ok(x) if x >=. 0.0 && x <=. 1000.0 -> Ok(ThiNghiem(..tn, xn: x))
-          _ -> Error("'xn' phải là số trong khoảng [0, 1000].")
-        }
-      Ok(#("c", v)) ->
-        case doc_so(v) {
-          Ok(c) if c >=. 0.0 && c <=. 1000.0 -> Ok(ThiNghiem(..tn, c: c))
-          _ -> Error("'c' phải là số trong khoảng [0, 1000].")
-        }
-      Ok(#("bo", v)) -> {
-        use mas <- result.try(list.try_map(string.split(v, ","), kiem_ma))
-        Ok(ThiNghiem(..tn, bo: list.append(tn.bo, mas)))
-      }
-      Ok(#("san", v)) ->
-        case string.split_once(v, ":") {
-          Ok(#(ma, e)) -> {
-            use ma <- result.try(kiem_ma(ma))
-            case doc_so(e) {
-              Ok(e) if e >=. 0.0 ->
-                Ok(ThiNghiem(..tn, san: list.append(tn.san, [#(ma, e)])))
-              _ -> Error("Cường độ săn của '" <> ma <> "' phải là số ≥ 0.")
-            }
+  list.try_fold(
+    args,
+    ThiNghiem(300.0, [], [], 0.0, 0.0, 0.0, False),
+    fn(tn, arg) {
+      case string.split_once(arg, "=") {
+        Ok(#("nam", v)) ->
+          case doc_so(v) {
+            Ok(n) if n >. 0.0 && n <=. 2000.0 -> Ok(ThiNghiem(..tn, nam: n))
+            _ -> Error("'nam' phải là số trong khoảng (0, 2000].")
           }
-          Error(Nil) -> Error("Viết 'san=<mã>:<cường độ>', ví dụ san=ho:0.05.")
+        Ok(#("h", v)) ->
+          case doc_so(v) {
+            Ok(h) if h >=. 0.0 && h <=. 100.0 -> Ok(ThiNghiem(..tn, h: h))
+            _ -> Error("'h' phải là số trong khoảng [0, 100].")
+          }
+        Ok(#("xn", v)) ->
+          case doc_so(v) {
+            Ok(x) if x >=. 0.0 && x <=. 1000.0 -> Ok(ThiNghiem(..tn, xn: x))
+            _ -> Error("'xn' phải là số trong khoảng [0, 1000].")
+          }
+        Ok(#("c", v)) ->
+          case doc_so(v) {
+            Ok(c) if c >=. 0.0 && c <=. 1000.0 -> Ok(ThiNghiem(..tn, c: c))
+            _ -> Error("'c' phải là số trong khoảng [0, 1000].")
+          }
+        Ok(#("bo", v)) -> {
+          use mas <- result.try(list.try_map(string.split(v, ","), kiem_ma))
+          Ok(ThiNghiem(..tn, bo: list.append(tn.bo, mas)))
         }
-      _ -> Error("Không hiểu tùy chọn '" <> arg <> "'.")
+        Ok(#("san", v)) ->
+          case string.split_once(v, ":") {
+            Ok(#(ma, e)) -> {
+              use ma <- result.try(kiem_ma(ma))
+              case doc_so(e) {
+                Ok(e) if e >=. 0.0 ->
+                  Ok(ThiNghiem(..tn, san: list.append(tn.san, [#(ma, e)])))
+                _ -> Error("Cường độ săn của '" <> ma <> "' phải là số ≥ 0.")
+              }
+            }
+            Error(Nil) ->
+              Error("Viết 'san=<mã>:<cường độ>', ví dụ san=ho:0.05.")
+          }
+        Error(Nil) if arg == "ag" -> Ok(ThiNghiem(..tn, ag: True))
+        _ -> Error("Không hiểu tùy chọn '" <> arg <> "'.")
+      }
+    },
+  )
+  |> result.try(fn(tn) {
+    case tn.ag, tn.c >. 0.0, tn.h >. 0.0 {
+      False, _, _ | True, True, True -> Ok(tn)
+      True, False, _ -> Error("'ag' cần c > 0 (hệ số tỉ lệ). Thử thêm c=0.5.")
+      True, True, False ->
+        Error(
+          "'ag' cần h > 0: không có thời gian xử lý thì một kẻ săn đơn độc ăn vô hạn (x/y → ∞ khi y → 0). Thử thêm h=0.5.",
+        )
     }
   })
 }
@@ -136,6 +157,7 @@ pub fn chay(ds: List(Loai), luoi: lta.Luoi, args: List(String)) -> String {
           thoi_gian_xu_ly: tn.h,
           nua_tim_kiem: tn.xn,
           can_tro_ke_san: tn.c,
+          ty_le: tn.ag,
         )
       let goc_he = ld.dung(luoi, ch, [])
       let goc = ld.mo_phong(goc_he, ld.khoi_dau(goc_he, []), tn.nam, dt, 400)
@@ -181,9 +203,16 @@ fn tieu_de(he: List(Nut), luoi: lta.Luoi, tn: ThiNghiem) -> List(String) {
     },
     ..case tn.c >. 0.0 {
       True -> [
-        "   + Beddington–DeAngelis · c="
-          <> float.to_string(tn.c)
-          <> " · mẫu số thêm c·x_p (kẻ săn cùng loài cản trở nhau)",
+        case tn.ag {
+          True ->
+            "   + Arditi–Ginzburg · c="
+            <> float.to_string(tn.c)
+            <> " · mẫu số c·x_p + h·Σβsx (phụ thuộc tỉ lệ mồi / kẻ săn)"
+          False ->
+            "   + Beddington–DeAngelis · c="
+            <> float.to_string(tn.c)
+            <> " · mẫu số thêm c·x_p (kẻ săn cùng loài cản trở nhau)"
+        },
         "",
       ]
       False -> [""]
@@ -260,6 +289,7 @@ fn bao_cao_goc(
     ghi_holling(ds, he, tn),
     ghi_holling_3(ds, he, cuoi, tn),
     ghi_bd(ds, he, cuoi, tn),
+    ghi_ag(ds, he, cuoi, tn),
     [
       "",
       "Thử nghiệm: gleam run -- luoi-dong bo=<mã>  ·  luoi-dong san=<mã>:<cường độ>",
@@ -353,7 +383,7 @@ fn ghi_bd(
   cuoi: List(Float),
   tn: ThiNghiem,
 ) -> List(String) {
-  case tn.c >. 0.0 {
+  case tn.c >. 0.0 && !tn.ag {
     False -> []
     True -> {
       let mat =
@@ -389,6 +419,61 @@ fn ghi_bd(
         "   💡 Đây là cơ chế TỰ GIỚI HẠN: kẻ săn đông lên thì tự hãm lại trước khi ăn cạn mồi. Dao động tắt nhanh hơn, loại trừ cạnh tranh chậm lại (so sánh: bỏ c=).",
         "   ⚠ Cái giá: ít năng lượng chảy lên bậc trên hơn. Kẻ săn đầu bảng vốn đã thưa, nay càng thưa, nên về lâu dài vẫn có thể biến mất (thử thêm nam=1500).",
       ]
+    }
+  }
+}
+
+fn ghi_ag(
+  ds: List(Loai),
+  he: List(Nut),
+  cuoi: List(Float),
+  tn: ThiNghiem,
+) -> List(String) {
+  case tn.ag {
+    False -> []
+    True -> {
+      // So sánh trên CÙNG trạng thái cuối: cùng tham số nhưng có số hạng 1
+      // (Beddington–DeAngelis).
+      let he_bd = list.map(he, fn(n) { ld.Nut(..n, ty_le: False) })
+      let ke_san =
+        he
+        |> list.index_map(fn(n, i) { #(n, i) })
+        |> list.filter(fn(c) { { c.0 }.con_moi != [] })
+      let hoi_phuc = fn(h) {
+        list.filter(ke_san, fn(c) {
+          ld.tang_truong_khi_hiem(h, cuoi, c.1) >. 0.0
+        })
+      }
+      let ag = hoi_phuc(he)
+      let bd = hoi_phuc(he_bd)
+      let chi_ag =
+        list.filter(ag, fn(c) { !list.contains(bd, c) })
+        |> list.map(fn(c) { hien_thi.ten(ds, { c.0 }.ma) })
+      let n = int.to_string(list.length(ke_san))
+      [
+        "",
+        "⚖ PHẢN ỨNG TỈ LỆ · ARDITI–GINZBURG (c = "
+          <> float.to_string(tn.c)
+          <> ")",
+        "   Mẫu số c·x_p + h·Σβsx, không có số hạng 1: lượng ăn của mỗi kẻ săn chỉ phụ thuộc tỉ lệ mồi / kẻ săn.",
+        "   🌱 Tốc độ tăng trưởng KHI HIẾM (đẩy một loài xuống gần 0, giữ nguyên các loài khác): bao nhiêu kẻ săn tự hồi phục được?",
+        "      Arditi–Ginzburg: "
+          <> int.to_string(list.length(ag))
+          <> "/"
+          <> n
+          <> " · Beddington–DeAngelis cùng c: "
+          <> int.to_string(list.length(bd))
+          <> "/"
+          <> n,
+      ]
+      |> list.append(case chi_ag {
+        [] -> []
+        _ -> ["      Chỉ hồi phục được với AG: " <> string.join(chi_ag, ", ")]
+      })
+      |> list.append([
+        "   💡 LỢI THẾ KHI HIẾM: kẻ săn tụt xuống gần 0 thì tỉ lệ mồi / kẻ săn tăng vọt, nên mỗi con lại ăn gần mức tối đa 1/h dù mồi không nhiều. Theo Beddington–DeAngelis, số hạng 1 giữ lượng ăn khi hiếm ở mức β·x/(1 + β·h·x), bị giới hạn bởi lượng mồi. Vì vậy AG giữ kẻ săn đầu bảng tốt hơn (so sánh: bỏ 'ag').",
+        "   ⚠ Mặt trái: c nhỏ thì kẻ săn quá hiệu quả, có thể ăn cạn mồi rồi chết theo (thử c=0.1).",
+      ])
     }
   }
 }

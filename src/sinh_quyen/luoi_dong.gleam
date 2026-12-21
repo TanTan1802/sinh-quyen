@@ -24,6 +24,11 @@
 ////
 ////     F_pq = β_pq · s_q · x_q · x_p / (1 + h · Σ_k β_pk · s_k · x_k + c · x_p)
 ////
+//// Arditi–Ginzburg (`ty_le`): bỏ số hạng 1, lượng ăn của mỗi kẻ săn chỉ
+//// phụ thuộc tỉ lệ x_q / x_p:
+////
+////     F_pq = β_pq · s_q · x_q · x_p / (c · x_p + h · Σ_k β_pk · s_k · x_k)
+////
 //// - xᵢ  : sinh khối (đơn vị tương đối) của loài i
 //// - rᵢ  : tốc độ tăng trưởng nội tại. Thực vật có rᵢ > 0 (quang hợp),
 ////         động vật có rᵢ < 0 (chết đói nếu không ăn)
@@ -63,6 +68,8 @@ pub type Nut {
     x_n: Float,
     /// Mức cản trở giữa các cá thể kẻ săn cùng loài (Beddington–DeAngelis).
     can_tro: Float,
+    /// Phản ứng phụ thuộc tỉ lệ (Arditi–Ginzburg).
+    ty_le: Bool,
     bac: Int,
   )
 }
@@ -92,6 +99,9 @@ pub type CauHinh {
     nua_tim_kiem: Float,
     /// Mức cản trở giữa các kẻ săn cùng loài (Beddington–DeAngelis).
     can_tro_ke_san: Float,
+    /// Phản ứng phụ thuộc tỉ lệ (Arditi–Ginzburg). Cần can_tro_ke_san > 0
+    /// và thoi_gian_xu_ly > 0.
+    ty_le: Bool,
   )
 }
 
@@ -108,6 +118,7 @@ pub const mac_dinh = CauHinh(
   thoi_gian_xu_ly: 0.0,
   nua_tim_kiem: 0.0,
   can_tro_ke_san: 0.0,
+  ty_le: False,
 )
 
 fn mu(co_so: Float, so_mu: Int) -> Float {
@@ -180,6 +191,7 @@ pub fn dung(
       h: ch.thoi_gian_xu_ly,
       x_n: ch.nua_tim_kiem,
       can_tro: ch.can_tro_ke_san,
+      ty_le: ch.ty_le,
       bac: bac(luoi, ma),
     )
   })
@@ -239,9 +251,13 @@ fn gap(n: Nut, beta: Float, xq: Float) -> Float {
   }
 }
 
-/// Mẫu số của phản ứng chức năng: 1 + h·Σ β·s·x + c·x_p.
+/// Mẫu số của phản ứng chức năng: 1 + h·Σ β·s·x + c·x_p
+/// (Arditi–Ginzburg: không có số hạng 1).
 fn mau_so(n: Nut, xp: Float, gia_tri: fn(Int) -> Float) -> Float {
-  1.0
+  case n.ty_le {
+    True -> 0.0
+    False -> 1.0
+  }
   +. n.h
   *. list.fold(n.con_moi, 0.0, fn(s, m) { s +. gap(n, m.1, gia_tri(m.0)) })
   +. n.can_tro
@@ -259,6 +275,22 @@ pub fn mat_do_can_tro(he: List(Nut), x: List(Float)) -> List(#(Nut, Float)) {
     let #(n, xp) = c
     #(n, n.can_tro *. xp /. mau_so(n, xp, gia_tri))
   })
+}
+
+/// Tốc độ tăng trưởng KHI HIẾM của loài i (invasion growth rate):
+/// lim (dxᵢ/dt)/xᵢ khi xᵢ → 0, các loài khác giữ nguyên. Dương nghĩa là
+/// nếu bị đẩy xuống gần 0, loài đó tự hồi phục được.
+pub fn tang_truong_khi_hiem(he: List(Nut), x: List(Float), i: Int) -> Float {
+  let eps = 1.0e-9
+  let x2 =
+    list.index_map(x, fn(v, j) {
+      case j == i {
+        True -> eps
+        False -> v
+      }
+    })
+  let assert Ok(d) = dao_ham(he, x2) |> list.drop(i) |> list.first
+  d /. eps
 }
 
 fn dao_ham(he: List(Nut), x: List(Float)) -> List(Float) {

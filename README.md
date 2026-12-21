@@ -44,7 +44,7 @@ gleam test
 | | `tuyet-chung <mã>` | Tuyệt chủng dây chuyền |
 | | `then-chot` | Xếp hạng loài then chốt |
 | | `quan-the <mồi> <kẻ săn> [tùy chọn]` | Lotka–Volterra cho một cặp (xem bên dưới) |
-| | `luoi-dong [bo=<mã>] [san=<mã>:<e>] [h=<số>] [xn=<số>] [c=<số>]` | Lotka–Volterra cho cả lưới thức ăn (xem bên dưới) |
+| | `luoi-dong [bo=<mã>] [san=<mã>:<e>] [h=<số>] [xn=<số>] [c=<số>] [ag]` | Lotka–Volterra cho cả lưới thức ăn (xem bên dưới) |
 | Tiền sử | `dong-thoi-gian` | 538 triệu năm sự sống, 5 lần đại tuyệt chủng, "đồng hồ 24 giờ" |
 | | `ky <mã-kỷ>` | Các loài sống trong một kỷ (`cambri`, `devon`, `than-da`, `jura`, `phan-trang`, `de-tu`…) |
 | | `cung-thoi <mã1> <mã2>` | Hai loài có từng cùng thời? |
@@ -120,6 +120,7 @@ gleam run -- quan-the chuot-dong ran-rao khai_thac=0.6
 | `pha` | Vẽ thêm biểu đồ pha |
 | `xn=20` | Mật độ mồi cho nửa hiệu quả tìm kiếm, phản ứng Holling loại III |
 | `c=0.1` | Mức cản trở giữa kẻ săn, phản ứng Beddington–DeAngelis |
+| `ag` | Phản ứng tỉ lệ Arditi–Ginzburg (cần `c > 0`, `h > 0`, `k=`) |
 | `quet-k` | Quét sức chứa K, vẽ biểu đồ rẽ nhánh (cần `h > 0`, `xn > 0` hoặc `c > 0`) |
 
 Có sẵn 4 kịch bản (chuột đồng ← rắn ráo, hươu sao ← hổ, châu chấu ← ếch
@@ -267,6 +268,51 @@ gleam run -- quan-the chuot-dong ran-rao h=0.2 c=0.1 quet-k
 - `c=0.1` mà không có `k=`: kẻ săn cản trở nhau quá mạnh nên không kìm nổi
   con mồi, và con mồi tăng vô hạn.
 
+### ⚖ Phản ứng tỉ lệ: Arditi–Ginzburg
+
+Arditi & Ginzburg (1989): kẻ săn không "đếm" con mồi mà **chia nhau** con mồi.
+Bỏ số hạng 1 trong mẫu số Beddington–DeAngelis:
+
+```
+f(x, y) = s·x / (c·y + β·h·s·x)  =  g(x/y)
+```
+
+Lượng ăn chỉ phụ thuộc **tỉ lệ** mồi trên kẻ săn. Mô hình này là giới hạn
+của BD khi sự cản trở lấn át mọi thứ khác. Bật bằng cờ `ag`, dùng chung `c`
+với BD nên so sánh được ngay. Cần `h > 0`: không có thời gian xử lý thì
+lượng ăn β·x/(c·y) → ∞ khi y → 0, tức một kẻ săn đơn độc ăn vô hạn. Đây là
+điểm yếu nổi tiếng của mô hình phụ thuộc tỉ lệ.
+
+```bash
+gleam run -- quan-the chuot-dong ran-rao h=0.2 c=0.1 k=300 ag pha
+```
+
+```bash
+gleam run -- quan-the chuot-dong ran-rao h=0.2 c=0.04 k=300 ag
+```
+
+```bash
+gleam run -- quan-the chuot-dong ran-rao h=0.2 c=0.055 ag quet-k
+```
+
+- **Cân bằng dạng đóng:** `x* = K·(1 − e/α − β(1 − c₀βh)/(cα))` với c₀ = m/δ.
+  Với c = 0,1, K = 300, cân bằng là (150; 30). Với loại III, x* giải bằng
+  chia đôi.
+- **Bất biến theo K:** đổi biến x = K·X, y = K·Y thì K biến mất khỏi phương
+  trình. Vì vậy x*, y* tỉ lệ thuận với K (K = 3000 cho (1500; 300)), tỉ lệ
+  y*/x* = 0,2 không đổi, và **ổn định không phụ thuộc K**. Không có nghịch lý
+  làm giàu, K chỉ phóng to cả hệ.
+- **Ổn định phụ thuộc c:**
+  - c = 0,1: hội tụ.
+  - c = 0,06: đúng điểm Hopf (vết Jacobi = 0), quỹ đạo trung tính.
+  - c = 0,055: mất ổn định, và quỹ đạo bị hút về gốc (0, 0) ở mọi K.
+- **Tuyệt chủng tất định:** c < c_min = β(1 − c₀βh)/(α − e) = 0,05 thì không
+  còn cân bằng dương. Kẻ săn quá hiệu quả, ăn cạn con mồi rồi chết theo. Mô
+  hình chỉ phụ thuộc con mồi không cho phép cả hai cùng tuyệt chủng như vậy.
+- Đây là **tranh luận lớn** của sinh thái học thập niên 1990: tự nhiên giống
+  phụ thuộc con mồi (Holling) hay phụ thuộc tỉ lệ (AG)? Beddington–DeAngelis
+  nằm giữa hai cực.
+
 ## 🕸 Lotka–Volterra nhiều loài: cả lưới thức ăn chuyển động
 
 ```
@@ -403,6 +449,30 @@ gleam run -- luoi-dong h=0.5 c=0.5 nam=1500
   - c = 2: mất thêm cả diều hâu.
   - Bài học: một cơ chế ổn định chưa chắc đã giúp kẻ săn đầu bảng tồn tại.
 
+**Arditi–Ginzburg cho cả lưới (`ag`)**:
+
+```
+F_pq = β_pq · s_q · x_q · x_p / (c · x_p + h · Σ_k β_pk · s_k · x_k)
+```
+
+```bash
+gleam run -- luoi-dong h=0.5 c=0.5 ag nam=1500
+```
+
+- Cùng `h=0.5 c=0.5`, chạy 1500 năm:
+  - BD mất ếch đồng, tê tê và rắn hổ mang chúa.
+  - **AG giữ đủ 35 loài**, và sinh khối bậc 5 vẫn là 0,31 (BD: 0,04 ở năm 300, về 0 ở năm 1500).
+- **Vì sao:** lệnh tính **tốc độ tăng trưởng khi hiếm** (invasion growth rate)
+  của từng kẻ săn. Đẩy một loài xuống gần 0, giữ nguyên các loài khác, rồi
+  xem nó có tự hồi phục không.
+  - Với AG: 28/28 kẻ săn hồi phục. Với BD cùng c: 20/28.
+  - Ba loài BD làm mất đều nằm trong số chỉ hồi phục được với AG.
+  - Theo AG, kẻ săn tụt xuống gần 0 thì tỉ lệ mồi/kẻ săn tăng vọt, nên lượng
+    ăn lại về gần 1/h. Theo BD, số hạng 1 giới hạn lượng ăn khi hiếm ở
+    β·x/(1 + β·h·x).
+- **Mặt trái:** `c=0.1` làm kẻ săn quá hiệu quả. Cây sung sụp đổ ở năm 13 rồi
+  kéo theo 15 loài.
+
 ⚠ Một bộ tham số chung cho mọi loài, chọn bằng cách quét nhiều cấu hình rồi giữ
 cấu hình mà gần như mọi loài cùng tồn tại. Đây là thí nghiệm tư duy về **cấu
 trúc** lưới, không phải dự báo cho hệ sinh thái thật.
@@ -458,7 +528,7 @@ trúc** lưới, không phải dự báo cho hệ sinh thái thật.
 6. **Phép toán số thực có toán tử riêng:** `+.`, `/.`, `<.`. Gleam không tự đổi
    `Int` sang `Float`.
 7. **FFI:** `sinh_quyen_ffi.mjs` đọc `process.argv` của Node qua `@external`.
-8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 82 test,
+8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 90 test,
    một số test kiểm tra *toàn vẹn dữ liệu*: các kỷ phải liên tục, loài bị đe
    dọa phải ghi mối đe dọa, loài tuyệt chủng phải mang nhãn EX…
 
@@ -488,7 +558,8 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [x] Phản ứng chức năng Holling loại II (kẻ săn "no" khi mồi nhiều), nghịch lý làm giàu, biểu đồ rẽ nhánh
 - [x] Phản ứng Holling loại III (chữ S, nơi trú ẩn, chuyển mồi), tiêu chí ổn định tổng quát qua độ đàn hồi η
 - [x] Phản ứng phụ thuộc kẻ săn Beddington–DeAngelis: cân bằng bằng chia đôi, ổn định qua ma trận Jacobi, K_c bằng chia đôi
-- [ ] Phản ứng tỉ lệ Arditi–Ginzburg (f phụ thuộc x/y) và so sánh với Beddington–DeAngelis
+- [x] Phản ứng tỉ lệ Arditi–Ginzburg: bất biến theo K, tuyệt chủng tất định, tốc độ tăng trưởng khi hiếm
+- [ ] Ước lượng tham số phản ứng chức năng từ dữ liệu thí nghiệm cho ăn (hồi quy phi tuyến) và chọn mô hình bằng AIC
 - [ ] Thêm yếu tố ngẫu nhiên (mô hình ngẫu nhiên Gillespie) để thấy quần thể nhỏ dễ tuyệt chủng
 - [ ] Tính ED thật từ cây phát sinh chủng loại có chiều dài nhánh
 - [ ] Chạy trên Erlang/BEAM (cần OTP ≥ 27) và so sánh với target JavaScript
@@ -518,6 +589,6 @@ src/
     hien_thi.gleam              Định dạng dùng chung
     lenh_tien_su.gleam          Lệnh CLI nhóm tiền sử
     lenh_bao_ton.gleam          Lệnh CLI nhóm bảo tồn
-test/sinh_quyen_test.gleam      82 test (gleeunit)
+test/sinh_quyen_test.gleam      90 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 ```

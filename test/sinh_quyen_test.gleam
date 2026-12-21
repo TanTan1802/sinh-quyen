@@ -286,6 +286,7 @@ const co_dien = ThamSo(
   h: 0.0,
   x_n: 0.0,
   c: 0.0,
+  ty_le: False,
 )
 
 fn gan(a: Float, b: Float, sai_so_tuong_doi: Float) -> Bool {
@@ -542,6 +543,7 @@ const holling = ThamSo(
   h: 0.2,
   x_n: 0.0,
   c: 0.0,
+  ty_le: False,
 )
 
 pub fn luong_an_bao_hoa_test() {
@@ -877,4 +879,129 @@ pub fn luoi_dong_bd_cli_test() {
   assert string.contains(ra, "KẺ SĂN CẢN TRỞ NHAU")
   assert string.contains(ra, "Mọi loài cùng tồn tại")
   assert string.contains(chay(["luoi-dong", "c=x"]), "'c' phải là số")
+}
+
+// ── Phản ứng tỉ lệ Arditi–Ginzburg ──────────────────────────────────
+
+const ag = ThamSo(..holling, k: Some(300.0), c: 0.1, ty_le: True)
+
+pub fn ag_chi_phu_thuoc_ti_le_test() {
+  // Nhân đôi cả mồi lẫn kẻ săn thì lượng ăn mỗi kẻ săn không đổi.
+  let a = quan_the.luong_an_bd(ag, 40.0, 10.0)
+  assert gan(quan_the.luong_an_bd(ag, 80.0, 20.0), a, 1.0e-12)
+  assert gan(quan_the.luong_an_bd(ag, 400.0, 100.0), a, 1.0e-12)
+  // Beddington–DeAngelis thì khác: số hạng 1 phá vỡ tính thuần nhất.
+  let bd = ThamSo(..ag, ty_le: False)
+  assert quan_the.luong_an_bd(bd, 80.0, 20.0)
+    >. quan_the.luong_an_bd(bd, 40.0, 10.0)
+}
+
+pub fn ag_can_bang_dang_dong_test() {
+  // x* = K(1 − β(1 − c₀βh)/(cα)) = 300·(1 − 0.5) = 150, y* = r·x/(βc₀) = 30.
+  let assert Ok(#(x, y)) = quan_the.can_bang(ag)
+  assert gan(x, 150.0, 1.0e-9)
+  assert gan(y, 30.0, 1.0e-9)
+  let kq = quan_the.mo_phong(ag, x, y, 20.0, 0.01, 20)
+  list.each(kq.diem, fn(d) {
+    assert gan(d.x, x, 1.0e-6)
+    assert gan(d.y, y, 1.0e-6)
+  })
+}
+
+pub fn ag_bat_bien_theo_k_test() {
+  // x*, y* tỉ lệ thuận với K; ổn định không đổi; không có K_c.
+  let assert Ok(#(x1, y1)) = quan_the.can_bang(ag)
+  let lon = ThamSo(..ag, k: Some(3000.0))
+  let assert Ok(#(x2, y2)) = quan_the.can_bang(lon)
+  assert gan(x2, 10.0 *. x1, 1.0e-9)
+  assert gan(y2, 10.0 *. y1, 1.0e-9)
+  assert quan_the.on_dinh(ag) == quan_the.HoiTu
+  assert quan_the.on_dinh(lon) == quan_the.HoiTu
+  assert quan_the.k_toi_han(ag) == Error(Nil)
+  assert quan_the.can_bang(ThamSo(..ag, k: None)) == Error(Nil)
+}
+
+pub fn ag_holling_3_can_bang_test() {
+  let p = ThamSo(..ag, x_n: 20.0)
+  let assert Ok(#(x, y)) = quan_the.can_bang(p)
+  assert gan(p.delta *. quan_the.phan_ung_bd(p, x, y), p.gamma, 1.0e-9)
+  let kq = quan_the.mo_phong(p, x, y, 20.0, 0.01, 20)
+  list.each(kq.diem, fn(d) {
+    assert gan(d.x, x, 1.0e-6)
+    assert gan(d.y, y, 1.0e-6)
+  })
+}
+
+pub fn ag_tuyet_chung_tat_dinh_test() {
+  // c < c_min = 0.05: không có cân bằng, kẻ săn ăn cạn mồi rồi chết theo.
+  let p = ThamSo(..ag, c: 0.04)
+  assert quan_the.can_bang(p) == Error(Nil)
+  let kq = quan_the.mo_phong(p, 40.0, 8.0, 60.0, 0.01, 60)
+  let assert Some(_) = kq.moi_mat
+  let assert Some(_) = kq.san_mat
+  // c = 0.06 nằm đúng điểm Hopf (vết = 0), c = 0.055 mất ổn định.
+  assert quan_the.on_dinh(ThamSo(..ag, c: 0.06)) == quan_the.TrungTinh
+  assert quan_the.on_dinh(ThamSo(..ag, c: 0.055)) == quan_the.KhongOnDinh
+}
+
+pub fn ag_cli_test() {
+  let chay = sinh_quyen.chay
+  let ra =
+    chay(["quan-the", "chuot-dong", "ran-rao", "h=0.2", "c=0.1", "k=300", "ag"])
+  assert string.contains(ra, "ARDITI–GINZBURG")
+  assert string.contains(ra, "x*/K = 0.50 và y*/x* = 0.20")
+  assert string.contains(
+    chay(["quan-the", "chuot-dong", "ran-rao", "h=0.2", "c=0.04", "k=300", "ag"]),
+    "TUYỆT CHỦNG TẤT ĐỊNH",
+  )
+  assert string.contains(
+    chay(["quan-the", "chuot-dong", "ran-rao", "h=0.2", "c=0.1", "ag", "quet-k"]),
+    "KHÔNG CÓ NGHỊCH LÝ LÀM GIÀU",
+  )
+  assert string.contains(
+    chay(["quan-the", "chuot-dong", "ran-rao", "c=0.1", "k=300", "ag"]),
+    "'ag' cần h > 0",
+  )
+  assert string.contains(
+    chay(["quan-the", "chuot-dong", "ran-rao", "h=0.2", "k=300", "ag"]),
+    "'ag' cần c > 0",
+  )
+}
+
+fn he_ag(ty_le: Bool) {
+  ld.dung(
+    luoi(),
+    ld.CauHinh(
+      ..ld.mac_dinh,
+      thoi_gian_xu_ly: 0.5,
+      can_tro_ke_san: 0.5,
+      ty_le: ty_le,
+    ),
+    [],
+  )
+}
+
+pub fn luoi_ag_giu_ke_san_dau_bang_test() {
+  // 1500 năm: Beddington–DeAngelis mất loài, Arditi–Ginzburg giữ đủ 35 loài.
+  let a = he_ag(True)
+  let kq_a = ld.mo_phong(a, ld.khoi_dau(a, []), 1500.0, 0.1, 30)
+  assert dict.is_empty(kq_a.mat)
+  let b = he_ag(False)
+  let kq_b = ld.mo_phong(b, ld.khoi_dau(b, []), 1500.0, 0.1, 30)
+  assert dict.has_key(kq_b.mat, chi_so(b, "ran-ho-mang-chua"))
+  // Lý do: khi hiếm, rắn hổ mang chúa chỉ hồi phục được theo AG.
+  let x = ld.cuoi(kq_a)
+  let i = chi_so(a, "ran-ho-mang-chua")
+  assert ld.tang_truong_khi_hiem(a, x, i) >. 0.0
+  assert ld.tang_truong_khi_hiem(b, x, i) <. 0.0
+}
+
+pub fn luoi_dong_ag_cli_test() {
+  let chay = sinh_quyen.chay
+  let ra = chay(["luoi-dong", "h=0.5", "c=0.5", "ag"])
+  assert string.contains(ra, "+ Arditi–Ginzburg · c=0.5")
+  assert string.contains(ra, "Arditi–Ginzburg: 28/28")
+  assert !string.contains(ra, "KẺ SĂN CẢN TRỞ NHAU")
+  assert string.contains(chay(["luoi-dong", "h=0.5", "ag"]), "'ag' cần c > 0")
+  assert string.contains(chay(["luoi-dong", "c=0.5", "ag"]), "'ag' cần h > 0")
 }

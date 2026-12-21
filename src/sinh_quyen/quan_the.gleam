@@ -20,6 +20,10 @@
 ////   1975): kẻ săn đông thì mất thời gian đụng độ, tranh giành, xua đuổi
 ////   nhau, nên mỗi con ăn ít hơn. Phản ứng phụ thuộc CẢ mồi lẫn kẻ săn.
 ////   Đây là cách tự giới hạn của kẻ săn, làm hệ ổn định hơn.
+//// - Arditi–Ginzburg (`ty_le`, 1989): bỏ số hạng 1 trong mẫu số,
+////       f(x,y) = s·x / (c·y + β·h·s·x) = (s·x/y) / (c + β·h·s·x/y),
+////   nên lượng ăn chỉ phụ thuộc TỈ LỆ mồi trên kẻ săn x/y. Đây là giới hạn
+////   của Beddington–DeAngelis khi sự cản trở lấn át mọi thứ khác.
 ////
 //// - α: tốc độ sinh sản của con mồi
 //// - β: hiệu quả săn mồi (mỗi lần gặp)
@@ -52,6 +56,8 @@ pub type ThamSo {
     x_n: Float,
     /// Mức cản trở lẫn nhau giữa kẻ săn (Beddington–DeAngelis).
     c: Float,
+    /// Phản ứng phụ thuộc tỉ lệ x/y (Arditi–Ginzburg). Cần c > 0, h > 0.
+    ty_le: Bool,
   )
 }
 
@@ -101,9 +107,14 @@ pub fn phan_ung(p: ThamSo, x: Float) -> Float {
 }
 
 /// f(x, y) = s·x / (1 + β·h·s·x + c·y): Beddington–DeAngelis.
+/// Với Arditi–Ginzburg, số hạng 1 biến mất: f = s·x / (β·h·s·x + c·y).
 pub fn phan_ung_bd(p: ThamSo, x: Float, y: Float) -> Float {
   let u = hieu_qua_tim(p, x) *. x
-  u /. { 1.0 +. p.beta *. p.h *. u +. p.c *. y }
+  let mot = case p.ty_le {
+    True -> 0.0
+    False -> 1.0
+  }
+  u /. { mot +. p.beta *. p.h *. u +. p.c *. y }
 }
 
 /// Độ đàn hồi η = x·f′(x)/f(x): tăng 1% mồi thì lượng ăn tăng η%.
@@ -216,9 +227,47 @@ fn cat_nguong(
 /// Với Beddington–DeAngelis (c > 0), x* phụ thuộc cả y*, nên giải bằng
 /// chia đôi (xem `can_bang_bd`).
 pub fn can_bang(p: ThamSo) -> Result(#(Float, Float), Nil) {
-  case p.c >. 0.0 {
-    True -> can_bang_bd(p)
-    False -> can_bang_mot(p)
+  case p.ty_le, p.c >. 0.0 {
+    True, _ -> can_bang_ag(p)
+    False, True -> can_bang_bd(p)
+    False, False -> can_bang_mot(p)
+  }
+}
+
+/// Arditi–Ginzburg. Từ dy/dt = 0: u(x)·(1 − c₀b) = c₀·c·y. Từ dx/dt = 0:
+/// y = r(x)·x/(β·c₀). Thế vào:
+///     s(x)·(1 − c₀b)·β/c = r(x) = α(1 − x/K) − e.
+/// Vế trái tăng, vế phải giảm, nên có nhiều nhất một nghiệm. Với xₙ = 0
+/// giải được trực tiếp: x* = K·(1 − e/α − β(1 − c₀b)/(c·α)).
+/// x* và y* đều TỈ LỆ THUẬN với K. Không có K thì không có cân bằng hữu hạn.
+fn can_bang_ag(p: ThamSo) -> Result(#(Float, Float), Nil) {
+  let m = p.gamma +. p.khai_thac
+  let c0 = m /. p.delta
+  let a = 1.0 -. c0 *. p.beta *. p.h
+  let ve_trai = fn(x) { hieu_qua_tim(p, x) *. a *. p.beta /. p.c }
+  case p.k, a >. 0.0 && p.c >. 0.0 && p.alpha >. p.khai_thac {
+    Some(k), True -> {
+      let hi = k *. { 1.0 -. p.khai_thac /. p.alpha }
+      let g = fn(x) { ve_trai(x) -. tang_truong_rieng(p, x) }
+      let x = case p.x_n >. 0.0 {
+        False ->
+          k
+          *. {
+            1.0 -. p.khai_thac /. p.alpha -. a *. p.beta /. { p.c *. p.alpha }
+          }
+        True ->
+          case g(hi) >. 0.0 {
+            True -> chia_doi(g, 0.0, hi, 0)
+            False -> -1.0
+          }
+      }
+      let y = tang_truong_rieng(p, x) *. x /. { p.beta *. c0 }
+      case x >. 0.0 && y >. 0.0 {
+        True -> Ok(#(x, y))
+        False -> Error(Nil)
+      }
+    }
+    _, _ -> Error(Nil)
   }
 }
 
@@ -397,11 +446,23 @@ pub fn on_dinh(p: ThamSo) -> OnDinh {
     True ->
       case jacobi(p) {
         Error(Nil) -> KhongCanBang
-        Ok(#(vet, dinh_thuc)) ->
-          case vet <. 0.0 && dinh_thuc >. 0.0 {
-            True -> HoiTu
-            False -> KhongOnDinh
+        Ok(#(vet, dinh_thuc)) -> {
+          // Sai phân có sai số cỡ 1e-10: vết gần 0 hơn thế là điểm Hopf.
+          let sai_so =
+            1.0e-7
+            *. float.max(
+              1.0,
+              result.unwrap(
+                float.square_root(float.absolute_value(dinh_thuc)),
+                1.0,
+              ),
+            )
+          case dinh_thuc >. 0.0, float.absolute_value(vet) <. sai_so {
+            True, True -> TrungTinh
+            True, False if vet <. 0.0 -> HoiTu
+            _, _ -> KhongOnDinh
           }
+        }
       }
     False -> on_dinh_mot(p)
   }
@@ -430,10 +491,14 @@ fn on_dinh_mot(p: ThamSo) -> OnDinh {
 /// Với Beddington–DeAngelis, K_c tìm bằng chia đôi trên K. Nếu hệ vẫn ổn
 /// định ở K rất lớn thì không có K_c: sự cản trở giữa kẻ săn đã xóa nghịch
 /// lý làm giàu.
+///
+/// Với Arditi–Ginzburg, đổi biến x = K·X, y = K·Y thì K biến mất khỏi
+/// phương trình: ổn định KHÔNG phụ thuộc K, nên không có K_c.
 pub fn k_toi_han(p: ThamSo) -> Result(Float, Nil) {
-  case p.c >. 0.0 {
-    True -> k_toi_han_bd(p)
-    False -> k_toi_han_mot(p)
+  case p.ty_le, p.c >. 0.0 {
+    True, _ -> Error(Nil)
+    False, True -> k_toi_han_bd(p)
+    False, False -> k_toi_han_mot(p)
   }
 }
 

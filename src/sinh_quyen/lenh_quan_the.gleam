@@ -29,7 +29,7 @@ pub fn kich_ban() -> List(KichBan) {
     KichBan(
       "chuot-dong",
       "ran-rao",
-      ThamSo(1.0, 0.1, 0.02, 0.5, None, 0.0, 0.0, 0.0, 0.0),
+      ThamSo(1.0, 0.1, 0.02, 0.5, None, 0.0, 0.0, 0.0, 0.0, False),
       40.0,
       8.0,
       40.0,
@@ -37,7 +37,7 @@ pub fn kich_ban() -> List(KichBan) {
     KichBan(
       "huou-sao",
       "ho",
-      ThamSo(0.4, 0.05, 0.004, 0.2, None, 0.0, 0.0, 0.0, 0.0),
+      ThamSo(0.4, 0.05, 0.004, 0.2, None, 0.0, 0.0, 0.0, 0.0, False),
       80.0,
       5.0,
       100.0,
@@ -45,7 +45,7 @@ pub fn kich_ban() -> List(KichBan) {
     KichBan(
       "chau-chau",
       "ech-dong",
-      ThamSo(2.0, 0.05, 0.01, 1.0, None, 0.0, 0.0, 0.0, 0.0),
+      ThamSo(2.0, 0.05, 0.01, 1.0, None, 0.0, 0.0, 0.0, 0.0, False),
       150.0,
       30.0,
       20.0,
@@ -53,7 +53,7 @@ pub fn kich_ban() -> List(KichBan) {
     KichBan(
       "ca-chep",
       "co-trang",
-      ThamSo(0.8, 0.04, 0.01, 0.4, None, 0.0, 0.0, 0.0, 0.0),
+      ThamSo(0.8, 0.04, 0.01, 0.4, None, 0.0, 0.0, 0.0, 0.0, False),
       60.0,
       15.0,
       50.0,
@@ -90,6 +90,8 @@ Tùy chọn (dạng khóa=giá-trị):
                  (mồi hiếm thì khó tìm, có nơi trú ẩn; đường phản ứng hình chữ S)
   c=0.1          kẻ săn cản trở lẫn nhau: Beddington–DeAngelis
                  (kẻ săn đông thì tranh giành, mỗi con ăn ít hơn)
+  ag             phản ứng tỉ lệ Arditi–Ginzburg: lượng ăn chỉ phụ thuộc x/y
+                 (cần c > 0, h > 0, k=; bỏ số hạng 1 trong mẫu Beddington–DeAngelis)
   pha            vẽ thêm biểu đồ pha (con mồi – kẻ săn)
   quet-k         quét sức chứa K, vẽ biểu đồ rẽ nhánh (cần h > 0, xn > 0 hoặc c > 0)
 
@@ -111,7 +113,13 @@ Holling III xóa nghịch lý làm giàu:
 
 Beddington–DeAngelis: kẻ săn tự giới hạn:
   gleam run -- quan-the chuot-dong ran-rao h=0.2 k=300 c=0.1 pha
-  gleam run -- quan-the chuot-dong ran-rao h=0.2 c=0.1 quet-k"
+  gleam run -- quan-the chuot-dong ran-rao h=0.2 c=0.1 quet-k
+
+Arditi–Ginzburg: phụ thuộc tỉ lệ mồi/kẻ săn:
+  gleam run -- quan-the chuot-dong ran-rao h=0.2 c=0.1 k=300 ag pha
+  gleam run -- quan-the chuot-dong ran-rao h=0.2 c=0.1 ag quet-k
+  gleam run -- quan-the chuot-dong ran-rao h=0.2 c=0.055 ag quet-k   (sụp đổ ở mọi K)
+  gleam run -- quan-the chuot-dong ran-rao h=0.2 c=0.04 k=300 ag     (cùng tuyệt chủng)"
 }
 
 // ── Đọc tùy chọn ─────────────────────────────────────────────────────
@@ -135,6 +143,10 @@ fn ap_tuy_chon(tc: TuyChon, arg: String) -> Result(TuyChon, String) {
       case arg {
         "pha" -> Ok(TuyChon(..tc, pha: True))
         "quet-k" -> Ok(TuyChon(..tc, quet_k: True))
+        "ag" ->
+          Ok(
+            TuyChon(..tc, kb: KichBan(..kb, tham_so: ThamSo(..p, ty_le: True))),
+          )
         _ -> Error("Không hiểu tùy chọn '" <> arg <> "'.")
       }
     Ok(#(khoa, gia_tri)) ->
@@ -208,7 +220,7 @@ pub fn chay(
           KichBan(
             moi.ma,
             san.ma,
-            ThamSo(1.0, 0.1, 0.02, 0.5, None, 0.0, 0.0, 0.0, 0.0),
+            ThamSo(1.0, 0.1, 0.02, 0.5, None, 0.0, 0.0, 0.0, 0.0, False),
             40.0,
             8.0,
             40.0,
@@ -217,7 +229,10 @@ pub fn chay(
         )
       }
       let #(kb0, ghi_chu) = mac_dinh
-      case list.try_fold(tuy_chon, TuyChon(kb0, False, False), ap_tuy_chon) {
+      case
+        list.try_fold(tuy_chon, TuyChon(kb0, False, False), ap_tuy_chon)
+        |> result.try(kiem_ag)
+      {
         Error(loi) -> "❌ " <> loi <> "\nXem các tùy chọn: gleam run -- quan-the"
         Ok(TuyChon(quet_k: True, ..) as tc) ->
           ghi_chu <> quet_k(moi, san, tc.kb)
@@ -225,6 +240,31 @@ pub fn chay(
       }
     }
   }
+}
+
+/// Arditi–Ginzburg cần c > 0 (hệ số tỉ lệ) và h > 0: không có thời gian xử
+/// lý thì lượng ăn β·x/(c·y) → ∞ khi y → 0, tức một kẻ săn đơn độc ăn
+/// vô hạn. Đây là điểm yếu nổi tiếng của mô hình phụ thuộc tỉ lệ.
+fn kiem_ag(tc: TuyChon) -> Result(TuyChon, String) {
+  let p = tc.kb.tham_so
+  case p.ty_le, p.c >. 0.0, p.h >. 0.0 {
+    False, _, _ | True, True, True -> Ok(tc)
+    True, False, _ ->
+      Error(
+        "'ag' cần c > 0: lượng ăn là β·x/(c·y + β·h·x), c = 0 thì không còn phụ thuộc kẻ săn. Thử thêm c=0.1.",
+      )
+    True, True, False ->
+      Error(
+        "'ag' cần h > 0: không có thời gian xử lý thì lượng ăn β·x/(c·y) → ∞ khi y → 0, tức một kẻ săn đơn độc ăn vô hạn. Thử thêm h=0.2.",
+      )
+  }
+}
+
+/// Ngưỡng c dưới đó kẻ săn Arditi–Ginzburg quá hiệu quả, không còn cân
+/// bằng dương (với xₙ = 0): c_min = β(1 − c₀βh)/(α − e).
+fn c_toi_thieu_ag(p: ThamSo) -> Float {
+  let c0 = { p.gamma +. p.khai_thac } /. p.delta
+  p.beta *. { 1.0 -. c0 *. p.beta *. p.h } /. { p.alpha -. p.khai_thac }
 }
 
 fn bao_cao(moi: Loai, san: Loai, tc: TuyChon) -> String {
@@ -285,14 +325,20 @@ fn bao_cao(moi: Loai, san: Loai, tc: TuyChon) -> String {
       quan_the.LoaiI ->
         "Phản ứng chức năng: Holling loại I, ăn tỷ lệ thuận với lượng mồi, không bao giờ no (h=0)"
     },
-    ..case p.c >. 0.0 {
-      True -> [
+    ..case p.ty_le, p.c >. 0.0 {
+      True, _ -> [
+        "  + ARDITI–GINZBURG (c="
+          <> so_gon(p.c)
+          <> "): f = β·s·x / (c·y + β·h·s·x) = g(x/y). Lượng ăn chỉ phụ thuộc TỈ LỆ mồi trên kẻ săn",
+        "",
+      ]
+      False, True -> [
         "  + BEDDINGTON–DeANGELIS (c="
           <> so_gon(p.c)
           <> "): f = β·s·x / (1 + β·h·s·x + c·y). Kẻ săn đông thì cản trở nhau, mỗi con ăn ít hơn",
         "",
       ]
-      False -> [""]
+      False, False -> [""]
     }
   ]
 
@@ -320,10 +366,18 @@ fn bao_cao(moi: Loai, san: Loai, tc: TuyChon) -> String {
       <> " "
       <> san.ten
     Error(Nil) ->
-      case p.c >. 0.0, p.k {
-        True, None ->
+      case p.ty_le, p.c >. 0.0, p.k {
+        True, _, None ->
+          "  ⚖ Arditi–Ginzburg không có K thì không có cân bằng hữu hạn: mô hình không có thang đo riêng nên quần thể không bị chặn và có thể tăng theo hàm mũ. Thử thêm k=300."
+        True, _, Some(_) ->
+          "  ⚖ Không có cân bằng dương: c = "
+          <> so_gon(p.c)
+          <> " nhỏ hơn ngưỡng c_min = "
+          <> so_2(c_toi_thieu_ag(p))
+          <> ". Kẻ săn quá hiệu quả, ăn cạn con mồi rồi chết đói theo: TUYỆT CHỦNG TẤT ĐỊNH của cả hai loài."
+        False, True, None ->
           "  ⚖ Không có điểm cân bằng dương: kẻ săn cản trở nhau quá mạnh nên không kìm nổi con mồi, mà không có sức chứa K thì con mồi tăng vô hạn. Thử thêm k=300."
-        _, _ ->
+        _, _, _ ->
           "  ⚖ Không có điểm cân bằng dương: kẻ săn không thể tồn tại lâu dài với các tham số này."
       }
   }
@@ -381,6 +435,9 @@ fn bao_cao(moi: Loai, san: Loai, tc: TuyChon) -> String {
         p.c >. 0.0,
         loai
       {
+        True, _, True, _ if p.ty_le -> [
+          "  📐 Không có K tới hạn: với Arditi–Ginzburg, đổi biến x = K·X, y = K·Y thì K biến mất khỏi phương trình. Ổn định KHÔNG phụ thuộc K: không có nghịch lý làm giàu.",
+        ]
         True, quan_the.HoiTu, True, _ -> [
           "  📐 Không có K tới hạn: sự cản trở giữa kẻ săn giữ hệ ổn định với MỌI sức chứa K.",
         ]
@@ -391,6 +448,21 @@ fn bao_cao(moi: Loai, san: Loai, tc: TuyChon) -> String {
       }
   }
   let can_tro = case p.c >. 0.0, quan_the.can_bang(p) {
+    True, Ok(#(x, y)) if p.ty_le -> {
+      let assert Some(k) = p.k
+      [
+        "  📏 x*/K = "
+          <> so_2(x /. k)
+          <> " và y*/x* = "
+          <> so_2(y /. x)
+          <> ": KHÔNG đổi theo K. Thêm thức ăn cho con mồi thì cả hai loài tăng cùng tỉ lệ.",
+        "  🍽 Mỗi kẻ săn ăn "
+          <> so_2(quan_the.luong_an_bd(p, x, y))
+          <> " con mồi/năm, chỉ phụ thuộc x/y = "
+          <> so_2(x /. y)
+          <> " con mồi mỗi kẻ săn.",
+      ]
+    }
     True, Ok(#(x, y)) -> {
       let giam = 1.0 -. quan_the.phan_ung_bd(p, x, y) /. quan_the.phan_ung(p, x)
       [
@@ -520,12 +592,19 @@ fn nhan_xet(
     ]
     quan_the.LoaiI -> []
   }
-  let bd = case p.c >. 0.0 {
-    True -> [
+  let bd = case p.ty_le, p.c >. 0.0 {
+    True, _ -> [
+      "💡 Arditi–Ginzburg (1989): kẻ săn không 'đếm' con mồi mà chia nhau con mồi. Lượng ăn chỉ phụ thuộc TỈ LỆ x/y, như khi kẻ săn phải tìm kiếm và cạnh tranh trên cùng một vùng. Hợp với kẻ săn sống theo đàn, ký sinh, hay hệ sinh thái ở thang thời gian dài.",
+      "   Hệ quả: (1) không có nghịch lý làm giàu, K chỉ phóng to cả hệ. (2) Kẻ săn quá hiệu quả (c < c_min = "
+        <> so_2(c_toi_thieu_ag(p))
+        <> ") có thể xóa sổ CẢ HAI loài, điều mô hình chỉ phụ thuộc mồi không làm được.",
+      "   Tranh luận lớn trong sinh thái học thập niên 1990: tự nhiên giống phụ thuộc mồi (Holling) hay phụ thuộc tỉ lệ (AG)? Beddington–DeAngelis nằm giữa hai cực. So sánh: bỏ 'ag' khỏi lệnh này.",
+    ]
+    False, True -> [
       "💡 Beddington–DeAngelis: kẻ săn càng đông càng cản trở nhau (tranh mồi, giữ lãnh thổ, xua đuổi), nên chúng TỰ GIỚI HẠN số lượng trước khi ăn cạn con mồi. Đây là một cơ chế ổn định quan trọng: K tới hạn tăng lên hoặc biến mất hẳn.",
       "   Khác loại I–III: điểm cân bằng x* giờ phụ thuộc cả K. Thêm thức ăn cho con mồi thì CẢ HAI loài đều tăng.",
     ]
-    False -> []
+    False, False -> []
   }
   let khai_thac = case p.khai_thac >. 0.0, kq.san_mat, quan_the.can_bang(p) {
     True, Some(_), Error(Nil) -> [
@@ -637,12 +716,16 @@ pub fn quet(
 }
 
 fn ten_loai(p: ThamSo) -> String {
-  case p.c >. 0.0 {
-    True ->
+  case p.ty_le, p.c >. 0.0 {
+    True, _ ->
+      ten_loai(ThamSo(..p, c: 0.0, ty_le: False))
+      <> " + Arditi–Ginzburg c="
+      <> so_gon(p.c)
+    False, True ->
       ten_loai(ThamSo(..p, c: 0.0))
       <> " + Beddington–DeAngelis c="
       <> so_gon(p.c)
-    False -> ten_loai_mot(p)
+    False, False -> ten_loai_mot(p)
   }
 }
 
@@ -665,7 +748,7 @@ fn moc_quet(p: ThamSo) -> Result(#(Float, Bool), Nil) {
   {
     Ok(kc), _ -> Ok(#(kc, True))
     Error(Nil), True ->
-      case quan_the.k_toi_han(ThamSo(..p, x_n: 0.0, c: 0.0)) {
+      case quan_the.k_toi_han(ThamSo(..p, x_n: 0.0, c: 0.0, ty_le: False)) {
         Ok(kc) -> Ok(#(kc, False))
         Error(Nil) ->
           case quan_the.can_bang(ThamSo(..p, k: None)) {
@@ -681,7 +764,7 @@ fn quet_k(moi: Loai, san: Loai, kb: KichBan) -> String {
   let p = kb.tham_so
   case moc_quet(p) {
     Error(Nil) ->
-      "❌ quet-k cần Holling loại II (h > 0), III (xn > 0) hoặc Beddington–DeAngelis (c > 0) và một điểm cân bằng hợp lệ. Thử thêm h=0.2."
+      "❌ quet-k cần Holling loại II (h > 0), III (xn > 0) hoặc phụ thuộc kẻ săn (c > 0, ag) và một điểm cân bằng hợp lệ. Thử thêm h=0.2."
     Ok(#(kc, co_kc)) -> {
       let cac_k =
         day(0, 15)
@@ -766,16 +849,32 @@ fn quet_k(moi: Loai, san: Loai, kb: KichBan) -> String {
         case co_kc {
           False -> [
             "",
-            "📐 Không có K tới hạn: hệ ổn định trên TOÀN BỘ khoảng K đã quét.",
+            case p.ty_le, quan_the.on_dinh(ThamSo(..p, k: Some(kc))) {
+              True, quan_the.KhongOnDinh ->
+                "📐 Không có K tới hạn: với Arditi–Ginzburg, cân bằng KHÔNG ỔN ĐỊNH ở mọi K, vì ổn định chỉ phụ thuộc c chứ không phụ thuộc K. Quỹ đạo thường bị hút về gốc (0, 0): cả hai loài cùng tuyệt chủng. Thử tăng c."
+              True, quan_the.TrungTinh ->
+                "📐 Không có K tới hạn: c nằm đúng ở điểm rẽ nhánh Hopf (vết Jacobi = 0) với mọi K."
+              _, _ ->
+                "📐 Không có K tới hạn: hệ ổn định trên TOÀN BỘ khoảng K đã quét."
+            },
             "   Khoảng K này lấy quanh K_c = "
               <> so_2(kc)
-              <> " của cùng kẻ săn nếu dùng loại II thuần (xn=0 c=0). Ở đó loại II đã dao động, còn ở đây hệ vẫn hội tụ.",
-            ..case p.c >. 0.0 {
-              True -> [
+              <> " của cùng kẻ săn nếu dùng loại II thuần (xn=0 c=0)."
+              <> case quan_the.on_dinh(ThamSo(..p, k: Some(kc))) {
+              quan_the.HoiTu ->
+                " Ở đó loại II đã dao động, còn ở đây hệ vẫn hội tụ."
+              _ -> ""
+            },
+            ..case p.ty_le, p.c >. 0.0 {
+              True, _ -> [
+                "💡 ARDITI–GINZBURG KHÔNG CÓ NGHỊCH LÝ LÀM GIÀU: K chỉ phóng to cả hệ, x* và y* tăng tỉ lệ thuận với K, còn tính ổn định giữ nguyên.",
+                "   Mỗi hàng có cùng hình dạng, chỉ khác thang. Ngoại lệ duy nhất là ngưỡng 1 cá thể: K nhỏ thì đáy chu kỳ dễ chạm ngưỡng nên dễ sụp đổ hơn. So sánh: bỏ 'ag' (Beddington–DeAngelis) hoặc c=0 (loại II).",
+              ]
+              False, True -> [
                 "💡 SỰ CẢN TRỞ GIỮA KẺ SĂN XÓA NGHỊCH LÝ LÀM GIÀU: thêm thức ăn cho con mồi thì kẻ săn tăng, nhưng càng đông chúng càng tranh giành nhau, nên không thể ăn cạn con mồi. Dao động không tự khuếch đại.",
                 "   Khác loại II: x* TĂNG theo K, vì kẻ săn không kìm con mồi chặt như trước. So sánh: thêm c=0 vào lệnh này.",
               ]
-              False -> [
+              False, False -> [
                 "💡 HOLLING III XÓA NGHỊCH LÝ LÀM GIÀU: khi mồi hiếm, kẻ săn khó tìm nên áp lực săn giảm mạnh. Con mồi không thể bị đẩy xuống đáy chu kỳ, nên dao động không tự khuếch đại.",
                 "   Đúng khi η = x·f′/f > 1 tại x*. So sánh: thêm xn=0 vào lệnh này.",
               ]
@@ -806,7 +905,9 @@ fn quet_k(moi: Loai, san: Loai, kb: KichBan) -> String {
 fn ve_phan_ung(p: ThamSo, max_x: Float) -> List(String) {
   let w = 48
   let h = 10
-  let loai_1 = ThamSo(..p, h: 0.0, x_n: 0.0, c: 0.0)
+  let loai_1 = ThamSo(..p, h: 0.0, x_n: 0.0, c: 0.0, ty_le: False)
+  // ● luôn là phản ứng chỉ phụ thuộc mồi (một kẻ săn đơn độc theo Holling).
+  let p_moi = ThamSo(..p, c: 0.0, ty_le: False)
   // Với Beddington–DeAngelis: đường thứ hai là lượng ăn khi có y* kẻ săn.
   let y_sao = case p.c >. 0.0, quan_the.can_bang(p) {
     True, Ok(#(_, y)) -> Ok(y)
@@ -818,8 +919,8 @@ fn ve_phan_ung(p: ThamSo, max_x: Float) -> List(String) {
     False -> -1.0
   }
   let max_y = case co_tran {
-    True -> float.max(quan_the.luong_an(p, max_x) *. 1.25, tran *. 1.05)
-    False -> quan_the.luong_an(p, max_x) *. 1.25
+    True -> float.max(quan_the.luong_an(p_moi, max_x) *. 1.25, tran *. 1.05)
+    False -> quan_the.luong_an(p_moi, max_x) *. 1.25
   }
 
   let hang = fn(v: Float) { float.round(v /. max_y *. int.to_float(h - 1)) }
@@ -839,7 +940,7 @@ fn ve_phan_ung(p: ThamSo, max_x: Float) -> List(String) {
         |> list.map(fn(c) {
           let x = int.to_float(c) /. int.to_float(w - 1) *. max_x
           case
-            hang(quan_the.luong_an(p, x)) == r,
+            hang(quan_the.luong_an(p_moi, x)) == r,
             tren_duong_bd(x, r),
             hang(quan_the.luong_an(loai_1, x)) == r,
             co_tran && r == hang_tran
@@ -862,7 +963,11 @@ fn ve_phan_ung(p: ThamSo, max_x: Float) -> List(String) {
       quan_the.LoaiI -> "một kẻ săn"
     }
       <> case y_sao {
-      Ok(y) -> " · ○ khi có y* = " <> so_2(y) <> " kẻ săn tranh nhau"
+      Ok(y) ->
+        case p.ty_le {
+          True -> " · ○ Arditi–Ginzburg khi có y* = " <> so_2(y) <> " kẻ săn"
+          False -> " · ○ khi có y* = " <> so_2(y) <> " kẻ săn tranh nhau"
+        }
       Error(Nil) -> ""
     }
       <> " · loại I (thẳng)"
