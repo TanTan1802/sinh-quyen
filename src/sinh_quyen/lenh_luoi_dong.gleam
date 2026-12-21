@@ -843,39 +843,9 @@ fn dong_loai(
   }
   "  "
   <> string.pad_end(hien_thi.ten(ds, n.ma), 28, " ")
-  <> tia_lua(chuoi, 40)
+  <> hien_thi.tia_lua(chuoi, 40)
   <> " "
   <> string.pad_end(trang_thai, 12, " ")
-}
-
-/// Sparkline ▁▂▃▄▅▆▇█, mỗi loài theo thang riêng (0 → giá trị lớn nhất).
-fn tia_lua(chuoi: List(Float), rong: Int) -> String {
-  let n = list.length(chuoi)
-  let mau = case n <= rong {
-    True -> chuoi
-    False ->
-      chuoi
-      |> list.index_fold([], fn(acc, v, i) {
-        case i * rong / n == list.length(acc) {
-          True -> [v, ..acc]
-          False -> acc
-        }
-      })
-      |> list.reverse()
-  }
-  let max = list.fold(mau, 0.0, float.max)
-  let khoi = ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"]
-  mau
-  |> list.map(fn(v) {
-    case v <=. 0.0 || max <=. 0.0 {
-      True -> " "
-      False -> {
-        let k = int.clamp(float.round(v /. max *. 7.0), 0, 7)
-        list.drop(khoi, k) |> list.first |> result.unwrap("█")
-      }
-    }
-  })
-  |> string.concat()
 }
 
 fn kim_tu_thap(he: List(Nut), cuoi: List(Float)) -> List(String) {

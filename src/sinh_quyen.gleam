@@ -9,10 +9,12 @@ import gleam/io
 import gleam/list
 import gleam/option.{None, Some}
 import gleam/string
+import sinh_quyen/cong_sinh
 import sinh_quyen/dia_chat
 import sinh_quyen/du_lieu
 import sinh_quyen/hien_thi.{danh_sach, danh_ten, nhan, ten}
 import sinh_quyen/lenh_bao_ton
+import sinh_quyen/lenh_cong_sinh
 import sinh_quyen/lenh_luoi_dong
 import sinh_quyen/lenh_quan_the
 import sinh_quyen/lenh_tien_su
@@ -33,6 +35,7 @@ pub fn chay(args: List(String)) -> String {
   let ds = du_lieu.tat_ca()
   let song = du_lieu.dang_song()
   let luoi = lta.tao(song)
+  let qs = du_lieu.quan_he()
   let mot = fn(ma, f) { voi_loai(ds, ma, f) }
   let hai = fn(a, b, f) { mot(a, fn(la) { mot(b, fn(lb) { f(la, lb) }) }) }
   case args {
@@ -44,7 +47,7 @@ pub fn chay(args: List(String)) -> String {
     ["danh-sach", "nam"] -> danh_sach(loc_gioi(song, loai.Nam))
     ["danh-sach", "tien-su"] ->
       danh_sach(list.filter(ds, fn(l) { !loai.dang_song(l) }))
-    ["xem", ma] -> mot(ma, xem(_, luoi, ds))
+    ["xem", ma] -> mot(ma, xem(_, luoi, ds, qs))
     ["tim", ..tu] -> tim(ds, string.join(tu, " "))
     // ── Phân loại ──
     ["cay"] -> phan_loai.ve(phan_loai.dung_cay(ds))
@@ -58,8 +61,15 @@ pub fn chay(args: List(String)) -> String {
     ["chuoi", a, b] -> hai(a, b, fn(_, _) { chuoi(luoi, ds, a, b) })
     ["chuoi-dai-nhat"] ->
       "Chuỗi thức ăn dài nhất:\n  " <> ve_chuoi(ds, lta.chuoi_dai_nhat(luoi))
-    ["tuyet-chung", ma] -> mot(ma, tuyet_chung(luoi, ds, _))
-    ["then-chot"] -> then_chot(luoi, ds)
+    ["tuyet-chung", ma] -> mot(ma, tuyet_chung(luoi, ds, qs, _))
+    ["then-chot"] -> then_chot(luoi, ds, qs)
+    // ── Cộng sinh & thụ phấn ──
+    ["cong-sinh"] -> lenh_cong_sinh.tong_quan(ds, luoi, qs)
+    ["cong-sinh", ma] -> mot(ma, lenh_cong_sinh.mot_loai(ds, luoi, qs, _))
+    ["thu-phan"] -> lenh_cong_sinh.thu_phan(ds, qs)
+    ["ho-sinh"] -> lenh_cong_sinh.huong_dan()
+    ["ho-sinh", a, b, ..tuy_chon] ->
+      hai(a, b, fn(la, lb) { lenh_cong_sinh.chay(ds, qs, la, lb, tuy_chon) })
     ["quan-the"] -> lenh_quan_the.huong_dan(ds)
     ["quan-the", a, b, ..tuy_chon] ->
       hai(a, b, fn(moi, san) {
@@ -102,6 +112,10 @@ SINH THÁI
   then-chot                              Xếp hạng loài then chốt
   quan-the <mồi> <kẻ săn> [tùy chọn]     Lotka–Volterra cho một cặp mồi – kẻ săn
   luoi-dong [bo=<mã>] [san=<mã>:<e>]     Lotka–Volterra cho CẢ lưới thức ăn
+CỘNG SINH & THỤ PHẤN
+  cong-sinh [mã]                         Cộng sinh, hợp tác, hội sinh; tuyệt chủng đồng hành
+  thu-phan                               Mạng thụ phấn: độ lồng NODF, sức chịu đựng
+  ho-sinh <mã1> <mã2> [tùy chọn]         Động lực hai loài hỗ trợ nhau (ngưỡng Allee)
 TIỀN SỬ
   dong-thoi-gian                         538 triệu năm sự sống & 5 lần đại tuyệt chủng
   ky <cambri|...|jura|phan-trang|de-tu>  Ai sống ở kỷ đó?
@@ -119,6 +133,8 @@ Ví dụ:
   gleam run -- ho-hang gigantopithecus vuon-cao-vit
   gleam run -- cung-thoi t-rex ca-sau-xiem
   gleam run -- tuyet-chung sung
+  gleam run -- tuyet-chung ong-sung
+  gleam run -- ho-sinh sung ong-sung
   gleam run -- quan-the chuot-dong ran-rao pha"
 }
 
@@ -165,7 +181,12 @@ fn tim(ds: List(Loai), tu: String) -> String {
   }
 }
 
-fn xem(l: Loai, luoi: lta.Luoi, ds: List(Loai)) -> String {
+fn xem(
+  l: Loai,
+  luoi: lta.Luoi,
+  ds: List(Loai),
+  qs: List(cong_sinh.QuanHe),
+) -> String {
   let p = l.phan_loai
   let co_khong = fn(b) {
     case b {
@@ -225,6 +246,13 @@ fn xem(l: Loai, luoi: lta.Luoi, ds: List(Loai)) -> String {
         [nhan("Bậc dinh dưỡng") <> bac],
         an,
         [nhan("Bị ăn bởi") <> danh_ten(ds, lta.ke_an(luoi, l.ma))],
+        case cong_sinh.doi_tac(qs, l.ma) {
+          [] -> []
+          dt -> [
+            nhan("Đối tác"),
+            ..list.map(dt, lenh_cong_sinh.dong_doi_tac(ds, _))
+          ]
+        },
       ]
       |> list.flatten()
     }
@@ -279,7 +307,27 @@ fn chuoi(luoi: lta.Luoi, ds: List(Loai), a: String, b: String) -> String {
   }
 }
 
-fn tuyet_chung(luoi: lta.Luoi, ds: List(Loai), l: Loai) -> String {
+fn tuyet_chung(
+  luoi: lta.Luoi,
+  ds: List(Loai),
+  qs: List(cong_sinh.QuanHe),
+  l: Loai,
+) -> String {
+  let thuc_an = tuyet_chung_thuc_an(luoi, ds, l)
+  let tat_ca = cong_sinh.tuyet_chung_toan_dien(luoi, qs, l.ma)
+  case
+    loai.dang_song(l),
+    list.length(tat_ca) > list.length(lta.tuyet_chung_day_chuyen(luoi, l.ma))
+  {
+    True, True ->
+      thuc_an
+      <> "\n\n"
+      <> string.join(lenh_cong_sinh.ve_tuyet_chung(ds, l.ten, tat_ca), "\n")
+    _, _ -> thuc_an
+  }
+}
+
+fn tuyet_chung_thuc_an(luoi: lta.Luoi, ds: List(Loai), l: Loai) -> String {
   let luu_y =
     "\n\n⚠ Lưu ý: lưới thức ăn đã được giản lược. Ngoài tự nhiên, nhiều loài ăn hàng chục nguồn khác nhau nên khó mất hết thức ăn như vậy. Mô phỏng chỉ cho thấy loài nào PHỤ THUỘC nhiều vào loài bị mất."
   case loai.dang_song(l), lta.tuyet_chung_day_chuyen(luoi, l.ma) {
@@ -308,7 +356,26 @@ fn tuyet_chung(luoi: lta.Luoi, ds: List(Loai), l: Loai) -> String {
   }
 }
 
-fn then_chot(luoi: lta.Luoi, ds: List(Loai)) -> String {
+fn then_chot(
+  luoi: lta.Luoi,
+  ds: List(Loai),
+  qs: List(cong_sinh.QuanHe),
+) -> String {
+  let cong_sinh_dau = case cong_sinh.then_chot(luoi, qs) {
+    [#(ma, n, chi_an), ..] if n > chi_an ->
+      "\n\n🤝 Tính cả cộng sinh bắt buộc, đứng đầu là "
+      <> ten(ds, ma)
+      <> ": kéo theo "
+      <> int.to_string(n)
+      <> " loài (chỉ qua lưới thức ăn: "
+      <> int.to_string(chi_an)
+      <> "). Xem: gleam run -- cong-sinh"
+    _ -> ""
+  }
+  then_chot_thuc_an(luoi, ds) <> cong_sinh_dau
+}
+
+fn then_chot_thuc_an(luoi: lta.Luoi, ds: List(Loai)) -> String {
   let dau = "Loài then chốt (xóa đi thì kéo theo bao nhiêu loài):\n"
   dau
   <> {

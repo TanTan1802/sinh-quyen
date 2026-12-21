@@ -5,8 +5,9 @@ Công cụ dòng lệnh để khám phá **động vật và thực vật, từ 
 một ngôn ngữ hàm, kiểu tĩnh, cú pháp gọn, biên dịch sang Erlang (BEAM) hoặc
 JavaScript.
 
-**114 loài thuộc 3 giới**, gồm 93 loài đang sống (55 động vật, 33 thực vật,
-5 nấm) và 21 sinh vật tiền sử. Cùng với các "hóa thạch sống", dữ liệu có đại
+**124 loài thuộc 3 giới**, gồm 103 loài đang sống (61 động vật, 36 thực vật,
+6 nấm) và 21 sinh vật tiền sử, cùng **18 quan hệ cộng sinh, hợp tác, hội sinh
+và thụ phấn**. Cùng với các "hóa thạch sống", dữ liệu có đại
 diện cho cả 12 kỷ địa chất, từ Anomalocaris kỷ Cambri tới voi ma mút.
 
 Ngoài lưới thức ăn chính (rừng mưa và đồng ruộng), dữ liệu có thêm **4 hệ sinh
@@ -69,6 +70,9 @@ gleam test
 | | `chuoi-dai-nhat` | Chuỗi dài nhất (DFS) |
 | | `tuyet-chung <mã>` | Tuyệt chủng dây chuyền |
 | | `then-chot` | Xếp hạng loài then chốt |
+| Cộng sinh | `cong-sinh [mã]` | Cộng sinh, hợp tác, hội sinh, lợi dụng; tuyệt chủng đồng hành |
+| | `thu-phan` | Mạng thụ phấn: ma trận, độ kết nối, độ lồng NODF, sức chịu đựng |
+| | `ho-sinh <mã1> <mã2> [h=] [b=] [x0=] [y0=] [nam=]` | Động lực hai loài hỗ trợ nhau (xem bên dưới) |
 | | `quan-the <mồi> <kẻ săn> [tùy chọn]` | Lotka–Volterra cho một cặp (xem bên dưới) |
 | | `luoi-dong [bo=<mã>] [san=<mã>:<e>] [h=<số>] [xn=<số>] [c=<số>] [ag]` | Lotka–Volterra cho cả lưới thức ăn (xem bên dưới) |
 | Tiền sử | `dong-thoi-gian` | 538 triệu năm sự sống, 5 lần đại tuyệt chủng, "đồng hồ 24 giờ" |
@@ -503,6 +507,98 @@ gleam run -- luoi-dong h=0.5 c=0.5 ag nam=1500
 cấu hình mà gần như mọi loài cùng tồn tại. Đây là thí nghiệm tư duy về **cấu
 trúc** lưới, không phải dự báo cho hệ sinh thái thật.
 
+## 🤝 Cộng sinh và thụ phấn
+
+Lưới thức ăn chỉ cho biết ai ăn ai. Nhưng sung không ra hạt nếu thiếu ong sung,
+hạt lan không nảy mầm nếu thiếu nấm. `du_lieu/quan_he.gleam` ghi 18 quan hệ
+hỗ trợ. Mỗi quan hệ ghi ảnh hưởng lên từng bên (+, 0, −) và bên đó có **phụ
+thuộc bắt buộc** (⚓) hay không. Từ đó xếp loại theo sách Sinh học 12:
+
+| Loại | Dấu | Ví dụ trong dữ liệu |
+|---|---|---|
+| Cộng sinh | +/+, cả hai bắt buộc | sung ⇄ ong sung, mối ⇄ nấm mối, thông ba lá ⇄ nấm rễ |
+| Hợp tác | +/+, không bắt buộc cả hai | ong nội ⇄ sen, dơi ⇄ sầu riêng, kiến vàng ⇄ bưởi, hồng hoàng ⇄ sung |
+| Hội sinh | +/0 | cò ⇄ trâu, lan hài ⇄ nấm rễ lan |
+| Lợi dụng | +/− | lan hài lừa ruồi giả ong thụ phấn mà không cho mật |
+
+Cơ chế: thụ phấn, phát tán hạt, nấm rễ, nuôi trồng (mối trồng nấm), bảo vệ
+(kiến vàng bảo vệ cây có múi, ghi trong sách năm 304), kiếm ăn cùng.
+
+Các loài thụ phấn và phát tán hạt ăn mật, phấn, quả. Phần "ăn" đó không đưa
+vào lưới thức ăn, nên kết quả của `luoi-dong` giữ nguyên.
+
+### Tuyệt chủng đồng hành (co-extinction)
+
+```bash
+gleam run -- tuyet-chung ong-sung
+```
+
+```
+Nếu Ong sung biến mất, không loài nào trong dữ liệu mất hết nguồn thức ăn.
+
+🤝 Tính cả cộng sinh bắt buộc, nếu Ong sung biến mất thì 6 loài mất theo:
+  1. Sung · mất đối tác thụ phấn bắt buộc (Ong sung)
+  2. Chà vá chân nâu · hết thức ăn
+  ...
+```
+
+Một loài mất khi nó mất hết thức ăn, **hoặc** mất mọi đối tác bắt buộc theo
+một cơ chế. Lặp tới khi ổn định. Với quy tắc này, `then-chot` và `cong-sinh`
+cho kết quả:
+
+- **Ong sung**, dài chưa tới 2 mm và không ai ăn, đứng đầu bảng then chốt:
+  kéo theo 6 loài. Chỉ nhìn lưới thức ăn thì con số là 0.
+- Nấm mối → mối → gấu chó: một loài nấm kéo theo một loài thú lớn.
+
+### Mạng thụ phấn
+
+```bash
+gleam run -- thu-phan
+```
+
+Mạng hai phía: 6 cây × 5 loài thụ phấn, 9 liên kết.
+
+- **Độ kết nối** C = L/(cây × con) = 0,30.
+- **Độ lồng NODF** (Almeida-Neto và cộng sự, 2008) = 32/100. Mạng thụ phấn
+  thật thường lồng nhau: loài chuyên hóa dùng những cây mà loài đa năng cũng
+  dùng. Ở đây ong nội là lõi đa năng. Sung – ong sung và lan – ruồi là hai cặp
+  tách rời, kéo NODF xuống.
+- **Sức chịu đựng** (Memmott và cộng sự, 2004): xóa dần loài thụ phấn và đếm
+  cây mất hết loài thụ phấn.
+  - Xóa loài đa năng trước: 2, 3, 4, 5, 6 trên 6 cây.
+  - Xóa loài chuyên hóa trước: 1, 2, 2, 2, 6 trên 6 cây.
+  - Mất ong nội gây hại nhiều nhất. Nhưng các cặp chuyên hóa không ai dự phòng.
+
+### Động lực hai loài hỗ trợ nhau
+
+```
+dx/dt = x · (r₁ − a₁·x + b₁·y / (1 + h·|b₁|·y))
+dy/dt = y · (r₂ − a₂·y + b₂·x / (1 + h·|b₂|·x))
+```
+
+Loài bắt buộc có r = −0,1 (thiếu đối tác thì suy giảm), loài không bắt buộc
+có r = 0,5 và K = 50. Lợi ích b = 0,05 trên mỗi cá thể đối tác (bị hại: −b/5),
+bão hòa ở 1/h. Điểm cân bằng nội được tìm bằng cách quét đường đẳng tăng rồi
+chia đôi. Ổn định xét qua vết và định thức của ma trận Jacobi số.
+
+- **Cộng sinh bắt buộc tạo hiệu ứng Allee** (`ho-sinh sung ong-sung`). Với tham
+  số mặc định, x* là nghiệm của x² − 70x + 200 = 0:
+  - (2,98; 2,98) là điểm yên ngựa, tức **ngưỡng sụp đổ**;
+  - (67,02; 67,02) ổn định;
+  - (0; 0) cũng ổn định.
+  - Bắt đầu từ 2 cá thể mỗi loài thì cả hai cùng mất. Từ 3,5 thì cả hai lên 67.
+  - Ngưỡng tìm bằng chia đôi trên điều kiện đầu khớp với điểm yên ngựa.
+  - Ý nghĩa bảo tồn: mất sinh cảnh có thể đẩy cả cặp qua ngưỡng dù chưa ai bị
+    săn. Phải bảo tồn cả hai cùng lúc.
+- **"Cuộc truy hoan của lợi ích qua lại"** (May, 1981). Với `h=0`, lợi ích tuyến
+  tính và b₁b₂ = 0,0025 > a₁a₂ = 0,0001, nên hai quần thể kéo nhau tăng vô hạn
+  (`ho-sinh sen ong-mat h=0`). Lợi ích phải bão hòa thì mô hình mới hợp lý.
+  Với h = 1, sen và ong cùng dừng ở 137,28, cao hơn 175% so với K một mình.
+- **Một bên bắt buộc** (`ho-sinh sau-rieng doi-mat-hang`): sầu riêng chỉ tồn tại
+  khi có dơi (76,60), còn dơi sống được một mình (K = 50, có sầu riêng thì 129,30).
+- **Lợi dụng** (`ho-sinh lan-hai-hong ruoi-gia-ong`): lan tăng 51%, ruồi giảm 86%
+  nhưng vẫn còn, vì thiệt hại bão hòa và ruồi có nguồn sống khác.
+
 ## Các khái niệm khoa học được mô hình hóa
 
 **Phân loại & tiến hóa**
@@ -554,7 +650,7 @@ trúc** lưới, không phải dự báo cho hệ sinh thái thật.
 6. **Phép toán số thực có toán tử riêng:** `+.`, `/.`, `<.`. Gleam không tự đổi
    `Int` sang `Float`.
 7. **FFI:** `sinh_quyen_ffi.mjs` đọc `process.argv` của Node qua `@external`.
-8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 96 test,
+8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 108 test,
    một số test kiểm tra *toàn vẹn dữ liệu*: các kỷ phải liên tục, loài bị đe
    dọa phải ghi mối đe dọa, loài tuyệt chủng phải mang nhãn EX…
 
@@ -564,6 +660,7 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - **Lưới thức ăn đã được giản lược rất nhiều.** Bốn hệ sinh thái được tách rời hoàn toàn, dù ngoài tự nhiên một số loài (khỉ đuôi dài, lợn rừng) sống ở nhiều sinh cảnh. Ngoài tự nhiên, voọc, chà vá và
   sao la ăn lá của hàng chục loài cây; ở đây chỉ ghi cây sung. Thức ăn của sao
   la dựa trên các ghi nhận ít ỏi khi nuôi nhốt.
+- **Quan hệ cộng sinh cũng được giản lược.** "Bắt buộc" nghĩa là bắt buộc *trong bộ dữ liệu*. Ngoài tự nhiên, Ficus racemosa chỉ có một loài ong thụ phấn, nhưng sầu riêng hay thông còn có thêm đối tác dự phòng. Thức ăn của loài thụ phấn (mật, phấn, quả) không đưa vào lưới thức ăn.
 - **Tình trạng IUCN có thể đã thay đổi.** Nhãn `?? – Chưa xác minh` nghĩa là dự
   án chưa kiểm chứng số liệu, không có nghĩa là IUCN chưa đánh giá.
 - **Niên đại hóa thạch là khoảng gần đúng.**
@@ -577,7 +674,8 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [x] Mở rộng Sách Đỏ: mối đe dọa, nơi bảo tồn, EDGE, tuyệt chủng cục bộ
 - [ ] Thêm cột Sách Đỏ Việt Nam và nhóm bảo vệ theo Nghị định (cần nguồn chính thức)
 - [ ] Đọc dữ liệu từ file JSON/CSV bằng `gleam/dynamic/decode`
-- [ ] Thêm quan hệ **cộng sinh** và **thụ phấn** (ong ↔ sen), không chỉ quan hệ ăn
+- [x] Thêm quan hệ **cộng sinh** và **thụ phấn**: phân loại +/+, +/0, +/−, tuyệt chủng đồng hành, mạng thụ phấn (NODF), mô hình hỗ sinh có ngưỡng Allee
+- [ ] Đưa quan hệ hỗ sinh vào `luoi-dong` (GLV có cả ăn lẫn hỗ trợ, kiểm tra tính ổn định khi tỉ lệ hỗ sinh tăng)
 - [x] Mô phỏng quần thể Lotka–Volterra (RK4, sức chứa K, khai thác)
 - [x] Lotka–Volterra nhiều loài (ma trận tương tác cho cả lưới thức ăn)
 - [ ] Tìm điểm cân bằng nội của GLV bằng giải hệ tuyến tính (x* = −A⁻¹r) và xét ổn định qua trị riêng ma trận Jacobi
@@ -605,6 +703,8 @@ src/
       he_sinh_thai.gleam        4 hệ sinh thái: núi đá vôi, rừng khộp, rừng ngập mặn, biển
       thuc_vat.gleam            27 loài thực vật
       nam.gleam                 5 loài nấm
+      thu_phan.gleam            Loài thụ phấn, phát tán hạt, nấm rễ lan và cây của chúng
+      quan_he.gleam             18 quan hệ hỗ trợ giữa các loài
       tien_su.gleam             21 sinh vật tiền sử
     phan_loai.gleam             Cây phân loại, họ hàng
     luoi_thuc_an.gleam          Bậc dinh dưỡng, BFS, DFS, tuyệt chủng dây chuyền
@@ -617,6 +717,9 @@ src/
     hien_thi.gleam              Định dạng dùng chung
     lenh_tien_su.gleam          Lệnh CLI nhóm tiền sử
     lenh_bao_ton.gleam          Lệnh CLI nhóm bảo tồn
-test/sinh_quyen_test.gleam      96 test (gleeunit)
+    cong_sinh.gleam             Phân loại quan hệ, tuyệt chủng đồng hành, mạng thụ phấn, NODF
+    ho_sinh.gleam               Mô hình hai loài hỗ sinh: RK4, cân bằng, ngưỡng Allee
+    lenh_cong_sinh.gleam        Lệnh CLI cong-sinh, thu-phan, ho-sinh
+test/sinh_quyen_test.gleam      108 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 ```

@@ -7,9 +7,11 @@ import gleam/string
 import gleeunit
 import sinh_quyen
 import sinh_quyen/bao_ton
+import sinh_quyen/cong_sinh as cs
 import sinh_quyen/dia_chat
 import sinh_quyen/du_lieu
 import sinh_quyen/hien_thi
+import sinh_quyen/ho_sinh as hs
 import sinh_quyen/lenh_luoi_dong
 import sinh_quyen/lenh_quan_the
 import sinh_quyen/loai
@@ -198,6 +200,175 @@ pub fn he_moi_song_sot_trong_luoi_dong_test() {
   let ra = sinh_quyen.chay(["luoi-dong", "h=0.5", "c=0.5", "ag"])
   assert string.contains(ra, "Mọi loài cùng tồn tại")
   assert string.contains(ra, "Bò biển")
+}
+
+// ── Cộng sinh & thụ phấn ─────────────────────────────────────────────
+
+pub fn quan_he_tro_toi_loai_co_that_test() {
+  let mas = du_lieu.tat_ca() |> list.map(fn(l) { l.ma }) |> set.from_list()
+  list.each(du_lieu.quan_he(), fn(q) {
+    assert set.contains(mas, q.a)
+    assert set.contains(mas, q.b)
+    assert q.a != q.b
+  })
+}
+
+pub fn phan_loai_quan_he_test() {
+  let tim = fn(a, b) {
+    let assert Ok(q) =
+      list.find(du_lieu.quan_he(), fn(q) { q.a == a && q.b == b })
+    cs.kieu(q)
+  }
+  assert tim("ong-sung", "sung") == cs.CongSinh
+  assert tim("moi", "nam-moi") == cs.CongSinh
+  assert tim("ong-mat", "sen") == cs.HopTac
+  assert tim("co-trang", "trau") == cs.HoiSinh
+  assert tim("ruoi-gia-ong", "lan-hai-hong") == cs.LoiDung
+}
+
+pub fn doi_tac_hai_chieu_test() {
+  let qs = du_lieu.quan_he()
+  let assert [d] =
+    cs.doi_tac(qs, "ong-sung") |> list.filter(fn(d) { d.ma == "sung" })
+  assert d.can && d.duoc_can
+  let assert Ok(n) =
+    cs.doi_tac(qs, "lan-hai-hong") |> list.find(fn(d) { d.ma == "nam-re-lan" })
+  // Lan cần nấm, nấm không cần lan.
+  assert n.can
+  assert !n.duoc_can
+}
+
+pub fn mat_ong_sung_keo_theo_sung_test() {
+  // Lưới thức ăn không thấy ong sung (không ai ăn nó), nhưng mất ong sung
+  // thì sung không ra hạt, rồi kéo theo mọi loài chỉ ăn sung.
+  assert lta.tuyet_chung_day_chuyen(luoi(), "ong-sung") == []
+  let mat = cs.tuyet_chung_toan_dien(luoi(), du_lieu.quan_he(), "ong-sung")
+  let assert [#("sung", cs.MatDoiTac(cs.ThuPhan, ["ong-sung"])), ..] = mat
+  assert list.length(mat)
+    == 1 + list.length(lta.tuyet_chung_day_chuyen(luoi(), "sung"))
+  assert list.contains(list.map(mat, fn(x) { x.0 }), "sao-la")
+}
+
+pub fn mat_nam_moi_keo_theo_gau_cho_test() {
+  // nấm mối → mối (cộng sinh bắt buộc) → gấu chó (chỉ ăn mối).
+  let mat =
+    cs.tuyet_chung_toan_dien(luoi(), du_lieu.quan_he(), "nam-moi")
+    |> list.map(fn(x) { x.0 })
+  assert mat == ["moi", "gau-cho"]
+}
+
+pub fn then_chot_cong_sinh_dung_dau_la_ong_sung_test() {
+  let assert [#(dau, n, chi_an), ..] = cs.then_chot(luoi(), du_lieu.quan_he())
+  assert dau == "ong-sung"
+  assert chi_an == 0
+  assert n == 6
+}
+
+pub fn mang_thu_phan_test() {
+  let m = cs.mang_thu_phan(du_lieu.quan_he())
+  let assert ["ong-mat", ..] = m.con
+  let c = cs.do_ket_noi(m)
+  assert c >. 0.0
+  assert c <=. 1.0
+  let n = cs.nodf(m)
+  assert n >=. 0.0
+  assert n <=. 100.0
+  // Xóa hết loài thụ phấn thì mọi cây mồ côi.
+  let assert Ok(#(_, cuoi)) = list.last(cs.suc_chiu_dung(m, m.con))
+  assert cuoi == list.length(m.cay)
+}
+
+pub fn nodf_long_hoan_hao_test() {
+  // Ma trận tam giác: mỗi loài chuyên hóa dùng tập con của loài đa năng hơn.
+  let lk =
+    set.from_list([
+      #("c1", "p1"),
+      #("c1", "p2"),
+      #("c1", "p3"),
+      #("c2", "p1"),
+      #("c2", "p2"),
+      #("c3", "p1"),
+    ])
+  let m = cs.Mang(["c1", "c2", "c3"], ["p1", "p2", "p3"], lk)
+  assert cs.nodf(m) == 100.0
+  // Hai cặp tách rời hoàn toàn: không lồng chút nào.
+  let tach =
+    cs.Mang(
+      ["c1", "c2"],
+      ["p1", "p2"],
+      set.from_list([#("c1", "p1"), #("c2", "p2")]),
+    )
+  assert cs.nodf(tach) == 0.0
+}
+
+const cong_sinh_bat_buoc = hs.ThamSo(-0.1, 0.01, 0.05, -0.1, 0.01, 0.05, 1.0)
+
+pub fn ho_sinh_bat_buoc_co_nguong_allee_test() {
+  let cb = hs.can_bang(cong_sinh_bat_buoc)
+  let noi = list.filter(cb, fn(c) { c.x >. 0.0 && c.y >. 0.0 })
+  // x² − 70x + 200 = 0 → x = 35 ± √1025
+  let assert [thap, cao] = noi
+  assert float.loosely_equals(thap.x, 35.0 -. 32.0156, 0.01)
+  assert thap.loai == hs.YenNgua
+  assert float.loosely_equals(cao.x, 35.0 +. 32.0156, 0.01)
+  assert cao.loai == hs.OnDinh
+  let assert Ok(n) = hs.nguong(cong_sinh_bat_buoc, 200.0, 500.0)
+  assert float.loosely_equals(n, thap.x, 0.05)
+  // Dưới ngưỡng thì cả hai cùng mất, trên ngưỡng thì cùng sống.
+  assert hs.cuoi(hs.mo_phong(cong_sinh_bat_buoc, 2.5, 2.5, 300.0, 0.05, 10))
+    == #(0.0, 0.0)
+  let #(x, y) =
+    hs.cuoi(hs.mo_phong(cong_sinh_bat_buoc, 3.5, 3.5, 300.0, 0.05, 10))
+  assert x >. 60.0
+  assert y >. 60.0
+}
+
+pub fn ho_sinh_tuyen_tinh_bung_no_test() {
+  let p = hs.ThamSo(0.5, 0.01, 0.05, 0.5, 0.01, 0.05, 0.0)
+  assert hs.bung_no_ly_thuyet(p)
+  assert hs.mo_phong(p, 20.0, 20.0, 200.0, 0.05, 10).bung_no
+  // Có bão hòa thì hệ dừng lại ở một điểm hữu hạn, cao hơn K = 50.
+  let p = hs.ThamSo(..p, h: 1.0)
+  assert !hs.bung_no_ly_thuyet(p)
+  let kq = hs.mo_phong(p, 20.0, 20.0, 300.0, 0.05, 10)
+  assert !kq.bung_no
+  let #(x, _) = hs.cuoi(kq)
+  assert x >. 50.0
+  assert x <. 200.0
+}
+
+pub fn ho_sinh_cli_test() {
+  let chay = sinh_quyen.chay
+  assert string.contains(
+    chay(["ho-sinh", "sung", "ong-sung"]),
+    "HIỆU ỨNG ALLEE",
+  )
+  assert string.contains(
+    chay(["ho-sinh", "sung", "ong-sung", "x0=2", "y0=2"]),
+    "☠ đã mất",
+  )
+  assert string.contains(chay(["ho-sinh", "sen", "ong-mat", "h=0"]), "BÙNG NỔ")
+  assert string.contains(
+    chay(["ho-sinh", "lan-hai-hong", "ruoi-gia-ong"]),
+    "LỢI DỤNG",
+  )
+  assert string.contains(chay(["ho-sinh", "ho", "sung"]), "không có quan hệ")
+  assert string.contains(
+    chay(["ho-sinh", "sung", "ong-sung", "h=x"]),
+    "không hợp lệ",
+  )
+}
+
+pub fn cong_sinh_cli_test() {
+  let chay = sinh_quyen.chay
+  assert string.contains(chay(["cong-sinh"]), "Hội sinh (+/0)")
+  assert string.contains(chay(["thu-phan"]), "NODF")
+  assert string.contains(
+    chay(["tuyet-chung", "ong-sung"]),
+    "mất đối tác thụ phấn",
+  )
+  assert string.contains(chay(["xem", "sung"]), "Ong sung · thụ phấn")
+  assert string.contains(chay(["then-chot"]), "đứng đầu là Ong sung")
 }
 
 // ── Bảo tồn & CLI ────────────────────────────────────────────────────

@@ -42,3 +42,7 @@ jobs:
           gleam run -- luoi-dong h=0.5 c=0.5 ag | grep "Arditi–Ginzburg: 48/48"
           gleam run -- cay nam | grep "Fungi"
           gleam run -- chuoi duoc ca-sau-nuoc-man | grep "Cá sấu nước mặn"
+          gleam run -- tuyet-chung ong-sung | grep "mất đối tác thụ phấn bắt buộc"
+          gleam run -- thu-phan | grep "NODF = 32.00"
+          gleam run -- ho-sinh sung ong-sung | grep "(2.98; 2.98) · yên ngựa"
+          gleam run -- ho-sinh sen ong-mat h=0 | grep "BÙNG NỔ"

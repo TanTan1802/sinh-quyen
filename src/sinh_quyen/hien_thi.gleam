@@ -3,6 +3,7 @@
 import gleam/float
 import gleam/int
 import gleam/list
+import gleam/result
 import gleam/string
 import sinh_quyen/loai.{type Loai}
 
@@ -68,4 +69,34 @@ pub fn so_2(x: Float) -> String {
   <> int.to_string(tram / 100)
   <> "."
   <> string.pad_start(int.to_string(tram % 100), 2, "0")
+}
+
+/// Sparkline ▁▂▃▄▅▆▇█, mỗi loài theo thang riêng (0 → giá trị lớn nhất).
+pub fn tia_lua(chuoi: List(Float), rong: Int) -> String {
+  let n = list.length(chuoi)
+  let mau = case n <= rong {
+    True -> chuoi
+    False ->
+      chuoi
+      |> list.index_fold([], fn(acc, v, i) {
+        case i * rong / n == list.length(acc) {
+          True -> [v, ..acc]
+          False -> acc
+        }
+      })
+      |> list.reverse()
+  }
+  let max = list.fold(mau, 0.0, float.max)
+  let khoi = ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"]
+  mau
+  |> list.map(fn(v) {
+    case v <=. 0.0 || max <=. 0.0 {
+      True -> " "
+      False -> {
+        let k = int.clamp(float.round(v /. max *. 7.0), 0, 7)
+        list.drop(khoi, k) |> list.first |> result.unwrap("█")
+      }
+    }
+  })
+  |> string.concat()
 }
