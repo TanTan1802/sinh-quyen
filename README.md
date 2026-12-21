@@ -12,6 +12,7 @@ tiền sử. Cùng với các "hóa thạch sống", dữ liệu có đại di�
 |---|---|---|
 | Phân loại học | `phan_loai.gleam` | Vượn khổng lồ Gigantopithecus và vượn Cao vít gần nhau tới đâu? |
 | Sinh thái học | `luoi_thuc_an.gleam` | Nếu cây sung biến mất, những loài nào bị kéo theo? |
+| Động lực quần thể | `quan_the.gleam` | Rắn ráo và chuột đồng dao động theo chu kỳ bao lâu? Săn bắt làm gì với kẻ săn mồi? |
 | Tiền sử | `dia_chat.gleam` | T. rex có từng gặp tổ tiên cá sấu không? Kỷ Than Đá có những ai? |
 | Bảo tồn | `bao_ton.gleam` | Mối đe dọa nào lớn nhất? Loài nào cần ưu tiên theo chỉ số EDGE? |
 
@@ -41,6 +42,7 @@ gleam test
 | | `chuoi-dai-nhat` | Chuỗi dài nhất (DFS) |
 | | `tuyet-chung <mã>` | Tuyệt chủng dây chuyền |
 | | `then-chot` | Xếp hạng loài then chốt |
+| | `quan-the <mồi> <kẻ săn> [tùy chọn]` | Mô phỏng Lotka–Volterra (xem bên dưới) |
 | Tiền sử | `dong-thoi-gian` | 538 triệu năm sự sống, 5 lần đại tuyệt chủng, "đồng hồ 24 giờ" |
 | | `ky <mã-kỷ>` | Các loài sống trong một kỷ (`cambri`, `devon`, `than-da`, `jura`, `phan-trang`, `de-tu`…) |
 | | `cung-thoi <mã1> <mã2>` | Hai loài có từng cùng thời? |
@@ -81,6 +83,57 @@ $ gleam run -- dong-thoi-gian
 ...
    👣 Người hiện đại xuất hiện lúc ⏰ 23:59:12, tức chưa tới 1 phút cuối cùng của ngày.
 ```
+
+## 🐇🦊 Mô phỏng quần thể Lotka–Volterra
+
+```
+dx/dt = α·x·(1 − x/K) − β·x·y − e·x      (con mồi)
+dy/dt = δ·x·y − γ·y − e·y                (kẻ săn)
+```
+
+Giải bằng **Runge–Kutta bậc 4** (bước 0,01 năm). Kết quả gồm biểu đồ ASCII
+theo thời gian, biểu đồ pha, điểm cân bằng, chu kỳ dao động và cảnh báo
+tuyệt chủng cục bộ (quần thể dưới 1 cá thể).
+
+```bash
+gleam run -- quan-the chuot-dong ran-rao pha
+```
+
+```bash
+gleam run -- quan-the huou-sao ho k=150
+```
+
+```bash
+gleam run -- quan-the chuot-dong ran-rao khai_thac=0.6
+```
+
+| Tùy chọn | Ý nghĩa |
+|---|---|
+| `nam=60` | Số năm mô phỏng |
+| `x0=40 y0=8` | Số lượng ban đầu |
+| `k=200` | Sức chứa môi trường của con mồi (bỏ qua = mô hình cổ điển) |
+| `khai_thac=0.2` | Con người khai thác cả hai loài với cường độ `e` |
+| `alpha= beta= delta= gamma=` | Ghi đè tham số |
+| `pha` | Vẽ thêm biểu đồ pha |
+
+Có sẵn 4 kịch bản (chuột đồng ← rắn ráo, hươu sao ← hổ, châu chấu ← ếch
+đồng, cá chép ← cò trắng). Cặp nào cũng được kiểm tra với lưới thức ăn:
+`quan-the lua ho` bị từ chối vì hổ không ăn lúa.
+
+Những điều mô phỏng cho thấy (và được kiểm chứng bằng test):
+- **Dao động lệch pha:** đỉnh kẻ săn luôn đến sau đỉnh con mồi.
+- **Chu kỳ:** với dao động nhỏ, T ≈ 2π/√(αγ). Test so sánh và sai lệch dưới 1%.
+- **Định lý trung bình:** trung bình theo thời gian đúng bằng điểm cân bằng
+  (chạy 1000 năm: trung bình chuột đồng 25,03 so với điểm cân bằng 25).
+- **Đại lượng bảo toàn** V = δx − γ ln x + βy − α ln y gần như không đổi.
+  Test dùng V để kiểm tra độ chính xác của RK4 (sai lệch < 10⁻⁶).
+- **Sức chứa K** làm dao động tắt dần. Biểu đồ pha thành đường xoắn ốc hội tụ.
+- **Nguyên lý Volterra:** khai thác đều cả hai loài làm con mồi *tăng* và kẻ
+  săn *giảm*.
+- **Khai thác quá mức:** ngay cả khi vẫn còn điểm cân bằng, dao động lớn có
+  thể kéo quần thể kẻ săn xuống dưới 1 cá thể, và nó không hồi phục.
+
+⚠ Tham số chỉ để minh họa, không phải số đo thực địa.
 
 ## Các khái niệm khoa học được mô hình hóa
 
@@ -133,7 +186,7 @@ $ gleam run -- dong-thoi-gian
 6. **Phép toán số thực có toán tử riêng:** `+.`, `/.`, `<.`. Gleam không tự đổi
    `Int` sang `Float`.
 7. **FFI:** `sinh_quyen_ffi.mjs` đọc `process.argv` của Node qua `@external`.
-8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 37 test,
+8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 46 test,
    một số test kiểm tra *toàn vẹn dữ liệu*: các kỷ phải liên tục, loài bị đe
    dọa phải ghi mối đe dọa, loài tuyệt chủng phải mang nhãn EX…
 
@@ -157,7 +210,9 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [ ] Thêm cột Sách Đỏ Việt Nam và nhóm bảo vệ theo Nghị định (cần nguồn chính thức)
 - [ ] Đọc dữ liệu từ file JSON/CSV bằng `gleam/dynamic/decode`
 - [ ] Thêm quan hệ **cộng sinh** và **thụ phấn** (ong ↔ sen), không chỉ quan hệ ăn
-- [ ] Mô phỏng quần thể Lotka–Volterra (thú săn mồi và con mồi) theo thời gian
+- [x] Mô phỏng quần thể Lotka–Volterra (RK4, sức chứa K, khai thác)
+- [ ] Lotka–Volterra nhiều loài (ma trận tương tác cho cả lưới thức ăn)
+- [ ] Thêm yếu tố ngẫu nhiên (mô hình ngẫu nhiên Gillespie) để thấy quần thể nhỏ dễ tuyệt chủng
 - [ ] Tính ED thật từ cây phát sinh chủng loại có chiều dài nhánh
 - [ ] Chạy trên Erlang/BEAM (cần OTP ≥ 27) và so sánh với target JavaScript
 
@@ -177,11 +232,13 @@ src/
       tien_su.gleam             14 sinh vật tiền sử
     phan_loai.gleam             Cây phân loại, họ hàng
     luoi_thuc_an.gleam          Bậc dinh dưỡng, BFS, DFS, tuyệt chủng dây chuyền
+    quan_the.gleam              Lotka–Volterra: RK4, cân bằng, chu kỳ, đại lượng bảo toàn
+    lenh_quan_the.gleam         Lệnh CLI quan-the: kịch bản, tùy chọn, biểu đồ ASCII
     dia_chat.gleam              Các kỷ, đại tuyệt chủng, cùng thời, đồng hồ 24h
     bao_ton.gleam               Thống kê Sách Đỏ, mối đe dọa, EDGE
     hien_thi.gleam              Định dạng dùng chung
     lenh_tien_su.gleam          Lệnh CLI nhóm tiền sử
     lenh_bao_ton.gleam          Lệnh CLI nhóm bảo tồn
-test/sinh_quyen_test.gleam      37 test (gleeunit)
+test/sinh_quyen_test.gleam      46 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 ```

@@ -30,3 +30,4 @@ jobs:
         run: |
           gleam run -- bao-ton
           gleam run -- chuoi lua ran-ho-mang-chua | grep "Rắn hổ mang chúa"
+          gleam run -- quan-the chuot-dong ran-rao pha | grep "Điểm cân bằng: 25.00"

@@ -1,4 +1,6 @@
+import gleam/float
 import gleam/list
+import gleam/option.{None, Some}
 import gleam/set
 import gleam/string
 import gleeunit
@@ -6,9 +8,11 @@ import sinh_quyen
 import sinh_quyen/bao_ton
 import sinh_quyen/dia_chat
 import sinh_quyen/du_lieu
+import sinh_quyen/lenh_quan_the
 import sinh_quyen/loai
 import sinh_quyen/luoi_thuc_an as lta
 import sinh_quyen/phan_loai
+import sinh_quyen/quan_the.{ThamSo}
 
 pub fn main() -> Nil {
   gleeunit.main()
@@ -264,4 +268,110 @@ pub fn moi_lenh_deu_chay_test() {
   |> list.each(fn(args) {
     assert !string.starts_with(sinh_quyen.chay(args), "Không hiểu lệnh")
   })
+}
+
+// ── Lotka–Volterra ───────────────────────────────────────────────────
+
+const co_dien = ThamSo(
+  alpha: 1.0,
+  beta: 0.1,
+  delta: 0.02,
+  gamma: 0.5,
+  k: None,
+  khai_thac: 0.0,
+)
+
+fn gan(a: Float, b: Float, sai_so_tuong_doi: Float) -> Bool {
+  float.absolute_value(a -. b) <=. sai_so_tuong_doi *. float.absolute_value(b)
+}
+
+pub fn rk4_bao_toan_nang_luong_test() {
+  // V = δx − γ ln x + βy − α ln y phải gần như không đổi trên quỹ đạo.
+  let kq = quan_the.mo_phong(co_dien, 40.0, 8.0, 40.0, 0.01, 400)
+  let v0 = quan_the.dai_luong_bao_toan(co_dien, 40.0, 8.0)
+  list.each(kq.diem, fn(d) {
+    assert gan(quan_the.dai_luong_bao_toan(co_dien, d.x, d.y), v0, 1.0e-6)
+  })
+}
+
+pub fn diem_can_bang_dung_yen_test() {
+  let assert Ok(#(x, y)) = quan_the.can_bang(co_dien)
+  assert x == 25.0
+  assert y == 10.0
+  let kq = quan_the.mo_phong(co_dien, x, y, 20.0, 0.01, 20)
+  list.each(kq.diem, fn(d) {
+    assert gan(d.x, x, 1.0e-9)
+    assert gan(d.y, y, 1.0e-9)
+  })
+}
+
+pub fn chu_ky_dao_dong_nho_khop_ly_thuyet_test() {
+  // Xuất phát rất gần điểm cân bằng → chu kỳ ≈ 2π/√(αγ).
+  let kq = quan_the.mo_phong(co_dien, 26.0, 10.0, 60.0, 0.01, 6000)
+  let assert Ok(t) = quan_the.chu_ky_do_duoc(kq.diem)
+  assert gan(t, quan_the.chu_ky_ly_thuyet(co_dien), 0.01)
+}
+
+pub fn trung_binh_bang_diem_can_bang_test() {
+  // Định lý: trung bình theo thời gian = điểm cân bằng (mô hình cổ điển).
+  let kq = quan_the.mo_phong(co_dien, 40.0, 8.0, 1000.0, 0.01, 100_000)
+  let tk_x = quan_the.thong_ke(list.map(kq.diem, fn(d) { d.x }))
+  let tk_y = quan_the.thong_ke(list.map(kq.diem, fn(d) { d.y }))
+  assert gan(tk_x.trung_binh, 25.0, 0.01)
+  assert gan(tk_y.trung_binh, 10.0, 0.01)
+}
+
+pub fn nguyen_ly_volterra_test() {
+  let assert Ok(#(x0, y0)) = quan_the.can_bang(co_dien)
+  let assert Ok(#(x1, y1)) =
+    quan_the.can_bang(ThamSo(..co_dien, khai_thac: 0.2))
+  assert x1 >. x0
+  assert y1 <. y0
+}
+
+pub fn suc_chua_lam_he_hoi_tu_test() {
+  let p = ThamSo(..co_dien, k: Some(100.0))
+  let assert Ok(#(x, y)) = quan_the.can_bang(p)
+  let kq = quan_the.mo_phong(p, 40.0, 8.0, 300.0, 0.01, 300)
+  let assert Ok(cuoi) = list.last(kq.diem)
+  assert gan(cuoi.x, x, 0.01)
+  assert gan(cuoi.y, y, 0.01)
+}
+
+pub fn khai_thac_qua_muc_xoa_so_ke_san_test() {
+  let p = ThamSo(..co_dien, khai_thac: 1.2)
+  assert quan_the.can_bang(p) == Error(Nil)
+  let kq = quan_the.mo_phong(p, 40.0, 8.0, 40.0, 0.01, 40)
+  let assert Some(_) = kq.san_mat
+  let assert Ok(cuoi) = list.last(kq.diem)
+  assert cuoi.y == 0.0
+}
+
+pub fn kich_ban_la_cap_san_moi_that_test() {
+  let l = luoi()
+  lenh_quan_the.kich_ban()
+  |> list.each(fn(k) {
+    assert list.contains(lta.con_moi(l, k.ke_san), k.con_moi)
+  })
+}
+
+pub fn quan_the_cli_test() {
+  let chay = sinh_quyen.chay
+  assert string.contains(
+    chay(["quan-the", "chuot-dong", "ran-rao"]),
+    "Điểm cân bằng: 25.00",
+  )
+  assert string.contains(chay(["quan-the", "lua", "ho"]), "không ăn")
+  assert string.contains(
+    chay(["quan-the", "chuot-dong", "ran-rao", "nam=abc"]),
+    "phải là số",
+  )
+  assert string.contains(
+    chay(["quan-the", "chuot-dong", "ran-rao", "beta=0"]),
+    "phải lớn hơn 0",
+  )
+  assert string.contains(
+    chay(["quan-the", "chuot-dong", "ran-rao", "pha", "k=80"]),
+    "Biểu đồ pha",
+  )
 }
