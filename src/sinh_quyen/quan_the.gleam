@@ -2,9 +2,9 @@
 //// mở rộng thành mô hình Rosenzweig–MacArthur khi có thời gian xử lý h.
 ////
 ////     s(x)  = x / (x + xₙ)                     (hiệu quả tìm kiếm, ∈ [0, 1])
-////     f(x)  = s·x / (1 + β·h·s·x)              (phản ứng chức năng)
-////     dx/dt = α·x·(1 − x/K) − β·f(x)·y − e·x   (con mồi)
-////     dy/dt = δ·f(x)·y − γ·y − e·y             (kẻ săn)
+////     f(x,y) = s·x / (1 + β·h·s·x + c·y)       (phản ứng chức năng)
+////     dx/dt  = α·x·(1 − x/K) − β·f·y − e·x     (con mồi)
+////     dy/dt  = δ·f·y − γ·y − e·y               (kẻ săn)
 ////
 //// Phản ứng chức năng (Holling, 1959): một kẻ săn ăn được bao nhiêu mồi
 //// trong một đơn vị thời gian, tùy theo lượng mồi có sẵn.
@@ -16,6 +16,10 @@
 ////   tấn công β·s(x) tăng theo mật độ mồi (Hassell, Lawton & Beddington
 ////   1977), nên đường phản ứng có dạng chữ S: lúc đầu tăng nhanh dần
 ////   (≈ βx²/xₙ), sau đó bão hòa như loại II.
+//// - Beddington–DeAngelis (c > 0; Beddington 1975, DeAngelis và cộng sự
+////   1975): kẻ săn đông thì mất thời gian đụng độ, tranh giành, xua đuổi
+////   nhau, nên mỗi con ăn ít hơn. Phản ứng phụ thuộc CẢ mồi lẫn kẻ săn.
+////   Đây là cách tự giới hạn của kẻ săn, làm hệ ổn định hơn.
 ////
 //// - α: tốc độ sinh sản của con mồi
 //// - β: hiệu quả săn mồi (mỗi lần gặp)
@@ -25,6 +29,7 @@
 //// - e: cường độ khai thác/săn bắt của con người, tác động lên CẢ HAI loài
 //// - h: thời gian xử lý một con mồi (0 = Holling loại I, Lotka–Volterra gốc)
 //// - xₙ: mật độ mồi mà kẻ săn đạt nửa hiệu quả tìm kiếm (0 = không phải loại III)
+//// - c: mức cản trở lẫn nhau giữa các kẻ săn (0 = chỉ phụ thuộc con mồi)
 ////
 //// Giải bằng Runge–Kutta bậc 4 (RK4), thuần hàm, đệ quy đuôi.
 
@@ -45,6 +50,8 @@ pub type ThamSo {
     h: Float,
     /// Mật độ mồi mà kẻ săn đạt nửa hiệu quả tìm kiếm (Holling III).
     x_n: Float,
+    /// Mức cản trở lẫn nhau giữa kẻ săn (Beddington–DeAngelis).
+    c: Float,
   )
 }
 
@@ -87,10 +94,16 @@ pub fn hieu_qua_tim(p: ThamSo, x: Float) -> Float {
   }
 }
 
-/// f(x) = s·x / (1 + β·h·s·x). Với h = 0, xₙ = 0 thì f(x) = x.
+/// f(x) = s·x / (1 + β·h·s·x), khi chưa tính cản trở giữa kẻ săn (y = 0).
+/// Với h = 0, xₙ = 0 thì f(x) = x.
 pub fn phan_ung(p: ThamSo, x: Float) -> Float {
+  phan_ung_bd(p, x, 0.0)
+}
+
+/// f(x, y) = s·x / (1 + β·h·s·x + c·y): Beddington–DeAngelis.
+pub fn phan_ung_bd(p: ThamSo, x: Float, y: Float) -> Float {
   let u = hieu_qua_tim(p, x) *. x
-  u /. { 1.0 +. p.beta *. p.h *. u }
+  u /. { 1.0 +. p.beta *. p.h *. u +. p.c *. y }
 }
 
 /// Độ đàn hồi η = x·f′(x)/f(x): tăng 1% mồi thì lượng ăn tăng η%.
@@ -108,12 +121,17 @@ pub fn luong_an(p: ThamSo, x: Float) -> Float {
   p.beta *. phan_ung(p, x)
 }
 
+/// Lượng ăn của một kẻ săn khi có y kẻ săn cùng tranh mồi.
+pub fn luong_an_bd(p: ThamSo, x: Float, y: Float) -> Float {
+  p.beta *. phan_ung_bd(p, x, y)
+}
+
 fn dao_ham(p: ThamSo, x: Float, y: Float) -> #(Float, Float) {
   let logistic = case p.k {
     Some(k) -> 1.0 -. x /. k
     None -> 1.0
   }
-  let f = phan_ung(p, x)
+  let f = phan_ung_bd(p, x, y)
   let dx = p.alpha *. x *. logistic -. p.beta *. f *. y -. p.khai_thac *. x
   let dy = p.delta *. f *. y -. p.gamma *. y -. p.khai_thac *. y
   #(dx, dy)
@@ -194,7 +212,87 @@ fn cat_nguong(
 /// u* = m / (δ − m·β·h). Nếu δ ≤ m·β·h thì dù mồi nhiều tới đâu, kẻ săn
 /// (đã "no") cũng không bù được tỷ lệ chết, nên không có cân bằng.
 /// Với loại III, x²/(x + xₙ) = u*, nên x* = (u* + √(u*² + 4u*·xₙ)) / 2.
+///
+/// Với Beddington–DeAngelis (c > 0), x* phụ thuộc cả y*, nên giải bằng
+/// chia đôi (xem `can_bang_bd`).
 pub fn can_bang(p: ThamSo) -> Result(#(Float, Float), Nil) {
+  case p.c >. 0.0 {
+    True -> can_bang_bd(p)
+    False -> can_bang_mot(p)
+  }
+}
+
+fn tang_truong_rieng(p: ThamSo, x: Float) -> Float {
+  case p.k {
+    Some(k) -> p.alpha *. { 1.0 -. x /. k }
+    None -> p.alpha
+  }
+  -. p.khai_thac
+}
+
+/// Đặt c₀ = m/δ, b = βh, r(x) = α(1 − x/K) − e. Từ dy/dt = 0:
+///     u(x)·(1 − c₀b) = c₀·(1 + c·y),
+/// từ dx/dt = 0: y = r(x)·x / (β·c₀). Thế vào được một phương trình một ẩn
+///     g(x) = u(x)·(1 − c₀b) − c₀ − (c/β)·r(x)·x = 0.
+/// g lồi và g(0) = −c₀ < 0, nên có nhiều nhất một nghiệm dương.
+fn can_bang_bd(p: ThamSo) -> Result(#(Float, Float), Nil) {
+  let m = p.gamma +. p.khai_thac
+  let c0 = m /. p.delta
+  let a = 1.0 -. c0 *. p.beta *. p.h
+  let g = fn(x) {
+    hieu_qua_tim(p, x)
+    *. x
+    *. a
+    -. c0
+    -. p.c
+    /. p.beta
+    *. tang_truong_rieng(p, x)
+    *. x
+  }
+  let tren = case p.k {
+    // r(x) = 0 tại x = K(1 − e/α): xa hơn thì con mồi tự giảm.
+    Some(k) -> Ok(k *. { 1.0 -. p.khai_thac /. p.alpha })
+    None -> tim_can_tren(g, 1.0, 0)
+  }
+  case a >. 0.0, p.alpha >. p.khai_thac, tren {
+    True, True, Ok(hi) ->
+      case g(hi) >. 0.0 {
+        False -> Error(Nil)
+        True -> {
+          let x = chia_doi(g, 0.0, hi, 0)
+          let y = tang_truong_rieng(p, x) *. x /. { p.beta *. c0 }
+          case y >. 0.0 {
+            True -> Ok(#(x, y))
+            False -> Error(Nil)
+          }
+        }
+      }
+    _, _, _ -> Error(Nil)
+  }
+}
+
+fn tim_can_tren(g: fn(Float) -> Float, x: Float, lan: Int) -> Result(Float, Nil) {
+  case g(x) >. 0.0, lan > 60 {
+    True, _ -> Ok(x)
+    False, True -> Error(Nil)
+    False, False -> tim_can_tren(g, x *. 2.0, lan + 1)
+  }
+}
+
+/// Chia đôi trên [lo, hi] với g(lo) < 0 < g(hi).
+fn chia_doi(g: fn(Float) -> Float, lo: Float, hi: Float, lan: Int) -> Float {
+  let giua = { lo +. hi } /. 2.0
+  case lan >= 200 || hi -. lo <=. 1.0e-13 *. float.max(hi, 1.0) {
+    True -> giua
+    False ->
+      case g(giua) >. 0.0 {
+        True -> chia_doi(g, lo, giua, lan + 1)
+        False -> chia_doi(g, giua, hi, lan + 1)
+      }
+  }
+}
+
+fn can_bang_mot(p: ThamSo) -> Result(#(Float, Float), Nil) {
   let m = p.gamma +. p.khai_thac
   let mau = p.delta -. m *. p.beta *. p.h
   case mau >. 0.0 {
@@ -264,8 +362,8 @@ pub fn j11(p: ThamSo) -> Result(Float, Nil) {
 ///     x_bướu = K·(α − e)/(2α) − 1/(2βh).
 /// Cân bằng ổn định khi x* nằm BÊN PHẢI đỉnh bướu.
 pub fn dinh_buou(p: ThamSo) -> Result(Float, Nil) {
-  case p.k, loai_phan_ung(p) {
-    Some(k), LoaiII ->
+  case p.k, loai_phan_ung(p), p.c == 0.0 {
+    Some(k), LoaiII, True ->
       Ok(
         k
         *. { p.alpha -. p.khai_thac }
@@ -273,11 +371,45 @@ pub fn dinh_buou(p: ThamSo) -> Result(Float, Nil) {
         -. 1.0
         /. { 2.0 *. p.beta *. p.h },
       )
-    _, _ -> Error(Nil)
+    _, _, _ -> Error(Nil)
   }
 }
 
+/// Ma trận Jacobi tại điểm cân bằng, tính bằng sai phân trung tâm:
+/// #(vết, định thức). Ổn định khi vết < 0 và định thức > 0.
+pub fn jacobi(p: ThamSo) -> Result(#(Float, Float), Nil) {
+  use #(x, y) <- result.map(can_bang(p))
+  let dx = 1.0e-6 *. float.max(x, 1.0)
+  let dy = 1.0e-6 *. float.max(y, 1.0)
+  let #(fx1, gx1) = dao_ham(p, x +. dx, y)
+  let #(fx0, gx0) = dao_ham(p, x -. dx, y)
+  let #(fy1, gy1) = dao_ham(p, x, y +. dy)
+  let #(fy0, gy0) = dao_ham(p, x, y -. dy)
+  let a = { fx1 -. fx0 } /. { 2.0 *. dx }
+  let b = { fy1 -. fy0 } /. { 2.0 *. dy }
+  let c = { gx1 -. gx0 } /. { 2.0 *. dx }
+  let d = { gy1 -. gy0 } /. { 2.0 *. dy }
+  #(a +. d, a *. d -. b *. c)
+}
+
 pub fn on_dinh(p: ThamSo) -> OnDinh {
+  case p.c >. 0.0 {
+    True ->
+      case jacobi(p) {
+        Error(Nil) -> KhongCanBang
+        Ok(#(vet, dinh_thuc)) ->
+          case vet <. 0.0 && dinh_thuc >. 0.0 {
+            True -> HoiTu
+            False -> KhongOnDinh
+          }
+      }
+    False -> on_dinh_mot(p)
+  }
+}
+
+/// Khi kẻ săn không cản trở nhau (c = 0), đường đẳng tăng của kẻ săn
+/// thẳng đứng nên chỉ cần xét dấu J₁₁.
+fn on_dinh_mot(p: ThamSo) -> OnDinh {
   case j11(p), loai_phan_ung(p), p.k {
     Error(Nil), _, _ -> KhongCanBang
     Ok(_), LoaiI, None -> TrungTinh
@@ -294,7 +426,61 @@ pub fn on_dinh(p: ThamSo) -> OnDinh {
 /// tức η < 1 (phản ứng đang bão hòa tại x*). Với loại III mà η ≥ 1, hệ
 /// ổn định với MỌI K: phản ứng chữ S đã xóa nghịch lý làm giàu.
 /// Với loại II, K_c = 2α(x* + 1/(2βh))/(α − e).
+///
+/// Với Beddington–DeAngelis, K_c tìm bằng chia đôi trên K. Nếu hệ vẫn ổn
+/// định ở K rất lớn thì không có K_c: sự cản trở giữa kẻ săn đã xóa nghịch
+/// lý làm giàu.
 pub fn k_toi_han(p: ThamSo) -> Result(Float, Nil) {
+  case p.c >. 0.0 {
+    True -> k_toi_han_bd(p)
+    False -> k_toi_han_mot(p)
+  }
+}
+
+const k_rat_lon = 1.0e6
+
+fn k_toi_han_bd(p: ThamSo) -> Result(Float, Nil) {
+  let trang_thai = fn(k) { on_dinh(ThamSo(..p, k: Some(k))) }
+  case trang_thai(k_rat_lon) {
+    KhongOnDinh -> {
+      // Đi xuống từ K rất lớn tới khi gặp vùng ổn định.
+      use lo <- result.map(tim_vung_on_dinh(trang_thai, k_rat_lon /. 2.0))
+      chia_doi_k(trang_thai, lo, lo *. 2.0, 0)
+    }
+    _ -> Error(Nil)
+  }
+}
+
+fn tim_vung_on_dinh(
+  trang_thai: fn(Float) -> OnDinh,
+  k: Float,
+) -> Result(Float, Nil) {
+  case trang_thai(k), k <. 1.0e-3 {
+    HoiTu, _ -> Ok(k)
+    KhongCanBang, _ | _, True -> Error(Nil)
+    _, False -> tim_vung_on_dinh(trang_thai, k /. 2.0)
+  }
+}
+
+/// lo ổn định, hi không ổn định.
+fn chia_doi_k(
+  trang_thai: fn(Float) -> OnDinh,
+  lo: Float,
+  hi: Float,
+  lan: Int,
+) -> Float {
+  let giua = { lo +. hi } /. 2.0
+  case lan >= 60 {
+    True -> giua
+    False ->
+      case trang_thai(giua) {
+        HoiTu -> chia_doi_k(trang_thai, giua, hi, lan + 1)
+        _ -> chia_doi_k(trang_thai, lo, giua, lan + 1)
+      }
+  }
+}
+
+fn k_toi_han_mot(p: ThamSo) -> Result(Float, Nil) {
   use #(a, b) <- result.try(j11_he_so(p))
   case a >. 0.0 && b >. 0.0 {
     True -> Ok(b /. a)

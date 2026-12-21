@@ -285,6 +285,7 @@ const co_dien = ThamSo(
   khai_thac: 0.0,
   h: 0.0,
   x_n: 0.0,
+  c: 0.0,
 )
 
 fn gan(a: Float, b: Float, sai_so_tuong_doi: Float) -> Bool {
@@ -540,6 +541,7 @@ const holling = ThamSo(
   khai_thac: 0.0,
   h: 0.2,
   x_n: 0.0,
+  c: 0.0,
 )
 
 pub fn luong_an_bao_hoa_test() {
@@ -757,4 +759,122 @@ pub fn luoi_dong_holling_3_cli_test() {
   assert string.contains(ra, "VÙNG TRÚ ẨN")
   assert string.contains(ra, "Mọi loài cùng tồn tại")
   assert string.contains(chay(["luoi-dong", "xn=-1"]), "'xn' phải là số")
+}
+
+// ── Phản ứng Beddington–DeAngelis ───────────────────────────────────
+
+const bd = ThamSo(..holling, k: Some(300.0), c: 0.05)
+
+pub fn bd_phan_ung_giam_theo_ke_san_test() {
+  // y = 0: trùng phản ứng chỉ phụ thuộc mồi. Kẻ săn đông thì mỗi con ăn ít hơn.
+  assert quan_the.phan_ung_bd(bd, 50.0, 0.0) == quan_the.phan_ung(bd, 50.0)
+  assert quan_the.luong_an_bd(bd, 50.0, 10.0)
+    <. quan_the.luong_an_bd(bd, 50.0, 0.0)
+  assert quan_the.luong_an_bd(bd, 50.0, 30.0)
+    <. quan_the.luong_an_bd(bd, 50.0, 10.0)
+  // f = βx/(1 + βhx + cy): với x = 50, y = 20 thì 5/(1 + 1 + 1) = 5/3.
+  assert gan(quan_the.luong_an_bd(bd, 50.0, 20.0), 5.0 /. 3.0, 1.0e-12)
+}
+
+pub fn bd_can_bang_dung_yen_test() {
+  let assert Ok(#(x, y)) = quan_the.can_bang(bd)
+  // Kẻ săn đứng yên: δ·f(x*, y*) = γ.
+  assert gan(bd.delta *. quan_the.phan_ung_bd(bd, x, y), bd.gamma, 1.0e-9)
+  let kq = quan_the.mo_phong(bd, x, y, 20.0, 0.01, 20)
+  list.each(kq.diem, fn(d) {
+    assert gan(d.x, x, 1.0e-6)
+    assert gan(d.y, y, 1.0e-6)
+  })
+}
+
+pub fn bd_x_sao_tang_theo_k_test() {
+  // Khác loại I–III: x* phụ thuộc K.
+  let x_tai = fn(k) {
+    let assert Ok(#(x, _)) = quan_the.can_bang(ThamSo(..bd, k: Some(k)))
+    x
+  }
+  assert x_tai(200.0) <. x_tai(300.0)
+  assert x_tai(300.0) <. x_tai(600.0)
+}
+
+pub fn jacobi_khop_j11_khi_c_bang_0_test() {
+  // c = 0: J₂₂ = 0 tại cân bằng nên vết Jacobi đúng bằng J₁₁.
+  let p = ThamSo(..holling, k: Some(200.0))
+  let assert Ok(#(vet, dinh_thuc)) = quan_the.jacobi(p)
+  let assert Ok(j) = quan_the.j11(p)
+  assert float.absolute_value(vet -. j) <. 1.0e-5
+  assert dinh_thuc >. 0.0
+}
+
+pub fn bd_tang_k_toi_han_test() {
+  let assert Ok(kc) = quan_the.k_toi_han(bd)
+  assert kc >. 1000.0
+  // Gần điểm Hopf dao động tắt rất chậm, nên so biên độ với x*.
+  let duoi = ThamSo(..bd, k: Some(kc *. 0.8))
+  let tren = ThamSo(..bd, k: Some(kc *. 1.2))
+  let assert Ok(#(x_duoi, _)) = quan_the.can_bang(duoi)
+  let assert Ok(#(x_tren, _)) = quan_the.can_bang(tren)
+  assert bien_do(duoi) <. 0.05 *. x_duoi
+  assert bien_do(tren) >. 0.5 *. x_tren
+}
+
+pub fn bd_xoa_nghich_ly_lam_giau_test() {
+  let p = ThamSo(..bd, c: 0.1)
+  assert quan_the.k_toi_han(p) == Error(Nil)
+  let giau = ThamSo(..p, k: Some(1000.0))
+  assert quan_the.on_dinh(giau) == quan_the.HoiTu
+  assert bien_do(giau) <. 0.5
+  assert quan_the.on_dinh(ThamSo(..giau, c: 0.0)) == quan_the.KhongOnDinh
+}
+
+pub fn bd_cli_test() {
+  let chay = sinh_quyen.chay
+  let ra =
+    chay(["quan-the", "chuot-dong", "ran-rao", "h=0.2", "k=300", "c=0.1"])
+  assert string.contains(ra, "BEDDINGTON–DeANGELIS")
+  assert string.contains(ra, "mỗi con ăn ít hơn")
+  assert string.contains(ra, "○ khi có y*")
+  assert string.contains(
+    chay(["quan-the", "chuot-dong", "ran-rao", "h=0.2", "c=0.1", "quet-k"]),
+    "SỰ CẢN TRỞ GIỮA KẺ SĂN XÓA NGHỊCH LÝ LÀM GIÀU",
+  )
+  assert string.contains(
+    chay(["quan-the", "chuot-dong", "ran-rao", "c=0.1"]),
+    "Thử thêm k=300",
+  )
+}
+
+fn he_bd(h: Float, c: Float) {
+  ld.dung(
+    luoi(),
+    ld.CauHinh(..ld.mac_dinh, thoi_gian_xu_ly: h, can_tro_ke_san: c),
+    [],
+  )
+}
+
+pub fn luoi_bd_lam_cham_loai_tru_test() {
+  // h = 0.5: ếch đồng bị loại năm ~168. Thêm c = 0.5: chưa loài nào mất sau 300 năm.
+  let he = he_bd(0.5, 0.5)
+  let kq = ld.mo_phong(he, ld.khoi_dau(he, []), 300.0, 0.1, 30)
+  assert dict.is_empty(kq.mat)
+  let mat = ld.mat_do_can_tro(he, ld.cuoi(kq))
+  assert mat != []
+  list.each(mat, fn(c) {
+    assert c.1 >. 0.0
+    assert c.1 <. 1.0
+  })
+  // c = 0 thì không mất gì.
+  let goc = he_bd(0.5, 0.0)
+  list.each(ld.mat_do_can_tro(goc, ld.khoi_dau(goc, [])), fn(c) {
+    assert c.1 == 0.0
+  })
+}
+
+pub fn luoi_dong_bd_cli_test() {
+  let chay = sinh_quyen.chay
+  let ra = chay(["luoi-dong", "h=0.5", "c=0.5"])
+  assert string.contains(ra, "+ Beddington–DeAngelis · c=0.5")
+  assert string.contains(ra, "KẺ SĂN CẢN TRỞ NHAU")
+  assert string.contains(ra, "Mọi loài cùng tồn tại")
+  assert string.contains(chay(["luoi-dong", "c=x"]), "'c' phải là số")
 }

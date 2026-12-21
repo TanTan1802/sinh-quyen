@@ -36,3 +36,5 @@ jobs:
           gleam run -- luoi-dong h=0.5 | grep "HOLLING II"
           gleam run -- quan-the chuot-dong ran-rao h=0.05 xn=20 k=1000 | grep "Không có K tới hạn"
           gleam run -- luoi-dong h=0.5 xn=0.5 | grep "Mọi loài cùng tồn tại"
+          gleam run -- quan-the chuot-dong ran-rao h=0.2 c=0.05 k=300 | grep "K_c = 1250.00"
+          gleam run -- luoi-dong h=0.5 c=0.5 | grep "KẺ SĂN CẢN TRỞ NHAU"

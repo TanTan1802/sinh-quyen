@@ -19,6 +19,11 @@
 //// Khi một con mồi hiếm đi, kẻ săn tự "chuyển" sang con mồi đông hơn
 //// (prey switching, Murdoch 1969). Con mồi hiếm có cơ hội hồi phục.
 ////
+//// Beddington–DeAngelis: mẫu số cộng thêm c·x_p. Kẻ săn cùng loài càng
+//// đông càng cản trở nhau khi săn, nên mỗi con ăn ít hơn:
+////
+////     F_pq = β_pq · s_q · x_q · x_p / (1 + h · Σ_k β_pk · s_k · x_k + c · x_p)
+////
 //// - xᵢ  : sinh khối (đơn vị tương đối) của loài i
 //// - rᵢ  : tốc độ tăng trưởng nội tại. Thực vật có rᵢ > 0 (quang hợp),
 ////         động vật có rᵢ < 0 (chết đói nếu không ăn)
@@ -56,6 +61,8 @@ pub type Nut {
     h: Float,
     /// Mật độ mồi cho nửa hiệu quả tìm kiếm (Holling III). 0 = không có.
     x_n: Float,
+    /// Mức cản trở giữa các cá thể kẻ săn cùng loài (Beddington–DeAngelis).
+    can_tro: Float,
     bac: Int,
   )
 }
@@ -83,6 +90,8 @@ pub type CauHinh {
     thoi_gian_xu_ly: Float,
     /// Mật độ con mồi để kẻ săn đạt nửa hiệu quả tìm kiếm (Holling III).
     nua_tim_kiem: Float,
+    /// Mức cản trở giữa các kẻ săn cùng loài (Beddington–DeAngelis).
+    can_tro_ke_san: Float,
   )
 }
 
@@ -98,6 +107,7 @@ pub const mac_dinh = CauHinh(
   giam_chet_theo_bac: 0.5,
   thoi_gian_xu_ly: 0.0,
   nua_tim_kiem: 0.0,
+  can_tro_ke_san: 0.0,
 )
 
 fn mu(co_so: Float, so_mu: Int) -> Float {
@@ -169,6 +179,7 @@ pub fn dung(
       hieu_suat: ch.hieu_suat,
       h: ch.thoi_gian_xu_ly,
       x_n: ch.nua_tim_kiem,
+      can_tro: ch.can_tro_ke_san,
       bac: bac(luoi, ma),
     )
   })
@@ -220,6 +231,36 @@ pub type KetQua {
   )
 }
 
+/// β·s(x)·x: lượng gặp được con mồi, giảm mạnh khi mồi hiếm (loại III).
+fn gap(n: Nut, beta: Float, xq: Float) -> Float {
+  case n.x_n >. 0.0 {
+    False -> beta *. xq
+    True -> beta *. xq *. xq /. { xq +. n.x_n }
+  }
+}
+
+/// Mẫu số của phản ứng chức năng: 1 + h·Σ β·s·x + c·x_p.
+fn mau_so(n: Nut, xp: Float, gia_tri: fn(Int) -> Float) -> Float {
+  1.0
+  +. n.h
+  *. list.fold(n.con_moi, 0.0, fn(s, m) { s +. gap(n, m.1, gia_tri(m.0)) })
+  +. n.can_tro
+  *. xp
+}
+
+/// Với mỗi kẻ săn còn sống, phần lượng ăn bị mất do cản trở lẫn nhau:
+/// 1 − F(c)/F(c = 0) = c·x_p / (1 + h·Σβsx + c·x_p).
+pub fn mat_do_can_tro(he: List(Nut), x: List(Float)) -> List(#(Nut, Float)) {
+  let bang = x |> list.index_map(fn(v, i) { #(i, v) }) |> dict.from_list()
+  let gia_tri = fn(j) { result.unwrap(dict.get(bang, j), 0.0) }
+  list.zip(he, x)
+  |> list.filter(fn(c) { { c.0 }.con_moi != [] && c.1 >. nguong })
+  |> list.map(fn(c) {
+    let #(n, xp) = c
+    #(n, n.can_tro *. xp /. mau_so(n, xp, gia_tri))
+  })
+}
+
 fn dao_ham(he: List(Nut), x: List(Float)) -> List(Float) {
   let bang = x |> list.index_map(fn(v, i) { #(i, v) }) |> dict.from_list()
   let gia_tri = fn(j) { result.unwrap(dict.get(bang, j), 0.0) }
@@ -232,19 +273,8 @@ fn dao_ham(he: List(Nut), x: List(Float)) -> List(Float) {
       case n.con_moi, xp >. 0.0 {
         [], _ | _, False -> acc
         _, True -> {
-          // β·s(x)·x: lượng gặp được con mồi, giảm mạnh khi mồi hiếm (loại III).
-          let gap = fn(beta, xq) {
-            case n.x_n >. 0.0 {
-              False -> beta *. xq
-              True -> beta *. xq *. xq /. { xq +. n.x_n }
-            }
-          }
-          let mau =
-            1.0
-            +. n.h
-            *. list.fold(n.con_moi, 0.0, fn(s, m) {
-              s +. gap(m.1, gia_tri(m.0))
-            })
+          let gap = fn(beta, xq) { gap(n, beta, xq) }
+          let mau = mau_so(n, xp, gia_tri)
           list.fold(n.con_moi, acc, fn(acc2, m) {
             let #(q, beta) = m
             let f = gap(beta, gia_tri(q)) *. xp /. mau

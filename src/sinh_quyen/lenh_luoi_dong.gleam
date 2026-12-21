@@ -22,6 +22,8 @@ pub type ThiNghiem {
     h: Float,
     /// Mật độ mồi cho nửa hiệu quả tìm kiếm (Holling III).
     xn: Float,
+    /// Mức cản trở giữa kẻ săn cùng loài (Beddington–DeAngelis).
+    c: Float,
   )
 }
 
@@ -39,6 +41,8 @@ Cách dùng: gleam run -- luoi-dong [tùy chọn...]
                      kẻ săn nhiều mồi chia thời gian: F = β·x·y / (1 + h·Σ βₖxₖ)
   xn=1               Holling loại III: mồi hiếm (x ≪ xn) khó tìm, kẻ săn chuyển
                      sang mồi đông hơn. Nhân β với s = x/(x + xn)
+  c=0.5              Beddington–DeAngelis: kẻ săn cùng loài cản trở nhau,
+                     mẫu số cộng thêm c·x_kẻ_săn
 
 Ví dụ:
   gleam run -- luoi-dong
@@ -47,7 +51,8 @@ Ví dụ:
   gleam run -- luoi-dong san=ran-rao:0.02 san=dieu-hau:0.02
   gleam run -- luoi-dong h=0.5
   gleam run -- luoi-dong h=0.5 san=ho:0.05
-  gleam run -- luoi-dong h=0.5 xn=1"
+  gleam run -- luoi-dong h=0.5 xn=1
+  gleam run -- luoi-dong h=0.5 c=0.5"
 }
 
 // ── Đọc tùy chọn ─────────────────────────────────────────────────────
@@ -74,7 +79,7 @@ fn doc_tuy_chon(
         )
     }
   }
-  list.try_fold(args, ThiNghiem(300.0, [], [], 0.0, 0.0), fn(tn, arg) {
+  list.try_fold(args, ThiNghiem(300.0, [], [], 0.0, 0.0, 0.0), fn(tn, arg) {
     case string.split_once(arg, "=") {
       Ok(#("nam", v)) ->
         case doc_so(v) {
@@ -90,6 +95,11 @@ fn doc_tuy_chon(
         case doc_so(v) {
           Ok(x) if x >=. 0.0 && x <=. 1000.0 -> Ok(ThiNghiem(..tn, xn: x))
           _ -> Error("'xn' phải là số trong khoảng [0, 1000].")
+        }
+      Ok(#("c", v)) ->
+        case doc_so(v) {
+          Ok(c) if c >=. 0.0 && c <=. 1000.0 -> Ok(ThiNghiem(..tn, c: c))
+          _ -> Error("'c' phải là số trong khoảng [0, 1000].")
         }
       Ok(#("bo", v)) -> {
         use mas <- result.try(list.try_map(string.split(v, ","), kiem_ma))
@@ -121,7 +131,12 @@ pub fn chay(ds: List(Loai), luoi: lta.Luoi, args: List(String)) -> String {
       "❌ " <> loi <> "\nXem hướng dẫn: gleam run -- luoi-dong tro-giup"
     Ok(tn) -> {
       let ch =
-        ld.CauHinh(..ld.mac_dinh, thoi_gian_xu_ly: tn.h, nua_tim_kiem: tn.xn)
+        ld.CauHinh(
+          ..ld.mac_dinh,
+          thoi_gian_xu_ly: tn.h,
+          nua_tim_kiem: tn.xn,
+          can_tro_ke_san: tn.c,
+        )
       let goc_he = ld.dung(luoi, ch, [])
       let goc = ld.mo_phong(goc_he, ld.khoi_dau(goc_he, []), tn.nam, dt, 400)
       case tn.bo, tn.san {
@@ -164,7 +179,15 @@ fn tieu_de(he: List(Nut), luoi: lta.Luoi, tn: ThiNghiem) -> List(String) {
         "   dxᵢ/dt = xᵢ·(rᵢ + Σⱼ aᵢⱼ·xⱼ) · Holling I · RK4 dt="
         <> float.to_string(dt)
     },
-    "",
+    ..case tn.c >. 0.0 {
+      True -> [
+        "   + Beddington–DeAngelis · c="
+          <> float.to_string(tn.c)
+          <> " · mẫu số thêm c·x_p (kẻ săn cùng loài cản trở nhau)",
+        "",
+      ]
+      False -> [""]
+    }
   ]
 }
 
@@ -236,6 +259,7 @@ fn bao_cao_goc(
     ["", ..on_dinh(ds, he, kq)],
     ghi_holling(ds, he, tn),
     ghi_holling_3(ds, he, cuoi, tn),
+    ghi_bd(ds, he, cuoi, tn),
     [
       "",
       "Thử nghiệm: gleam run -- luoi-dong bo=<mã>  ·  luoi-dong san=<mã>:<cường độ>",
@@ -319,6 +343,52 @@ fn ghi_holling_3(
           <> string.join(chuyen_mot, ", ")
           <> ".",
       ])
+    }
+  }
+}
+
+fn ghi_bd(
+  ds: List(Loai),
+  he: List(Nut),
+  cuoi: List(Float),
+  tn: ThiNghiem,
+) -> List(String) {
+  case tn.c >. 0.0 {
+    False -> []
+    True -> {
+      let mat =
+        ld.mat_do_can_tro(he, cuoi)
+        |> list.sort(fn(a, b) { float.compare(b.1, a.1) })
+      let theo_bac =
+        mat
+        |> list.group(fn(c) { { c.0 }.bac })
+        |> dict.to_list
+        |> list.sort(fn(a, b) { int.compare(a.0, b.0) })
+        |> list.map(fn(g) {
+          let #(b, cac) = g
+          let tb =
+            list.fold(cac, 0.0, fn(s, c) { s +. c.1 })
+            /. int.to_float(list.length(cac))
+          "bậc " <> int.to_string(b) <> ": " <> so_2(tb *. 100.0) <> "%"
+        })
+      [
+        "",
+        "🤼 KẺ SĂN CẢN TRỞ NHAU · BEDDINGTON–DeANGELIS (c = "
+          <> float.to_string(tn.c)
+          <> ")",
+        "   Mẫu số cộng thêm c·x_kẻ_săn: cùng loài càng đông thì càng tốn thời gian tranh mồi, giữ lãnh thổ, nên mỗi con ăn ít hơn.",
+        "   Lượng ăn bị mất do cản trở, trung bình theo bậc: "
+          <> string.join(theo_bac, " · "),
+        "   Mất nhiều nhất: "
+          <> mat
+        |> list.take(3)
+        |> list.map(fn(c) {
+          hien_thi.ten(ds, { c.0 }.ma) <> " " <> so_2(c.1 *. 100.0) <> "%"
+        })
+        |> string.join(", "),
+        "   💡 Đây là cơ chế TỰ GIỚI HẠN: kẻ săn đông lên thì tự hãm lại trước khi ăn cạn mồi. Dao động tắt nhanh hơn, loại trừ cạnh tranh chậm lại (so sánh: bỏ c=).",
+        "   ⚠ Cái giá: ít năng lượng chảy lên bậc trên hơn. Kẻ săn đầu bảng vốn đã thưa, nay càng thưa, nên về lâu dài vẫn có thể biến mất (thử thêm nam=1500).",
+      ]
     }
   }
 }
