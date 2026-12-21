@@ -13,6 +13,7 @@ tiền sử. Cùng với các "hóa thạch sống", dữ liệu có đại di�
 | Phân loại học | `phan_loai.gleam` | Vượn khổng lồ Gigantopithecus và vượn Cao vít gần nhau tới đâu? |
 | Sinh thái học | `luoi_thuc_an.gleam` | Nếu cây sung biến mất, những loài nào bị kéo theo? |
 | Động lực quần thể | `quan_the.gleam` | Rắn ráo và chuột đồng dao động theo chu kỳ bao lâu? Săn bắt làm gì với kẻ săn mồi? |
+| Lưới thức ăn động | `luoi_dong.gleam` | Săn hổ thì cỏ tranh thay đổi ra sao? Bỏ diều hâu thì ai được lợi? |
 | Tiền sử | `dia_chat.gleam` | T. rex có từng gặp tổ tiên cá sấu không? Kỷ Than Đá có những ai? |
 | Bảo tồn | `bao_ton.gleam` | Mối đe dọa nào lớn nhất? Loài nào cần ưu tiên theo chỉ số EDGE? |
 
@@ -42,7 +43,8 @@ gleam test
 | | `chuoi-dai-nhat` | Chuỗi dài nhất (DFS) |
 | | `tuyet-chung <mã>` | Tuyệt chủng dây chuyền |
 | | `then-chot` | Xếp hạng loài then chốt |
-| | `quan-the <mồi> <kẻ săn> [tùy chọn]` | Mô phỏng Lotka–Volterra (xem bên dưới) |
+| | `quan-the <mồi> <kẻ săn> [tùy chọn]` | Lotka–Volterra cho một cặp (xem bên dưới) |
+| | `luoi-dong [bo=<mã>] [san=<mã>:<e>]` | Lotka–Volterra cho cả lưới thức ăn (xem bên dưới) |
 | Tiền sử | `dong-thoi-gian` | 538 triệu năm sự sống, 5 lần đại tuyệt chủng, "đồng hồ 24 giờ" |
 | | `ky <mã-kỷ>` | Các loài sống trong một kỷ (`cambri`, `devon`, `than-da`, `jura`, `phan-trang`, `de-tu`…) |
 | | `cung-thoi <mã1> <mã2>` | Hai loài có từng cùng thời? |
@@ -135,6 +137,74 @@ Những điều mô phỏng cho thấy (và được kiểm chứng bằng test)
 
 ⚠ Tham số chỉ để minh họa, không phải số đo thực địa.
 
+## 🕸 Lotka–Volterra nhiều loài: cả lưới thức ăn chuyển động
+
+```
+dxᵢ/dt = xᵢ · (rᵢ + Σⱼ aᵢⱼ · xⱼ)
+```
+
+Ma trận tương tác **A** được dựng tự động từ lưới thức ăn: 35 loài và 44
+quan hệ ăn, lưu dạng thưa.
+
+| Hệ số | Ý nghĩa |
+|---|---|
+| rᵢ > 0 | Thực vật quang hợp, có sức chứa K (aᵢᵢ = −r/K) |
+| rᵢ < 0 | Động vật chết đói nếu không ăn. Bậc càng cao chết càng chậm (quy luật trao đổi chất) |
+| aᵢᵢ < 0 | Cạnh tranh trong loài |
+| p ăn q | a_qp = −β/n (q bị ăn), a_pq = +ε·β/n (p chỉ nhận ε phần năng lượng) |
+
+```bash
+gleam run -- luoi-dong
+```
+
+```bash
+gleam run -- luoi-dong san=ho:0.05
+```
+
+```bash
+gleam run -- luoi-dong bo=dieu-hau
+```
+
+```bash
+gleam run -- luoi-dong bo=sung
+```
+
+Mỗi loài được vẽ bằng sparkline `▁▂▃▄▅▆▇█`. Khi có thí nghiệm, chương trình chạy
+song song kịch bản gốc và kịch bản có tác động, rồi tự động:
+- tính **% thay đổi** sinh khối của từng loài;
+- tìm **thác dinh dưỡng**: kẻ săn ↓ → con mồi ↑ → thực vật ↓;
+- phân loại cơ chế: 🦌 con mồi được giải phóng, 🐍 **giải phóng kẻ săn trung
+  gian** (mesopredator release), 🤝 giải phóng cạnh tranh, 🍽 mất nguồn thức ăn
+  trực tiếp, 🔗 lan truyền gián tiếp;
+- **so sánh với mô hình tĩnh** (lệnh `tuyet-chung`).
+
+```
+$ gleam run -- luoi-dong san=ho:0.05
+🌊 THÁC DINH DƯỠNG (trophic cascade): bớt kẻ săn → con mồi tăng → thức ăn của con mồi giảm
+   Hổ ↓ → Hươu sao +16.93% → Cỏ tranh -9.69%
+   Hổ ↓ → Bò tót +18.05% → Tre gai -8.04%
+🔗 CƠ CHẾ TÁC ĐỘNG
+   🦌 Con mồi được giải phóng: Hươu sao +16.93%, vì bớt bị Hổ săn
+   🤝 Giải phóng cạnh tranh: Báo hoa mai +24.65%, vì bớt Hổ tranh mồi
+   🔗 Lan truyền gián tiếp: Bò xám (Kouprey) -24.14%, dù không trực tiếp ăn hay bị ăn bởi loài bị tác động
+```
+
+Những gì mô hình cho thấy (đều có test):
+- **Kim tự tháp sinh khối** tự hình thành: bậc 1 → 5 là 216 → 94 → 11 → 3,6 → 0,1.
+- **Loại trừ cạnh tranh (Gause):** ngay cả khi không có con người, ếch đồng
+  thua cò trắng, gà lôi và kiến vàng vì cùng ăn châu chấu và kiến. Tê tê chỉ
+  ăn kiến vàng nên chết đói rất chậm (khoảng năm 600, xem với `nam=1500`).
+- **Săn hổ** → hươu sao và bò tót tăng → cỏ tranh và tre giảm. Báo hoa mai được
+  lợi. Bò xám bị thiệt dù không liên quan trực tiếp tới hổ.
+- **Bỏ diều hâu** → rắn ráo tăng gấp đôi (giải phóng kẻ săn trung gian), rắn hổ
+  mang chúa tăng 160%.
+- **Bỏ cây sung** → 5 loài linh trưởng và sao la biến mất. Gấu ngựa giảm 47% nhưng
+  sống sót nhờ còn ong mật, còn báo hoa mai giảm 51% vì mất chà vá.
+
+⚠ Một bộ tham số chung cho mọi loài, chọn bằng cách quét nhiều cấu hình rồi giữ
+cấu hình mà gần như mọi loài cùng tồn tại. Đây là thí nghiệm tư duy về **cấu
+trúc** lưới, không phải dự báo cho hệ sinh thái thật.
+
 ## Các khái niệm khoa học được mô hình hóa
 
 **Phân loại & tiến hóa**
@@ -186,7 +256,7 @@ Những điều mô phỏng cho thấy (và được kiểm chứng bằng test)
 6. **Phép toán số thực có toán tử riêng:** `+.`, `/.`, `<.`. Gleam không tự đổi
    `Int` sang `Float`.
 7. **FFI:** `sinh_quyen_ffi.mjs` đọc `process.argv` của Node qua `@external`.
-8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 46 test,
+8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 56 test,
    một số test kiểm tra *toàn vẹn dữ liệu*: các kỷ phải liên tục, loài bị đe
    dọa phải ghi mối đe dọa, loài tuyệt chủng phải mang nhãn EX…
 
@@ -211,7 +281,9 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [ ] Đọc dữ liệu từ file JSON/CSV bằng `gleam/dynamic/decode`
 - [ ] Thêm quan hệ **cộng sinh** và **thụ phấn** (ong ↔ sen), không chỉ quan hệ ăn
 - [x] Mô phỏng quần thể Lotka–Volterra (RK4, sức chứa K, khai thác)
-- [ ] Lotka–Volterra nhiều loài (ma trận tương tác cho cả lưới thức ăn)
+- [x] Lotka–Volterra nhiều loài (ma trận tương tác cho cả lưới thức ăn)
+- [ ] Tìm điểm cân bằng nội của GLV bằng giải hệ tuyến tính (x* = −A⁻¹r) và xét ổn định qua trị riêng ma trận Jacobi
+- [ ] Phản ứng chức năng Holling loại II (kẻ săn "no" khi mồi nhiều)
 - [ ] Thêm yếu tố ngẫu nhiên (mô hình ngẫu nhiên Gillespie) để thấy quần thể nhỏ dễ tuyệt chủng
 - [ ] Tính ED thật từ cây phát sinh chủng loại có chiều dài nhánh
 - [ ] Chạy trên Erlang/BEAM (cần OTP ≥ 27) và so sánh với target JavaScript
@@ -234,11 +306,13 @@ src/
     luoi_thuc_an.gleam          Bậc dinh dưỡng, BFS, DFS, tuyệt chủng dây chuyền
     quan_the.gleam              Lotka–Volterra: RK4, cân bằng, chu kỳ, đại lượng bảo toàn
     lenh_quan_the.gleam         Lệnh CLI quan-the: kịch bản, tùy chọn, biểu đồ ASCII
+    luoi_dong.gleam             GLV nhiều loài: ma trận thưa, RK4, kim tự tháp sinh khối
+    lenh_luoi_dong.gleam        Lệnh CLI luoi-dong: thí nghiệm, thác dinh dưỡng, so sánh tĩnh–động
     dia_chat.gleam              Các kỷ, đại tuyệt chủng, cùng thời, đồng hồ 24h
     bao_ton.gleam               Thống kê Sách Đỏ, mối đe dọa, EDGE
     hien_thi.gleam              Định dạng dùng chung
     lenh_tien_su.gleam          Lệnh CLI nhóm tiền sử
     lenh_bao_ton.gleam          Lệnh CLI nhóm bảo tồn
-test/sinh_quyen_test.gleam      46 test (gleeunit)
+test/sinh_quyen_test.gleam      56 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 ```

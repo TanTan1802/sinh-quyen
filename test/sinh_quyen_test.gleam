@@ -1,3 +1,4 @@
+import gleam/dict
 import gleam/float
 import gleam/list
 import gleam/option.{None, Some}
@@ -8,8 +9,10 @@ import sinh_quyen
 import sinh_quyen/bao_ton
 import sinh_quyen/dia_chat
 import sinh_quyen/du_lieu
+import sinh_quyen/hien_thi
 import sinh_quyen/lenh_quan_the
 import sinh_quyen/loai
+import sinh_quyen/luoi_dong as ld
 import sinh_quyen/luoi_thuc_an as lta
 import sinh_quyen/phan_loai
 import sinh_quyen/quan_the.{ThamSo}
@@ -374,4 +377,151 @@ pub fn quan_the_cli_test() {
     chay(["quan-the", "chuot-dong", "ran-rao", "pha", "k=80"]),
     "Biểu đồ pha",
   )
+}
+
+// ── Lotka–Volterra nhiều loài (lưới thức ăn động) ────────────────────
+
+fn he_goc() {
+  ld.dung(luoi(), ld.mac_dinh, [])
+}
+
+fn chi_so(he: List(ld.Nut), ma: String) -> Int {
+  let assert Ok(#(_, i)) =
+    he
+    |> list.index_map(fn(n, i) { #(n.ma, i) })
+    |> list.find(fn(c) { c.0 == ma })
+  i
+}
+
+fn he_so(he: List(ld.Nut), i: String, j: String) -> Float {
+  let assert Ok(n) = list.find(he, fn(n) { n.ma == i })
+  let jj = chi_so(he, j)
+  n.tuong_tac
+  |> list.filter(fn(c) { c.0 == jj })
+  |> list.fold(0.0, fn(acc, c) { acc +. c.1 })
+}
+
+fn cuoi_cua(he, kq, ma) -> Float {
+  let assert Ok(v) = list.drop(ld.cuoi(kq), chi_so(he, ma)) |> list.first
+  v
+}
+
+pub fn thanh_vien_luoi_test() {
+  let mas = ld.thanh_vien(luoi())
+  // Loài có trong lưới phải ăn hoặc bị ăn; loài cô lập (lim xanh) bị loại.
+  assert list.contains(mas, "sung")
+  assert list.contains(mas, "ran-ho-mang-chua")
+  assert !list.contains(mas, "lim-xanh")
+  assert !list.contains(mas, "t-rex")
+}
+
+pub fn ma_tran_dung_dau_test() {
+  let he = he_goc()
+  // Mỗi cạnh "p ăn q": p được lợi (+), q bị hại (−), và p chỉ nhận được
+  // ε phần năng lượng mà q mất (định luật bảo toàn năng lượng: ε < 1).
+  list.each(he, fn(n) {
+    list.each(lta.con_moi(luoi(), n.ma), fn(q) {
+      let loi = he_so(he, n.ma, q)
+      let hai = he_so(he, q, n.ma)
+      assert loi >. 0.0
+      assert hai <. 0.0
+      assert gan(loi, 0.0 -. ld.mac_dinh.hieu_suat *. hai, 1.0e-9)
+    })
+    // Hệ số trên đường chéo: tự hạn chế, luôn âm.
+    assert he_so(he, n.ma, n.ma) <. 0.0
+  })
+}
+
+pub fn thuc_vat_tang_dong_vat_chet_doi_test() {
+  list.each(he_goc(), fn(n) {
+    case n.bac {
+      1 -> {
+        assert n.r >. 0.0
+      }
+      _ -> {
+        assert n.r <. 0.0
+      }
+    }
+  })
+}
+
+pub fn loai_bang_0_mai_bang_0_test() {
+  let he = he_goc()
+  let kq = ld.mo_phong(he, ld.khoi_dau(he, ["ho"]), 50.0, 0.1, 50)
+  list.each(ld.chuoi(kq, chi_so(he, "ho")), fn(v) {
+    assert v == 0.0
+  })
+}
+
+pub fn he_goc_bi_chan_va_co_kim_tu_thap_test() {
+  let he = he_goc()
+  let kq = ld.mo_phong(he, ld.khoi_dau(he, []), 300.0, 0.1, 30)
+  // Không loài nào bùng nổ: thực vật không vượt sức chứa K.
+  list.each(kq.mau, fn(x) {
+    list.each(x, fn(v) {
+      assert v >=. 0.0
+      assert v <=. ld.mac_dinh.k_thuc_vat
+    })
+  })
+  // Kim tự tháp sinh khối: bậc càng cao, tổng sinh khối càng nhỏ.
+  ld.kim_tu_thap(he, ld.cuoi(kq))
+  |> list.window_by_2()
+  |> list.each(fn(c) {
+    assert c.0.1 >. c.1.1
+  })
+  // Phần lớn loài cùng tồn tại (chỉ vài loài bị loại trừ cạnh tranh).
+  assert dict.size(kq.mat) <= 2
+}
+
+pub fn bo_sung_keo_theo_linh_truong_test() {
+  let he = he_goc()
+  let kq = ld.mo_phong(he, ld.khoi_dau(he, ["sung"]), 300.0, 0.1, 30)
+  ["sao-la", "vooc-cat-ba", "cha-va-chan-nau", "vooc-mui-hech", "vuon-cao-vit"]
+  |> list.each(fn(m) {
+    assert dict.has_key(kq.mat, chi_so(he, m))
+  })
+  // Gấu ngựa còn ong mật để ăn nên sống sót.
+  assert !dict.has_key(kq.mat, chi_so(he, "gau-ngua"))
+}
+
+pub fn san_ho_gay_thac_dinh_duong_test() {
+  let goc_he = he_goc()
+  let goc = ld.mo_phong(goc_he, ld.khoi_dau(goc_he, []), 300.0, 0.1, 30)
+  let he = ld.dung(luoi(), ld.mac_dinh, [#("ho", 0.05)])
+  let kq = ld.mo_phong(he, ld.khoi_dau(he, []), 300.0, 0.1, 30)
+  // Hổ giảm → hươu sao tăng → cỏ tranh giảm.
+  assert cuoi_cua(he, kq, "ho") <. cuoi_cua(goc_he, goc, "ho")
+  assert cuoi_cua(he, kq, "huou-sao") >. cuoi_cua(goc_he, goc, "huou-sao")
+  assert cuoi_cua(he, kq, "co-tranh") <. cuoi_cua(goc_he, goc, "co-tranh")
+  // Báo hoa mai được giải phóng cạnh tranh.
+  assert cuoi_cua(he, kq, "bao-hoa-mai") >. cuoi_cua(goc_he, goc, "bao-hoa-mai")
+}
+
+pub fn bo_dieu_hau_giai_phong_ran_rao_test() {
+  let he = he_goc()
+  let goc = ld.mo_phong(he, ld.khoi_dau(he, []), 300.0, 0.1, 30)
+  let kq = ld.mo_phong(he, ld.khoi_dau(he, ["dieu-hau"]), 300.0, 0.1, 30)
+  assert cuoi_cua(he, kq, "ran-rao") >. 1.5 *. cuoi_cua(he, goc, "ran-rao")
+}
+
+pub fn luoi_dong_cli_test() {
+  let chay = sinh_quyen.chay
+  assert string.contains(chay(["luoi-dong"]), "KIM TỰ THÁP")
+  assert string.contains(chay(["luoi-dong", "san=ho:0.05"]), "THÁC DINH DƯỠNG")
+  assert string.contains(
+    chay(["luoi-dong", "bo=dieu-hau"]),
+    "Giải phóng kẻ săn trung gian: Rắn ráo",
+  )
+  assert string.contains(
+    chay(["luoi-dong", "bo=lim-xanh"]),
+    "không nằm trong lưới",
+  )
+  assert string.contains(chay(["luoi-dong", "san=ho"]), "san=<mã>:<cường độ>")
+}
+
+pub fn so_2_giu_dau_am_test() {
+  assert hien_thi.so_2(-0.5) == "-0.50"
+  assert hien_thi.so_2(3.2) == "3.20"
+  assert hien_thi.so_2(-12.345) == "-12.35"
+  assert hien_thi.so_2(0.0) == "0.00"
 }

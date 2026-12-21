@@ -56,12 +56,15 @@ pub fn danh_ten(ds: List(Loai), mas: List(String)) -> String {
   }
 }
 
-/// Số thực luôn có đúng 2 chữ số thập phân: 3.2 → "3.20".
+/// Số thực luôn có đúng 2 chữ số thập phân: 3.2 → "3.20", -0.5 → "-0.50".
 pub fn so_2(x: Float) -> String {
-  let tram = float.round(x *. 100.0)
-  let phan_nguyen = tram / 100
-  let phan_le = int.absolute_value(tram % 100)
-  int.to_string(phan_nguyen)
+  let tram = float.round(float.absolute_value(x) *. 100.0)
+  let dau = case x <. 0.0 && tram > 0 {
+    True -> "-"
+    False -> ""
+  }
+  dau
+  <> int.to_string(tram / 100)
   <> "."
-  <> string.pad_start(int.to_string(phan_le), 2, "0")
+  <> string.pad_start(int.to_string(tram % 100), 2, "0")
 }

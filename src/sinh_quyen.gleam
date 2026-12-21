@@ -13,6 +13,7 @@ import sinh_quyen/dia_chat
 import sinh_quyen/du_lieu
 import sinh_quyen/hien_thi.{danh_sach, danh_ten, nhan, ten}
 import sinh_quyen/lenh_bao_ton
+import sinh_quyen/lenh_luoi_dong
 import sinh_quyen/lenh_quan_the
 import sinh_quyen/lenh_tien_su
 import sinh_quyen/loai.{type Loai, DaTuyetChung, HienDai, HoaThachSong}
@@ -62,6 +63,8 @@ pub fn chay(args: List(String)) -> String {
       hai(a, b, fn(moi, san) {
         lenh_quan_the.chay(ds, luoi, moi, san, tuy_chon)
       })
+    ["luoi-dong", "tro-giup"] -> lenh_luoi_dong.huong_dan()
+    ["luoi-dong", ..tuy_chon] -> lenh_luoi_dong.chay(ds, luoi, tuy_chon)
     // ── Tiền sử ──
     ["dong-thoi-gian"] -> lenh_tien_su.dong_thoi_gian(ds)
     ["ky", ma] -> lenh_tien_su.ky(ds, ma)
@@ -95,7 +98,8 @@ SINH THÁI
   chuoi-dai-nhat                         Chuỗi thức ăn dài nhất
   tuyet-chung <mã>                       Mô phỏng tuyệt chủng dây chuyền
   then-chot                              Xếp hạng loài then chốt
-  quan-the <mồi> <kẻ săn> [tùy chọn]     Mô phỏng quần thể Lotka–Volterra
+  quan-the <mồi> <kẻ săn> [tùy chọn]     Lotka–Volterra cho một cặp mồi – kẻ săn
+  luoi-dong [bo=<mã>] [san=<mã>:<e>]     Lotka–Volterra cho CẢ lưới thức ăn
 TIỀN SỬ
   dong-thoi-gian                         538 triệu năm sự sống & 5 lần đại tuyệt chủng
   ky <cambri|...|jura|phan-trang|de-tu>  Ai sống ở kỷ đó?

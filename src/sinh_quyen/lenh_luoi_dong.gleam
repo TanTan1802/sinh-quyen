@@ -1,0 +1,689 @@
+//// Lệnh CLI `luoi-dong`: Lotka–Volterra cho cả lưới thức ăn, kèm thí
+//// nghiệm loại bỏ / săn bắt loài và so sánh với kịch bản gốc.
+
+import gleam/dict
+import gleam/float
+import gleam/int
+import gleam/list
+import gleam/result
+import gleam/set
+import gleam/string
+import sinh_quyen/hien_thi.{so_2}
+import sinh_quyen/loai.{type Loai}
+import sinh_quyen/luoi_dong.{type KetQua, type Nut} as ld
+import sinh_quyen/luoi_thuc_an as lta
+
+pub type ThiNghiem {
+  ThiNghiem(nam: Float, bo: List(String), san: List(#(String, Float)))
+}
+
+const dt = 0.1
+
+pub fn huong_dan() -> String {
+  "🕸  LƯỚI THỨC ĂN ĐỘNG: Lotka–Volterra tổng quát cho cả hệ sinh thái
+
+Cách dùng: gleam run -- luoi-dong [tùy chọn...]
+
+  nam=300            số năm mô phỏng
+  bo=ho              loại bỏ một loài ngay từ đầu (lặp lại được, hoặc bo=ho,bao-hoa-mai)
+  san=ho:0.05        con người săn bắt một loài với cường độ e (lặp lại được)
+
+Ví dụ:
+  gleam run -- luoi-dong
+  gleam run -- luoi-dong bo=dieu-hau
+  gleam run -- luoi-dong bo=sung
+  gleam run -- luoi-dong san=ran-rao:0.02 san=dieu-hau:0.02"
+}
+
+// ── Đọc tùy chọn ─────────────────────────────────────────────────────
+
+fn doc_so(s: String) -> Result(Float, Nil) {
+  case float.parse(s) {
+    Ok(f) -> Ok(f)
+    Error(Nil) -> int.parse(s) |> result.map(int.to_float)
+  }
+}
+
+fn doc_tuy_chon(
+  args: List(String),
+  hop_le: set.Set(String),
+) -> Result(ThiNghiem, String) {
+  let kiem_ma = fn(ma) {
+    case set.contains(hop_le, ma) {
+      True -> Ok(ma)
+      False ->
+        Error(
+          "'"
+          <> ma
+          <> "' không nằm trong lưới thức ăn (loài phải ăn hoặc bị ăn bởi loài khác).",
+        )
+    }
+  }
+  list.try_fold(args, ThiNghiem(300.0, [], []), fn(tn, arg) {
+    case string.split_once(arg, "=") {
+      Ok(#("nam", v)) ->
+        case doc_so(v) {
+          Ok(n) if n >. 0.0 && n <=. 2000.0 -> Ok(ThiNghiem(..tn, nam: n))
+          _ -> Error("'nam' phải là số trong khoảng (0, 2000].")
+        }
+      Ok(#("bo", v)) -> {
+        use mas <- result.try(list.try_map(string.split(v, ","), kiem_ma))
+        Ok(ThiNghiem(..tn, bo: list.append(tn.bo, mas)))
+      }
+      Ok(#("san", v)) ->
+        case string.split_once(v, ":") {
+          Ok(#(ma, e)) -> {
+            use ma <- result.try(kiem_ma(ma))
+            case doc_so(e) {
+              Ok(e) if e >=. 0.0 ->
+                Ok(ThiNghiem(..tn, san: list.append(tn.san, [#(ma, e)])))
+              _ -> Error("Cường độ săn của '" <> ma <> "' phải là số ≥ 0.")
+            }
+          }
+          Error(Nil) -> Error("Viết 'san=<mã>:<cường độ>', ví dụ san=ho:0.05.")
+        }
+      _ -> Error("Không hiểu tùy chọn '" <> arg <> "'.")
+    }
+  })
+}
+
+// ── Lệnh chính ───────────────────────────────────────────────────────
+
+pub fn chay(ds: List(Loai), luoi: lta.Luoi, args: List(String)) -> String {
+  let mas = ld.thanh_vien(luoi)
+  case doc_tuy_chon(args, set.from_list(mas)) {
+    Error(loi) ->
+      "❌ " <> loi <> "\nXem hướng dẫn: gleam run -- luoi-dong tro-giup"
+    Ok(tn) -> {
+      let goc_he = ld.dung(luoi, ld.mac_dinh, [])
+      let goc = ld.mo_phong(goc_he, ld.khoi_dau(goc_he, []), tn.nam, dt, 400)
+      case tn.bo, tn.san {
+        [], [] -> bao_cao_goc(ds, luoi, goc_he, goc, tn)
+        _, _ -> {
+          let he = ld.dung(luoi, ld.mac_dinh, tn.san)
+          let kq = ld.mo_phong(he, ld.khoi_dau(he, tn.bo), tn.nam, dt, 400)
+          bao_cao_so_sanh(ds, luoi, he, goc, kq, tn)
+        }
+      }
+    }
+  }
+}
+
+fn tieu_de(he: List(Nut), luoi: lta.Luoi, tn: ThiNghiem) -> List(String) {
+  let so_canh =
+    he |> list.map(fn(n) { list.length(lta.con_moi(luoi, n.ma)) }) |> int.sum
+  [
+    "🕸  LƯỚI THỨC ĂN ĐỘNG · Lotka–Volterra tổng quát · "
+      <> int.to_string(list.length(he))
+      <> " loài · "
+      <> int.to_string(so_canh)
+      <> " quan hệ ăn · "
+      <> int.to_string(float.round(tn.nam))
+      <> " năm",
+    "   dxᵢ/dt = xᵢ·(rᵢ + Σⱼ aᵢⱼ·xⱼ) · RK4 dt=" <> float.to_string(dt),
+    "",
+  ]
+}
+
+fn ten_bac(b: Int) -> String {
+  case b {
+    1 -> "Bậc 1 · Sinh vật sản xuất"
+    2 -> "Bậc 2 · Sinh vật tiêu thụ bậc 1 (ăn thực vật)"
+    n -> "Bậc " <> int.to_string(n) <> " · Kẻ săn bậc " <> int.to_string(n - 2)
+  }
+}
+
+fn bao_cao_goc(
+  ds: List(Loai),
+  luoi: lta.Luoi,
+  he: List(Nut),
+  kq: KetQua,
+  tn: ThiNghiem,
+) -> String {
+  let cuoi = ld.cuoi(kq)
+  let bang =
+    nhom_theo_bac(he)
+    |> list.flat_map(fn(nhom) {
+      let #(b, cac) = nhom
+      [
+        ten_bac(b),
+        ..list.map(cac, fn(c) {
+          let #(i, n) = c
+          dong_loai(ds, n, ld.chuoi(kq, i), lay(cuoi, i), dict.get(kq.mat, i))
+        })
+      ]
+    })
+  let mat = mat_trong(he, kq)
+  let con_song =
+    list.zip(he, cuoi)
+    |> list.filter(fn(c) { c.1 >. ld.nguong })
+    |> list.map(fn(c) { { c.0 }.ma })
+  let ghi_mat = case mat {
+    [] -> ["✅ Mọi loài cùng tồn tại."]
+    _ ->
+      [
+        "☠ "
+          <> int.to_string(list.length(mat))
+          <> " loài bị loại khỏi hệ ngay cả khi KHÔNG có tác động của con người:",
+        ..list.map(mat, fn(c) {
+          let #(n, t) = c
+          "   "
+          <> hien_thi.ten(ds, n.ma)
+          <> " (năm "
+          <> so_2(t)
+          <> "): "
+          <> nguyen_nhan(ds, luoi, n.ma, con_song)
+        })
+      ]
+      |> list.append([
+        "   💡 Loại trừ cạnh tranh (nguyên lý Gause): hai loài dùng cùng một nguồn sống thì khó cùng tồn tại lâu dài, loài kém hiệu quả hơn bị đẩy ra. Kẻ săn chuyên một nguồn (tê tê chỉ ăn kiến) còn dễ chết đói hơn.",
+      ])
+  }
+  list.flatten([
+    tieu_de(he, luoi, tn),
+    [
+      "   Sinh khối theo thời gian (mỗi loài một thang riêng) → giá trị cuối",
+      "",
+    ],
+    bang,
+    [""],
+    ghi_mat,
+    [""],
+    kim_tu_thap(he, cuoi),
+    ["", ..on_dinh(ds, he, kq)],
+    [
+      "",
+      "Thử nghiệm: gleam run -- luoi-dong bo=<mã>  ·  luoi-dong san=<mã>:<cường độ>",
+      "⚠ Tham số chung cho mọi loài, chỉ để minh họa, không phải số đo thực địa.",
+    ],
+  ])
+  |> string.join("\n")
+}
+
+fn bao_cao_so_sanh(
+  ds: List(Loai),
+  luoi: lta.Luoi,
+  he: List(Nut),
+  goc: KetQua,
+  kq: KetQua,
+  tn: ThiNghiem,
+) -> String {
+  let cuoi_goc = ld.cuoi(goc)
+  let cuoi = ld.cuoi(kq)
+  let thay_doi = fn(i) {
+    let a = lay(cuoi_goc, i)
+    let b = lay(cuoi, i)
+    case a >. ld.nguong {
+      True -> Ok({ b -. a } /. a *. 100.0)
+      False -> Error(Nil)
+    }
+  }
+  let mo_ta_tn =
+    list.flatten([
+      list.map(tn.bo, fn(m) { "loại bỏ " <> hien_thi.ten(ds, m) }),
+      list.map(tn.san, fn(c) {
+        "săn " <> hien_thi.ten(ds, c.0) <> " (e=" <> float.to_string(c.1) <> ")"
+      }),
+    ])
+    |> string.join(", ")
+
+  let bang =
+    nhom_theo_bac(he)
+    |> list.flat_map(fn(nhom) {
+      let #(b, cac) = nhom
+      [
+        ten_bac(b),
+        ..list.map(cac, fn(c) {
+          let #(i, n) = c
+          let delta = case list.contains(tn.bo, n.ma), thay_doi(i) {
+            True, _ -> "  (đã loại bỏ)"
+            False, Ok(p) -> "  " <> phan_tram(p)
+            False, Error(Nil) -> "  (gốc đã mất)"
+          }
+          dong_loai(ds, n, ld.chuoi(kq, i), lay(cuoi, i), dict.get(kq.mat, i))
+          <> delta
+        })
+      ]
+    })
+
+  // Loài mất thêm so với kịch bản gốc.
+  let mat_goc = mat_trong(he, goc) |> list.map(fn(c) { { c.0 }.ma })
+  let mat_moi =
+    mat_trong(he, kq)
+    |> list.filter(fn(c) {
+      !list.contains(mat_goc, { c.0 }.ma) && !list.contains(tn.bo, { c.0 }.ma)
+    })
+  let mat_moi_ma = list.map(mat_moi, fn(c) { { c.0 }.ma })
+
+  // Dự đoán tĩnh (chỉ dựa trên cấu trúc lưới) cho các loài bị loại bỏ.
+  let tinh =
+    tn.bo
+    |> list.flat_map(lta.tuyet_chung_day_chuyen(luoi, _))
+    |> list.unique()
+    |> list.filter(fn(m) { !list.contains(tn.bo, m) })
+  let ca_hai = list.filter(mat_moi_ma, list.contains(tinh, _))
+  let chi_dong = list.filter(mat_moi_ma, fn(m) { !list.contains(tinh, m) })
+  let chi_tinh =
+    list.filter(tinh, fn(m) {
+      !list.contains(mat_moi_ma, m) && !list.contains(mat_goc, m)
+    })
+  let danh = fn(mas: List(String)) {
+    case mas {
+      [] -> "(không có)"
+      _ -> mas |> list.map(hien_thi.ten(ds, _)) |> string.join(", ")
+    }
+  }
+
+  let bien_dong =
+    he
+    |> list.index_map(fn(n, i) { #(n, thay_doi(i)) })
+    |> list.filter_map(fn(c) {
+      case c.1 {
+        Ok(p) if p >. 20.0 || p <. -20.0 -> Ok(#({ c.0 }.ma, p))
+        _ -> Error(Nil)
+      }
+    })
+    |> list.filter(fn(c) {
+      !list.contains(tn.bo, c.0) && !list.contains(mat_moi_ma, c.0)
+    })
+    |> list.sort(fn(a, b) { float.compare(b.1, a.1) })
+
+  let thac = thac_dinh_duong(ds, luoi, he, thay_doi, tn)
+  let gian_tiep = tac_dong_gian_tiep(ds, luoi, he, thay_doi, tn, mat_moi_ma)
+
+  list.flatten([
+    tieu_de(he, luoi, tn),
+    [
+      "🧪 Thí nghiệm: " <> mo_ta_tn,
+      "   So với kịch bản gốc (không tác động) → % thay đổi sinh khối cuối",
+      "",
+    ],
+    bang,
+    [
+      "",
+      "☠ Mất thêm so với kịch bản gốc: " <> danh(mat_moi_ma),
+      "📈📉 Biến động mạnh (>20%): "
+        <> case bien_dong {
+        [] -> "(không có)"
+        _ ->
+          bien_dong
+          |> list.map(fn(c) { hien_thi.ten(ds, c.0) <> " " <> phan_tram(c.1) })
+          |> string.join(", ")
+      },
+    ],
+    thac,
+    gian_tiep,
+    case tn.bo {
+      [] -> []
+      _ -> [
+        "",
+        "🔍 So với mô hình TĨNH (lệnh tuyet-chung, chỉ xét ai mất hết thức ăn):",
+        "   Cả hai cùng dự đoán mất : " <> danh(ca_hai),
+        "   Chỉ mô hình động thấy   : " <> danh(chi_dong),
+        "   Chỉ mô hình tĩnh dự đoán: " <> danh(chi_tinh),
+        case chi_dong, chi_tinh {
+          [], [] ->
+            "   💡 Hai mô hình khớp nhau: các loài mất đi đều là loài chỉ ăn loài bị loại bỏ. Mô hình động cho thêm thông tin về những loài SUY GIẢM mà chưa mất hẳn (xem phần biến động)."
+          _, _ ->
+            "   💡 Hai mô hình khác nhau. Mô hình động thấy thêm các hiệu ứng mà cấu trúc lưới không cho thấy: cạnh tranh, giải phóng kẻ săn, chết đói dù vẫn còn chút thức ăn..."
+        },
+      ]
+    },
+    [""],
+    kim_tu_thap(he, cuoi),
+    [
+      "",
+      "⚠ Tham số chung cho mọi loài, chỉ để minh họa, không phải số đo thực địa.",
+    ],
+  ])
+  |> string.join("\n")
+}
+
+/// Tìm thác dinh dưỡng: kẻ săn bị tác động giảm → con mồi của nó tăng →
+/// thức ăn của con mồi giảm.
+fn thac_dinh_duong(
+  ds: List(Loai),
+  luoi: lta.Luoi,
+  he: List(Nut),
+  thay_doi: fn(Int) -> Result(Float, Nil),
+  tn: ThiNghiem,
+) -> List(String) {
+  let chi_so = he |> list.index_map(fn(n, i) { #(n.ma, i) }) |> dict.from_list()
+  let d = fn(ma) {
+    dict.get(chi_so, ma) |> result.try(thay_doi) |> result.unwrap(0.0)
+  }
+  let nguon = list.append(tn.bo, list.map(tn.san, fn(c) { c.0 }))
+  let chuoi =
+    nguon
+    |> list.flat_map(fn(p) {
+      lta.con_moi(luoi, p)
+      |> list.filter(fn(q) { d(q) >. 5.0 })
+      |> list.flat_map(fn(q) {
+        lta.con_moi(luoi, q)
+        |> list.filter(fn(r) { d(r) <. -5.0 })
+        |> list.map(fn(r) {
+          "   "
+          <> hien_thi.ten(ds, p)
+          <> " ↓ → "
+          <> hien_thi.ten(ds, q)
+          <> " "
+          <> phan_tram(d(q))
+          <> " → "
+          <> hien_thi.ten(ds, r)
+          <> " "
+          <> phan_tram(d(r))
+        })
+      })
+    })
+  case chuoi {
+    [] -> []
+    _ -> [
+      "",
+      "🌊 THÁC DINH DƯỠNG (trophic cascade): bớt kẻ săn → con mồi tăng → thức ăn của con mồi giảm",
+      ..chuoi
+    ]
+  }
+}
+
+/// Phân loại các loài biến động mạnh theo CƠ CHẾ, dựa trên quan hệ của chúng
+/// với loài bị tác động (p):
+/// - con mồi của p là động vật và tăng → giải phóng kẻ săn trung gian
+/// - cùng ăn một con mồi với p và tăng → giải phóng cạnh tranh
+/// - không liên hệ trực tiếp với p → lan truyền gián tiếp qua nhiều bước
+fn tac_dong_gian_tiep(
+  ds: List(Loai),
+  luoi: lta.Luoi,
+  he: List(Nut),
+  thay_doi: fn(Int) -> Result(Float, Nil),
+  tn: ThiNghiem,
+  mat_moi: List(String),
+) -> List(String) {
+  let nguon = list.append(tn.bo, list.map(tn.san, fn(c) { c.0 }))
+  let la_dong_vat = fn(ma) {
+    case dict.get(luoi, ma) {
+      Ok(l) -> l.che_do_an != loai.TuDuong
+      Error(Nil) -> False
+    }
+  }
+  let ket_qua =
+    he
+    |> list.index_map(fn(n, i) { #(n.ma, thay_doi(i)) })
+    |> list.filter_map(fn(c) {
+      case c.1 {
+        Ok(d) -> Ok(#(c.0, d))
+        Error(Nil) -> Error(Nil)
+      }
+    })
+    |> list.filter(fn(c) {
+      !list.contains(nguon, c.0) && !list.contains(mat_moi, c.0)
+    })
+    |> list.filter_map(fn(c) {
+      let #(s, d) = c
+      let la_moi_cua =
+        list.find(nguon, fn(p) { list.contains(lta.con_moi(luoi, p), s) })
+      let canh_tranh_voi =
+        list.find(nguon, fn(p) {
+          list.any(lta.con_moi(luoi, s), list.contains(lta.con_moi(luoi, p), _))
+        })
+      let ke_lien = fn(p) {
+        list.contains(lta.con_moi(luoi, p), s)
+        || list.contains(lta.con_moi(luoi, s), p)
+      }
+      let ten = hien_thi.ten(ds, _)
+      let lan_truyen = fn(s, d) {
+        case !list.any(nguon, ke_lien) && { d >. 20.0 || d <. -20.0 } {
+          True ->
+            Ok(
+              "   🔗 Lan truyền gián tiếp: "
+              <> ten(s)
+              <> " "
+              <> phan_tram(d)
+              <> ", dù không trực tiếp ăn hay bị ăn bởi loài bị tác động",
+            )
+          False -> Error(Nil)
+        }
+      }
+      case la_moi_cua, canh_tranh_voi {
+        Ok(p), _ if d >. 10.0 ->
+          case list.any(lta.con_moi(luoi, s), la_dong_vat) {
+            True ->
+              Ok(
+                "   🐍 Giải phóng kẻ săn trung gian: "
+                <> ten(s)
+                <> " "
+                <> phan_tram(d)
+                <> ". Nó cũng là kẻ săn và không còn bị "
+                <> ten(p)
+                <> " khống chế",
+              )
+            False ->
+              Ok(
+                "   🦌 Con mồi được giải phóng: "
+                <> ten(s)
+                <> " "
+                <> phan_tram(d)
+                <> ", vì bớt bị "
+                <> ten(p)
+                <> " săn",
+              )
+          }
+        _, Ok(p) if d >. 10.0 ->
+          Ok(
+            "   🤝 Giải phóng cạnh tranh: "
+            <> ten(s)
+            <> " "
+            <> phan_tram(d)
+            <> ", vì bớt "
+            <> ten(p)
+            <> " tranh mồi",
+          )
+        _, _ if d <. -10.0 ->
+          case
+            list.find(nguon, fn(p) { list.contains(lta.con_moi(luoi, s), p) })
+          {
+            Ok(p) ->
+              Ok(
+                "   🍽  Mất nguồn thức ăn trực tiếp: "
+                <> ten(s)
+                <> " "
+                <> phan_tram(d)
+                <> ", vì "
+                <> ten(p)
+                <> " bị tác động",
+              )
+            Error(Nil) -> lan_truyen(s, d)
+          }
+        _, _ -> lan_truyen(s, d)
+      }
+    })
+  case ket_qua {
+    [] -> []
+    _ -> [
+      "",
+      "🔗 CƠ CHẾ TÁC ĐỘNG (phân loại theo quan hệ với loài bị tác động)",
+      ..ket_qua
+    ]
+  }
+}
+
+// ── Tiện ích hiển thị ────────────────────────────────────────────────
+
+fn nhom_theo_bac(he: List(Nut)) -> List(#(Int, List(#(Int, Nut)))) {
+  he
+  |> list.index_map(fn(n, i) { #(i, n) })
+  |> list.chunk(fn(c) { { c.1 }.bac })
+  |> list.map(fn(nhom) {
+    let assert [#(_, dau), ..] = nhom
+    #(dau.bac, nhom)
+  })
+}
+
+fn dong_loai(
+  ds: List(Loai),
+  n: Nut,
+  chuoi: List(Float),
+  cuoi: Float,
+  mat: Result(Float, Nil),
+) -> String {
+  let trang_thai = case mat {
+    Ok(t) -> "☠ năm " <> so_2(t)
+    Error(Nil) -> string.pad_start(so_2(cuoi), 8, " ")
+  }
+  "  "
+  <> string.pad_end(hien_thi.ten(ds, n.ma), 28, " ")
+  <> tia_lua(chuoi, 40)
+  <> " "
+  <> string.pad_end(trang_thai, 12, " ")
+}
+
+/// Sparkline ▁▂▃▄▅▆▇█, mỗi loài theo thang riêng (0 → giá trị lớn nhất).
+fn tia_lua(chuoi: List(Float), rong: Int) -> String {
+  let n = list.length(chuoi)
+  let mau = case n <= rong {
+    True -> chuoi
+    False ->
+      chuoi
+      |> list.index_fold([], fn(acc, v, i) {
+        case i * rong / n == list.length(acc) {
+          True -> [v, ..acc]
+          False -> acc
+        }
+      })
+      |> list.reverse()
+  }
+  let max = list.fold(mau, 0.0, float.max)
+  let khoi = ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"]
+  mau
+  |> list.map(fn(v) {
+    case v <=. 0.0 || max <=. 0.0 {
+      True -> " "
+      False -> {
+        let k = int.clamp(float.round(v /. max *. 7.0), 0, 7)
+        list.drop(khoi, k) |> list.first |> result.unwrap("█")
+      }
+    }
+  })
+  |> string.concat()
+}
+
+fn kim_tu_thap(he: List(Nut), cuoi: List(Float)) -> List(String) {
+  let thap = ld.kim_tu_thap(he, cuoi)
+  let max = list.fold(thap, 1.0, fn(m, c) { float.max(m, c.1) })
+  let dong =
+    thap
+    |> list.reverse()
+    |> list.map(fn(c) {
+      let #(b, tong) = c
+      let do_rong = case tong >. 0.0 {
+        True -> int.max(1, float.round(tong /. max *. 50.0))
+        False -> 0
+      }
+      let le = { 50 - do_rong } / 2
+      "  Bậc "
+      <> int.to_string(b)
+      <> " │"
+      <> string.repeat(" ", le)
+      <> string.repeat("█", do_rong)
+      <> string.repeat(" ", 50 - le - do_rong)
+      <> " "
+      <> so_2(tong)
+    })
+  ["🔺 KIM TỰ THÁP SINH KHỐI (tổng sinh khối cuối mỗi bậc)", ..dong]
+  |> list.append([
+    "   💡 Mỗi bậc chỉ nhận được một phần nhỏ năng lượng của bậc dưới (hiệu suất ε = "
+    <> float.to_string(ld.mac_dinh.hieu_suat)
+    <> "), nên sinh khối thu hẹp dần lên đỉnh. Vì vậy kẻ săn đầu bảng luôn hiếm và dễ tổn thương nhất.",
+  ])
+}
+
+/// Hệ đã ổn định chưa? So trạng thái cuối với trạng thái ở 90% thời gian,
+/// và chỉ ra những loài còn đang tăng hoặc giảm.
+fn on_dinh(ds: List(Loai), he: List(Nut), kq: KetQua) -> List(String) {
+  let n = list.length(kq.mau)
+  let truoc = list.drop(kq.mau, n * 9 / 10) |> list.first |> result.unwrap([])
+  let sau = ld.cuoi(kq)
+  let dang_doi =
+    list.zip(he, list.zip(truoc, sau))
+    |> list.filter_map(fn(c) {
+      let #(nut, #(a, b)) = c
+      case a >. ld.nguong && b >. ld.nguong {
+        True -> {
+          let p = { b -. a } /. a *. 100.0
+          case float.absolute_value(p) >. 1.0 {
+            True -> Ok(#(nut.ma, p))
+            False -> Error(Nil)
+          }
+        }
+        False -> Error(Nil)
+      }
+    })
+  case dang_doi {
+    [] -> [
+      "⚖ Hệ đã ổn định: ở 10% thời gian cuối, sinh khối mọi loài thay đổi dưới 1%.",
+    ]
+    _ -> [
+      "🔁 Hệ chưa ổn định hẳn. Ở 10% thời gian cuối, vẫn có loài thay đổi trên 1%:",
+      "   "
+        <> {
+        dang_doi
+        |> list.map(fn(c) { hien_thi.ten(ds, c.0) <> " " <> phan_tram(c.1) })
+        |> string.join(", ")
+      },
+      "   Loài đang giảm đều có thể đang bị loại trừ chậm. Thử tăng nam= để xem tiếp.",
+    ]
+  }
+}
+
+fn mat_trong(he: List(Nut), kq: KetQua) -> List(#(Nut, Float)) {
+  he
+  |> list.index_map(fn(n, i) { #(n, dict.get(kq.mat, i)) })
+  |> list.filter_map(fn(c) {
+    case c.1 {
+      Ok(t) -> Ok(#(c.0, t))
+      Error(Nil) -> Error(Nil)
+    }
+  })
+}
+
+/// Vì sao một loài biến mất: bị đối thủ còn sống đẩy ra (cạnh tranh), hay
+/// không còn đối thủ nào mà vẫn chết (nguồn thức ăn quá ít).
+fn nguyen_nhan(
+  ds: List(Loai),
+  luoi: lta.Luoi,
+  ma: String,
+  con_song: List(String),
+) -> String {
+  let moi = lta.con_moi(luoi, ma)
+  let doi_thu =
+    dict.values(luoi)
+    |> list.filter(fn(l) {
+      l.ma != ma
+      && list.contains(con_song, l.ma)
+      && list.any(l.thuc_an, list.contains(moi, _))
+    })
+    |> list.map(fn(l) { hien_thi.ten(ds, l.ma) })
+    |> list.sort(string.compare)
+  case doi_thu {
+    [] ->
+      "chết đói, vì nguồn thức ăn ("
+      <> hien_thi.danh_ten(ds, moi)
+      <> ") không đủ nuôi một quần thể kẻ săn."
+    _ ->
+      "thua trong cạnh tranh với "
+      <> string.join(doi_thu, ", ")
+      <> ", những loài cùng ăn "
+      <> hien_thi.danh_ten(ds, moi)
+      <> "."
+  }
+}
+
+fn lay(xs: List(Float), i: Int) -> Float {
+  list.drop(xs, i) |> list.first |> result.unwrap(0.0)
+}
+
+fn phan_tram(p: Float) -> String {
+  case p >=. 0.0 {
+    True -> "+" <> so_2(p) <> "%"
+    False -> so_2(p) <> "%"
+  }
+}
