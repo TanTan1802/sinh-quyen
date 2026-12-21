@@ -26,7 +26,12 @@ pub fn dung_cay(ds: List(Loai)) -> List(Nut) {
   |> list.map(fn(l) {
     // Lá của cây: tên khoa học + tên tiếng Việt cho dễ đọc.
     let dong = loai.dong_doi(l)
-    let la = loai.ten_khoa_hoc(l) <> " · " <> l.ten
+    let dau_thap = case loai.dang_song(l) {
+      True -> ""
+      // Quy ước của cổ sinh vật học: † đánh dấu taxon đã tuyệt chủng.
+      False -> "† "
+    }
+    let la = dau_thap <> loai.ten_khoa_hoc(l) <> " · " <> l.ten
     list.append(list.take(dong, 6), [la])
   })
   |> nhom()

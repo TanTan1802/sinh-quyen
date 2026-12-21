@@ -1,4 +1,5 @@
-//// Sinh Quyển: công cụ dòng lệnh để khám phá động vật và thực vật Việt Nam.
+//// Sinh Quyển: công cụ dòng lệnh để khám phá động vật và thực vật, từ thời
+//// tiền sử tới Sách Đỏ hôm nay.
 ////
 //// Chạy: gleam run -- <lệnh> [tham số]
 
@@ -8,9 +9,12 @@ import gleam/io
 import gleam/list
 import gleam/option.{None, Some}
 import gleam/string
-import sinh_quyen/bao_ton
+import sinh_quyen/dia_chat
 import sinh_quyen/du_lieu
-import sinh_quyen/loai.{type Loai}
+import sinh_quyen/hien_thi.{danh_sach, danh_ten, nhan, ten}
+import sinh_quyen/lenh_bao_ton
+import sinh_quyen/lenh_tien_su
+import sinh_quyen/loai.{type Loai, DaTuyetChung, HienDai, HoaThachSong}
 import sinh_quyen/luoi_thuc_an as lta
 import sinh_quyen/phan_loai
 
@@ -25,55 +29,83 @@ pub fn main() -> Nil {
 /// Nhờ vậy test được dễ dàng mà không cần bắt stdout.
 pub fn chay(args: List(String)) -> String {
   let ds = du_lieu.tat_ca()
-  let luoi = lta.tao(ds)
+  let song = du_lieu.dang_song()
+  let luoi = lta.tao(song)
+  let mot = fn(ma, f) { voi_loai(ds, ma, f) }
+  let hai = fn(a, b, f) { mot(a, fn(la) { mot(b, fn(lb) { f(la, lb) }) }) }
   case args {
     [] | ["tro-giup"] | ["help"] -> tro_giup()
+    // ── Tra cứu ──
     ["danh-sach"] -> danh_sach(ds)
-    ["danh-sach", "dong-vat"] -> danh_sach(loc_gioi(ds, loai.DongVat))
-    ["danh-sach", "thuc-vat"] -> danh_sach(loc_gioi(ds, loai.ThucVat))
-    ["xem", ma] -> voi_loai(ds, ma, fn(l) { xem(l, luoi, ds) })
+    ["danh-sach", "dong-vat"] -> danh_sach(loc_gioi(song, loai.DongVat))
+    ["danh-sach", "thuc-vat"] -> danh_sach(loc_gioi(song, loai.ThucVat))
+    ["danh-sach", "tien-su"] ->
+      danh_sach(list.filter(ds, fn(l) { !loai.dang_song(l) }))
+    ["xem", ma] -> mot(ma, xem(_, luoi, ds))
     ["tim", ..tu] -> tim(ds, string.join(tu, " "))
+    // ── Phân loại ──
     ["cay"] -> phan_loai.ve(phan_loai.dung_cay(ds))
     ["cay", "dong-vat"] ->
       phan_loai.ve(phan_loai.dung_cay(loc_gioi(ds, loai.DongVat)))
     ["cay", "thuc-vat"] ->
       phan_loai.ve(phan_loai.dung_cay(loc_gioi(ds, loai.ThucVat)))
-    ["ho-hang", a, b] ->
-      voi_loai(ds, a, fn(la) {
-        voi_loai(ds, b, fn(lb) { phan_loai.mo_ta_ho_hang(la, lb) })
-      })
-    ["chuoi", a, b] ->
-      voi_loai(ds, a, fn(_) { voi_loai(ds, b, fn(_) { chuoi(luoi, ds, a, b) }) })
+    ["ho-hang", a, b] -> hai(a, b, phan_loai.mo_ta_ho_hang)
+    // ── Sinh thái ──
+    ["chuoi", a, b] -> hai(a, b, fn(_, _) { chuoi(luoi, ds, a, b) })
     ["chuoi-dai-nhat"] ->
       "Chuỗi thức ăn dài nhất:\n  " <> ve_chuoi(ds, lta.chuoi_dai_nhat(luoi))
-    ["tuyet-chung", ma] -> voi_loai(ds, ma, fn(l) { tuyet_chung(luoi, ds, l) })
+    ["tuyet-chung", ma] -> mot(ma, tuyet_chung(luoi, ds, _))
     ["then-chot"] -> then_chot(luoi, ds)
-    ["bao-ton"] -> bao_ton_bao_cao(ds)
+    // ── Tiền sử ──
+    ["dong-thoi-gian"] -> lenh_tien_su.dong_thoi_gian(ds)
+    ["ky", ma] -> lenh_tien_su.ky(ds, ma)
+    ["cung-thoi", a, b] -> hai(a, b, lenh_tien_su.cung_thoi)
+    ["hoa-thach-song"] -> lenh_tien_su.hoa_thach_song(ds)
+    // ── Bảo tồn ──
+    ["bao-ton"] -> lenh_bao_ton.bao_cao(ds)
+    ["sach-do"] -> lenh_bao_ton.sach_do_tat_ca(ds)
+    ["sach-do", muc] -> lenh_bao_ton.sach_do(song, muc)
+    ["de-doa"] -> lenh_bao_ton.de_doa(ds)
+    ["uu-tien"] -> lenh_bao_ton.uu_tien(ds)
+    ["tuyet-chung-vn"] -> lenh_bao_ton.tuyet_chung_vn(ds)
     _ -> "Không hiểu lệnh: " <> string.join(args, " ") <> "\n\n" <> tro_giup()
   }
 }
 
 fn tro_giup() -> String {
-  "🌿 SINH QUYỂN: khám phá động vật & thực vật Việt Nam (viết bằng Gleam)
+  "🌿 SINH QUYỂN: động vật & thực vật từ tiền sử tới Sách Đỏ (viết bằng Gleam)
 
 Cách dùng: gleam run -- <lệnh>
 
-  danh-sach [dong-vat|thuc-vat]   Liệt kê các loài
-  xem <mã>                        Hồ sơ chi tiết một loài
-  tim <từ khóa>                   Tìm theo tên Việt, tên khoa học, mã
-  cay [dong-vat|thuc-vat]         Vẽ cây phân loại (Giới → Loài)
-  ho-hang <mã1> <mã2>             Hai loài gần nhau tới đâu?
-  chuoi <mã1> <mã2>               Năng lượng đi từ mã1 tới mã2 qua những ai?
-  chuoi-dai-nhat                  Chuỗi thức ăn dài nhất trong dữ liệu
-  tuyet-chung <mã>                Mô phỏng tuyệt chủng dây chuyền
-  then-chot                       Xếp hạng loài then chốt của hệ sinh thái
-  bao-ton                         Thống kê Sách Đỏ IUCN
+TRA CỨU
+  danh-sach [dong-vat|thuc-vat|tien-su]  Liệt kê các loài
+  xem <mã>                               Hồ sơ chi tiết một loài
+  tim <từ khóa>                          Tìm theo tên Việt, tên khoa học, họ
+PHÂN LOẠI
+  cay [dong-vat|thuc-vat]                Cây phân loại (Giới → Loài, † = tuyệt chủng)
+  ho-hang <mã1> <mã2>                    Hai loài gần nhau tới đâu?
+SINH THÁI
+  chuoi <mã1> <mã2>                      Năng lượng đi từ mã1 tới mã2 qua những ai?
+  chuoi-dai-nhat                         Chuỗi thức ăn dài nhất
+  tuyet-chung <mã>                       Mô phỏng tuyệt chủng dây chuyền
+  then-chot                              Xếp hạng loài then chốt
+TIỀN SỬ
+  dong-thoi-gian                         538 triệu năm sự sống & 5 lần đại tuyệt chủng
+  ky <cambri|...|jura|phan-trang|de-tu>  Ai sống ở kỷ đó?
+  cung-thoi <mã1> <mã2>                  Hai loài có từng sống cùng thời?
+  hoa-thach-song                         Những dòng dõi sống sót từ thời xa xưa
+BẢO TỒN
+  bao-ton                                Tổng quan Sách Đỏ IUCN
+  sach-do [cr|en|vu|ex|lc|dd]            Danh sách theo mức đe dọa
+  de-doa                                 Phân tích các mối đe dọa
+  uu-tien                                Xếp hạng ưu tiên theo chỉ số EDGE
+  tuyet-chung-vn                         Loài đã mất tại Việt Nam
 
 Ví dụ:
   gleam run -- xem sao-la
-  gleam run -- ho-hang ho bao-hoa-mai
-  gleam run -- chuoi lua ran-ho-mang-chua
-  gleam run -- tuyet-chung lua"
+  gleam run -- ho-hang gigantopithecus vuon-cao-vit
+  gleam run -- cung-thoi t-rex ca-sau-xiem
+  gleam run -- tuyet-chung sung"
 }
 
 fn loc_gioi(ds: List(Loai), g: loai.Gioi) -> List(Loai) {
@@ -104,38 +136,6 @@ fn voi_loai(ds: List(Loai), ma: String, f: fn(Loai) -> String) -> String {
   }
 }
 
-fn ten(ds: List(Loai), ma: String) -> String {
-  case list.find(ds, fn(l) { l.ma == ma }) {
-    Ok(l) -> l.ten
-    Error(Nil) -> ma
-  }
-}
-
-fn dong_tom_tat(l: Loai) -> String {
-  let bieu_tuong = case l.phan_loai.gioi {
-    loai.DongVat -> "🐾"
-    loai.ThucVat -> "🌱"
-  }
-  let dac_huu = case l.dac_huu_vn {
-    True -> " ★"
-    False -> ""
-  }
-  bieu_tuong
-  <> " "
-  <> string.pad_end(l.ma, 18, " ")
-  <> string.pad_end(l.ten <> dac_huu, 30, " ")
-  <> loai.ten_khoa_hoc(l)
-}
-
-fn danh_sach(ds: List(Loai)) -> String {
-  list.map(ds, dong_tom_tat)
-  |> list.append([
-    "",
-    int.to_string(list.length(ds)) <> " loài · ★ = đặc hữu Việt Nam",
-  ])
-  |> string.join("\n")
-}
-
 fn tim(ds: List(Loai), tu: String) -> String {
   let tu = string.lowercase(tu)
   let kq =
@@ -153,15 +153,11 @@ fn tim(ds: List(Loai), tu: String) -> String {
 
 fn xem(l: Loai, luoi: lta.Luoi, ds: List(Loai)) -> String {
   let p = l.phan_loai
-  let danh_ten = fn(mas: List(String)) {
-    case mas {
-      [] -> "(chưa có dữ liệu)"
-      _ -> mas |> list.map(ten(ds, _)) |> string.join(", ")
+  let co_khong = fn(b) {
+    case b {
+      True -> "Có ★"
+      False -> "Không"
     }
-  }
-  let bac = case lta.bac_dinh_duong(luoi, l.ma) {
-    Ok(b) -> float.to_string(float.to_precision(b, 2))
-    Error(Nil) -> "(chưa đủ dữ liệu)"
   }
   let dong = [
     "━━ " <> string.uppercase(l.ten) <> " ━━",
@@ -172,28 +168,77 @@ fn xem(l: Loai, luoi: lta.Luoi, ds: List(Loai)) -> String {
     nhan("Bộ") <> p.bo,
     nhan("Họ") <> p.ho,
     nhan("IUCN") <> loai.tinh_trang_sang_chuoi(l.tinh_trang),
-    nhan("Đặc hữu VN")
-      <> case l.dac_huu_vn {
-      True -> "Có ★"
-      False -> "Không"
-    },
+    nhan("Đặc hữu VN") <> co_khong(l.dac_huu_vn),
     nhan("Dinh dưỡng") <> loai.che_do_an_sang_chuoi(l.che_do_an),
-    nhan("Bậc dinh dưỡng") <> bac,
   ]
-  let an = case l.che_do_an {
-    loai.TuDuong -> []
-    _ -> [nhan("Ăn") <> danh_ten(l.thuc_an)]
+  let thoi_gian = case l.nien_dai {
+    HienDai -> []
+    HoaThachSong(tu:, dong_doi:) -> [
+      nhan("Hóa thạch sống")
+      <> dong_doi
+      <> " có từ ~"
+      <> dia_chat.dinh_dang(tu)
+      <> " triệu năm trước",
+    ]
+    DaTuyetChung(tu:, den:) -> [
+      nhan("Niên đại")
+      <> dia_chat.dinh_dang(tu)
+      <> " → "
+      <> dia_chat.dinh_dang(den)
+      <> " triệu năm trước (⏰ "
+      <> dia_chat.dong_ho_24h(tu)
+      <> " → "
+      <> dia_chat.dong_ho_24h(den)
+      <> ")",
+    ]
   }
-  let bi_an = [nhan("Bị ăn bởi") <> danh_ten(lta.ke_an(luoi, l.ma))]
+  let sinh_thai = case loai.dang_song(l) {
+    False -> []
+    True -> {
+      let bac = case lta.bac_dinh_duong(luoi, l.ma) {
+        Ok(b) -> float.to_string(float.to_precision(b, 2))
+        Error(Nil) -> "(chưa đủ dữ liệu)"
+      }
+      let an = case l.che_do_an {
+        loai.TuDuong -> []
+        _ -> [nhan("Ăn") <> danh_ten(ds, l.thuc_an)]
+      }
+      [
+        [nhan("Bậc dinh dưỡng") <> bac],
+        an,
+        [nhan("Bị ăn bởi") <> danh_ten(ds, lta.ke_an(luoi, l.ma))],
+      ]
+      |> list.flatten()
+    }
+  }
+  let bao_ton = case l.moi_de_doa, l.noi_bao_ton, l.tuyet_chung_vn {
+    [], [], None -> []
+    de_doa, noi, mat -> {
+      let dd = case de_doa {
+        [] -> []
+        _ -> [
+          nhan("Mối đe dọa")
+          <> {
+            de_doa |> list.map(loai.moi_de_doa_sang_chuoi) |> string.join(", ")
+          },
+        ]
+      }
+      let nb = case noi {
+        [] -> []
+        _ -> [nhan("Bảo tồn tại") <> string.join(noi, "; ")]
+      }
+      let m = case mat {
+        Some(nam) -> [nhan("Mất tại VN") <> "năm " <> int.to_string(nam)]
+        None -> []
+      }
+      list.flatten([dd, nb, m])
+    }
+  }
   let ghi = case l.ghi_chu {
     Some(g) -> ["", "💡 " <> g]
     None -> []
   }
-  list.flatten([dong, an, bi_an, ghi]) |> string.join("\n")
-}
-
-fn nhan(s: String) -> String {
-  string.pad_end(s, 15, " ") <> ": "
+  list.flatten([dong, thoi_gian, sinh_thai, bao_ton, ghi]) |> string.join("\n")
 }
 
 fn ve_chuoi(ds: List(Loai), mas: List(String)) -> String {
@@ -212,18 +257,23 @@ fn chuoi(luoi: lta.Luoi, ds: List(Loai), a: String, b: String) -> String {
       <> ten(ds, a)
       <> " tới "
       <> ten(ds, b)
-      <> ". Thử đổi chiều xem?"
+      <> ". Thử đổi chiều xem? (Loài tiền sử không nằm trong lưới thức ăn.)"
   }
 }
 
 fn tuyet_chung(luoi: lta.Luoi, ds: List(Loai), l: Loai) -> String {
-  case lta.tuyet_chung_day_chuyen(luoi, l.ma) {
-    [] ->
+  let luu_y =
+    "\n\n⚠ Lưu ý: lưới thức ăn đã được giản lược. Ngoài tự nhiên, nhiều loài ăn hàng chục nguồn khác nhau nên khó mất hết thức ăn như vậy. Mô phỏng chỉ cho thấy loài nào PHỤ THUỘC nhiều vào loài bị mất."
+  case loai.dang_song(l), lta.tuyet_chung_day_chuyen(luoi, l.ma) {
+    False, _ ->
+      l.ten
+      <> " đã tuyệt chủng từ thời tiền sử, không nằm trong lưới thức ăn hiện tại."
+    True, [] ->
       "Nếu "
       <> l.ten
       <> " biến mất, không loài nào trong dữ liệu mất hết nguồn thức ăn.\n"
       <> "(Nhưng hệ sinh thái thật phức tạp hơn nhiều: thụ phấn, phát tán hạt, cân bằng quần thể...)"
-    mat ->
+    True, mat ->
       "☠ Nếu "
       <> l.ten
       <> " biến mất, "
@@ -236,6 +286,7 @@ fn tuyet_chung(luoi: lta.Luoi, ds: List(Loai), l: Loai) -> String {
         })
         |> string.join("\n")
       }
+      <> luu_y
   }
 }
 
@@ -258,36 +309,4 @@ fn then_chot(luoi: lta.Luoi, ds: List(Loai)) -> String {
     })
     |> string.join("\n")
   }
-}
-
-fn bao_ton_bao_cao(ds: List(Loai)) -> String {
-  let tk = bao_ton.thong_ke(ds)
-  let ty_le = tk.bi_de_doa * 100 / tk.tong
-  [
-    "📕 BÁO CÁO BẢO TỒN",
-    "Tổng: "
-      <> int.to_string(tk.tong)
-      <> " loài ("
-      <> int.to_string(tk.dong_vat)
-      <> " động vật, "
-      <> int.to_string(tk.thuc_vat)
-      <> " thực vật) · đặc hữu VN: "
-      <> int.to_string(tk.dac_huu),
-    "Bị đe dọa (CR+EN+VU): "
-      <> int.to_string(tk.bi_de_doa)
-      <> " loài ≈ "
-      <> int.to_string(ty_le)
-      <> "%",
-    "",
-    bao_ton.bieu_do(tk),
-    "",
-    "Nguy cấp nhất:",
-    ..list.map(bao_ton.danh_sach_do(ds), fn(l) {
-      "  "
-      <> string.slice(loai.tinh_trang_sang_chuoi(l.tinh_trang), 0, 2)
-      <> "  "
-      <> l.ten
-    })
-  ]
-  |> string.join("\n")
 }
