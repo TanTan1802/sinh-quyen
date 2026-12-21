@@ -32,3 +32,5 @@ jobs:
           gleam run -- chuoi lua ran-ho-mang-chua | grep "Rắn hổ mang chúa"
           gleam run -- quan-the chuot-dong ran-rao pha | grep "Điểm cân bằng: 25.00"
           gleam run -- luoi-dong san=ho:0.05 | grep "THÁC DINH DƯỠNG"
+          gleam run -- quan-the chuot-dong ran-rao h=0.2 k=100 | grep "K_c = 150.00"
+          gleam run -- luoi-dong h=0.5 | grep "HOLLING II"

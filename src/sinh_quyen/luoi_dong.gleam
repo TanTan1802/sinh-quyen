@@ -2,6 +2,15 @@
 ////
 ////     dxᵢ/dt = xᵢ · (rᵢ + Σⱼ aᵢⱼ · xⱼ)
 ////
+//// Mở rộng với phản ứng chức năng Holling loại II nhiều con mồi: kẻ săn p
+//// ăn con mồi q với tốc độ
+////
+////     F_pq = β_pq · x_q · x_p / (1 + h · Σ_k β_pk · x_k)
+////
+//// Mẫu số chung nghĩa là thời gian xử lý được CHIA cho mọi loại mồi:
+//// bận ăn loài này thì có ít thời gian săn loài kia. h = 0 thì F_pq =
+//// β_pq·x_q·x_p, quay về đúng GLV.
+////
 //// - xᵢ  : sinh khối (đơn vị tương đối) của loài i
 //// - rᵢ  : tốc độ tăng trưởng nội tại. Thực vật có rᵢ > 0 (quang hợp),
 ////         động vật có rᵢ < 0 (chết đói nếu không ăn)
@@ -29,8 +38,14 @@ pub type Nut {
   Nut(
     ma: String,
     r: Float,
-    /// (chỉ số j, hệ số aᵢⱼ), gồm cả aᵢᵢ.
-    tuong_tac: List(#(Int, Float)),
+    /// aᵢᵢ < 0: cạnh tranh trong loài (với thực vật: −r/K).
+    tu_han_che: Float,
+    /// (chỉ số con mồi q, tốc độ tấn công β_iq).
+    con_moi: List(#(Int, Float)),
+    /// ε: phần năng lượng của con mồi chuyển thành sinh khối kẻ săn.
+    hieu_suat: Float,
+    /// Thời gian xử lý (Holling II). 0 = Holling loại I.
+    h: Float,
     bac: Int,
   )
 }
@@ -54,6 +69,8 @@ pub type CauHinh {
     /// Theo quy luật trao đổi chất: kẻ săn bậc cao thường to hơn, sống lâu
     /// hơn, nên chết chậm hơn.
     giam_chet_theo_bac: Float,
+    /// Thời gian xử lý con mồi (Holling loại II). 0 = loại I (GLV gốc).
+    thoi_gian_xu_ly: Float,
   )
 }
 
@@ -67,6 +84,7 @@ pub const mac_dinh = CauHinh(
   san: 0.05,
   hieu_suat: 0.2,
   giam_chet_theo_bac: 0.5,
+  thoi_gian_xu_ly: 0.0,
 )
 
 fn mu(co_so: Float, so_mu: Int) -> Float {
@@ -119,7 +137,6 @@ pub fn dung(
   }
   list.map(mas, fn(ma) {
     let assert Ok(l) = dict.get(luoi, ma)
-    let i = idx(ma)
     let e = list.key_find(khai_thac, ma) |> result.unwrap(0.0)
     let #(r, tu_han_che) = case l.che_do_an {
       TuDuong -> #(ch.r_thuc_vat, 0.0 -. ch.r_thuc_vat /. ch.k_thuc_vat)
@@ -128,24 +145,41 @@ pub fn dung(
         #(0.0 -. ch.chet *. he_so, 0.0 -. ch.canh_tranh)
       }
     }
-    // i ăn các con mồi: được +ε·β/n từ mỗi con mồi.
+    // Tổng cường độ săn chia đều cho các con mồi: β_iq = β / n_mồi.
     let moi = l.thuc_an
     let n_moi = int.to_float(int.max(list.length(moi), 1))
-    let duoc_an =
-      list.map(moi, fn(q) { #(idx(q), ch.hieu_suat *. ch.san /. n_moi) })
-    // i bị các loài khác ăn: mất β/n_p cho mỗi kẻ săn p.
-    let bi_an =
-      lta.ke_an(luoi, ma)
-      |> list.map(fn(p) {
-        let n_p = int.to_float(int.max(list.length(lta.con_moi(luoi, p)), 1))
-        #(idx(p), 0.0 -. ch.san /. n_p)
-      })
     Nut(
       ma:,
       r: r -. e,
-      tuong_tac: [#(i, tu_han_che), ..list.append(duoc_an, bi_an)],
+      tu_han_che:,
+      con_moi: list.map(moi, fn(q) { #(idx(q), ch.san /. n_moi) }),
+      hieu_suat: ch.hieu_suat,
+      h: ch.thoi_gian_xu_ly,
       bac: bac(luoi, ma),
     )
+  })
+}
+
+/// Ma trận tương tác aᵢⱼ của dạng tuyến tính (Holling I). Mỗi loài i có
+/// danh sách (j, aᵢⱼ), gồm cả aᵢᵢ. Với Holling II, đây là ma trận khi mồi
+/// còn rất ít (mẫu số ≈ 1).
+pub fn ma_tran(he: List(Nut)) -> List(List(#(Int, Float))) {
+  let bi_an =
+    he
+    |> list.index_fold(dict.new(), fn(d, p, ip) {
+      list.fold(p.con_moi, d, fn(d, c) {
+        let #(q, beta) = c
+        dict.upsert(d, q, fn(cu) {
+          [#(ip, 0.0 -. beta), ..option.unwrap(cu, [])]
+        })
+      })
+    })
+  list.index_map(he, fn(n, i) {
+    let duoc_an = list.map(n.con_moi, fn(c) { #(c.0, n.hieu_suat *. c.1) })
+    [
+      #(i, n.tu_han_che),
+      ..list.append(duoc_an, dict.get(bi_an, i) |> result.unwrap([]))
+    ]
   })
 }
 
@@ -174,13 +208,41 @@ pub type KetQua {
 
 fn dao_ham(he: List(Nut), x: List(Float)) -> List(Float) {
   let bang = x |> list.index_map(fn(v, i) { #(i, v) }) |> dict.from_list()
-  list.map2(he, x, fn(n, xi) {
-    let tong =
-      list.fold(n.tuong_tac, n.r, fn(acc, c) {
-        let #(j, a) = c
-        acc +. a *. result.unwrap(dict.get(bang, j), 0.0)
-      })
-    xi *. tong
+  let gia_tri = fn(j) { result.unwrap(dict.get(bang, j), 0.0) }
+  // Lượt 1: với mỗi kẻ săn p, tính lượng ăn F_pq từ từng con mồi q.
+  // Thu được phần kẻ săn được lợi và tổng phần mỗi con mồi bị mất.
+  let #(loi, mat) =
+    list.zip(he, x)
+    |> list.index_fold(#(dict.new(), dict.new()), fn(acc, c, p) {
+      let #(n, xp) = c
+      case n.con_moi, xp >. 0.0 {
+        [], _ | _, False -> acc
+        _, True -> {
+          let mau =
+            1.0
+            +. n.h
+            *. list.fold(n.con_moi, 0.0, fn(s, m) { s +. m.1 *. gia_tri(m.0) })
+          list.fold(n.con_moi, acc, fn(acc2, m) {
+            let #(q, beta) = m
+            let f = beta *. gia_tri(q) *. xp /. mau
+            let #(loi, mat) = acc2
+            #(
+              dict.upsert(loi, p, fn(cu) {
+                option.unwrap(cu, 0.0) +. n.hieu_suat *. f
+              }),
+              dict.upsert(mat, q, fn(cu) { option.unwrap(cu, 0.0) +. f }),
+            )
+          })
+        }
+      }
+    })
+  // Lượt 2: dxᵢ/dt = xᵢ·(rᵢ + aᵢᵢ·xᵢ) + lợi − mất.
+  list.index_map(list.zip(he, x), fn(c, i) {
+    let #(n, xi) = c
+    xi
+    *. { n.r +. n.tu_han_che *. xi }
+    +. result.unwrap(dict.get(loi, i), 0.0)
+    -. result.unwrap(dict.get(mat, i), 0.0)
   })
 }
 

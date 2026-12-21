@@ -14,7 +14,13 @@ import sinh_quyen/luoi_dong.{type KetQua, type Nut} as ld
 import sinh_quyen/luoi_thuc_an as lta
 
 pub type ThiNghiem {
-  ThiNghiem(nam: Float, bo: List(String), san: List(#(String, Float)))
+  ThiNghiem(
+    nam: Float,
+    bo: List(String),
+    san: List(#(String, Float)),
+    /// Thời gian xử lý Holling II, áp dụng cho mọi kẻ săn.
+    h: Float,
+  )
 }
 
 const dt = 0.1
@@ -27,12 +33,16 @@ Cách dùng: gleam run -- luoi-dong [tùy chọn...]
   nam=300            số năm mô phỏng
   bo=ho              loại bỏ một loài ngay từ đầu (lặp lại được, hoặc bo=ho,bao-hoa-mai)
   san=ho:0.05        con người săn bắt một loài với cường độ e (lặp lại được)
+  h=0.5              thời gian xử lý mồi Holling loại II (mặc định 0 = loại I)
+                     kẻ săn nhiều mồi chia thời gian: F = β·x·y / (1 + h·Σ βₖxₖ)
 
 Ví dụ:
   gleam run -- luoi-dong
   gleam run -- luoi-dong bo=dieu-hau
   gleam run -- luoi-dong bo=sung
-  gleam run -- luoi-dong san=ran-rao:0.02 san=dieu-hau:0.02"
+  gleam run -- luoi-dong san=ran-rao:0.02 san=dieu-hau:0.02
+  gleam run -- luoi-dong h=0.5
+  gleam run -- luoi-dong h=0.5 san=ho:0.05"
 }
 
 // ── Đọc tùy chọn ─────────────────────────────────────────────────────
@@ -59,12 +69,17 @@ fn doc_tuy_chon(
         )
     }
   }
-  list.try_fold(args, ThiNghiem(300.0, [], []), fn(tn, arg) {
+  list.try_fold(args, ThiNghiem(300.0, [], [], 0.0), fn(tn, arg) {
     case string.split_once(arg, "=") {
       Ok(#("nam", v)) ->
         case doc_so(v) {
           Ok(n) if n >. 0.0 && n <=. 2000.0 -> Ok(ThiNghiem(..tn, nam: n))
           _ -> Error("'nam' phải là số trong khoảng (0, 2000].")
+        }
+      Ok(#("h", v)) ->
+        case doc_so(v) {
+          Ok(h) if h >=. 0.0 && h <=. 100.0 -> Ok(ThiNghiem(..tn, h: h))
+          _ -> Error("'h' phải là số trong khoảng [0, 100].")
         }
       Ok(#("bo", v)) -> {
         use mas <- result.try(list.try_map(string.split(v, ","), kiem_ma))
@@ -95,12 +110,13 @@ pub fn chay(ds: List(Loai), luoi: lta.Luoi, args: List(String)) -> String {
     Error(loi) ->
       "❌ " <> loi <> "\nXem hướng dẫn: gleam run -- luoi-dong tro-giup"
     Ok(tn) -> {
-      let goc_he = ld.dung(luoi, ld.mac_dinh, [])
+      let ch = ld.CauHinh(..ld.mac_dinh, thoi_gian_xu_ly: tn.h)
+      let goc_he = ld.dung(luoi, ch, [])
       let goc = ld.mo_phong(goc_he, ld.khoi_dau(goc_he, []), tn.nam, dt, 400)
       case tn.bo, tn.san {
         [], [] -> bao_cao_goc(ds, luoi, goc_he, goc, tn)
         _, _ -> {
-          let he = ld.dung(luoi, ld.mac_dinh, tn.san)
+          let he = ld.dung(luoi, ch, tn.san)
           let kq = ld.mo_phong(he, ld.khoi_dau(he, tn.bo), tn.nam, dt, 400)
           bao_cao_so_sanh(ds, luoi, he, goc, kq, tn)
         }
@@ -120,7 +136,16 @@ fn tieu_de(he: List(Nut), luoi: lta.Luoi, tn: ThiNghiem) -> List(String) {
       <> " quan hệ ăn · "
       <> int.to_string(float.round(tn.nam))
       <> " năm",
-    "   dxᵢ/dt = xᵢ·(rᵢ + Σⱼ aᵢⱼ·xⱼ) · RK4 dt=" <> float.to_string(dt),
+    case tn.h == 0.0 {
+      True ->
+        "   dxᵢ/dt = xᵢ·(rᵢ + Σⱼ aᵢⱼ·xⱼ) · Holling I · RK4 dt="
+        <> float.to_string(dt)
+      False ->
+        "   Holling II · h="
+        <> float.to_string(tn.h)
+        <> " · F_pq = β·x_q·x_p / (1 + h·Σₖ βₖxₖ) · RK4 dt="
+        <> float.to_string(dt)
+    },
     "",
   ]
 }
@@ -191,6 +216,7 @@ fn bao_cao_goc(
     [""],
     kim_tu_thap(he, cuoi),
     ["", ..on_dinh(ds, he, kq)],
+    ghi_holling(ds, he, tn),
     [
       "",
       "Thử nghiệm: gleam run -- luoi-dong bo=<mã>  ·  luoi-dong san=<mã>:<cường độ>",
@@ -198,6 +224,49 @@ fn bao_cao_goc(
     ],
   ])
   |> string.join("\n")
+}
+
+/// Với Holling II, một kẻ săn dù có vô hạn mồi cũng chỉ ăn được tối đa
+/// 1/h, nên tăng trưởng tối đa là ε/h − m. Nếu ε/h ≤ m, loài chắc chắn
+/// chết đói, bất kể mồi nhiều đến đâu.
+pub fn chet_doi_chac_chan(he: List(Nut)) -> List(Nut) {
+  list.filter(he, fn(n) {
+    n.con_moi != [] && n.h >. 0.0 && n.hieu_suat /. n.h <=. 0.0 -. n.r
+  })
+}
+
+fn ghi_holling(ds: List(Loai), he: List(Nut), tn: ThiNghiem) -> List(String) {
+  case tn.h == 0.0 {
+    True -> []
+    False -> {
+      let doi = chet_doi_chac_chan(he)
+      [
+        "",
+        "🍽  PHẢN ỨNG CHỨC NĂNG HOLLING II (h = " <> float.to_string(tn.h) <> ")",
+        "   Mỗi kẻ săn mất thời gian h để xử lý một con mồi, nên ăn tối đa 1/h = "
+          <> so_2(1.0 /. tn.h)
+          <> " dù mồi nhiều đến đâu.",
+        "   Mẫu số chung 1 + h·Σβₖxₖ: kẻ săn nhiều mồi phải chia thời gian, bận ăn loài này thì bớt săn loài kia.",
+        "   Tăng trưởng tối đa của kẻ săn = ε/h − m = "
+          <> so_2(ld.mac_dinh.hieu_suat /. tn.h)
+          <> " − m.",
+      ]
+      |> list.append(case doi {
+        [] -> [
+          "   ✅ Mọi kẻ săn đều có ε/h > m: đủ sức sống nếu mồi dồi dào.",
+        ]
+        _ -> [
+          "   ☠ ε/h ≤ m, chắc chắn suy giảm đến tuyệt chủng dù mồi vô hạn (chậm nếu ε/h sát m): "
+          <> doi
+          |> list.map(fn(n) { hien_thi.ten(ds, n.ma) })
+          |> string.join(", "),
+        ]
+      })
+      |> list.append([
+        "   💡 h nhỏ làm kẻ săn no sớm, mồi được giải phóng một phần. h lớn thì kẻ săn ăn chậm và đói dần. Bậc thấp có tỷ lệ chết m cao nhất nên chạm ngưỡng ε/h ≤ m trước, rồi kẻ săn bậc trên sụp theo vì mất mồi.",
+      ])
+    }
+  }
 }
 
 fn bao_cao_so_sanh(

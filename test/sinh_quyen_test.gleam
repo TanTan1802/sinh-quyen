@@ -10,6 +10,7 @@ import sinh_quyen/bao_ton
 import sinh_quyen/dia_chat
 import sinh_quyen/du_lieu
 import sinh_quyen/hien_thi
+import sinh_quyen/lenh_luoi_dong
 import sinh_quyen/lenh_quan_the
 import sinh_quyen/loai
 import sinh_quyen/luoi_dong as ld
@@ -282,6 +283,7 @@ const co_dien = ThamSo(
   gamma: 0.5,
   k: None,
   khai_thac: 0.0,
+  h: 0.0,
 )
 
 fn gan(a: Float, b: Float, sai_so_tuong_doi: Float) -> Bool {
@@ -394,9 +396,9 @@ fn chi_so(he: List(ld.Nut), ma: String) -> Int {
 }
 
 fn he_so(he: List(ld.Nut), i: String, j: String) -> Float {
-  let assert Ok(n) = list.find(he, fn(n) { n.ma == i })
+  let assert Ok(hang) = list.drop(ld.ma_tran(he), chi_so(he, i)) |> list.first
   let jj = chi_so(he, j)
-  n.tuong_tac
+  hang
   |> list.filter(fn(c) { c.0 == jj })
   |> list.fold(0.0, fn(acc, c) { acc +. c.1 })
 }
@@ -524,4 +526,123 @@ pub fn so_2_giu_dau_am_test() {
   assert hien_thi.so_2(3.2) == "3.20"
   assert hien_thi.so_2(-12.345) == "-12.35"
   assert hien_thi.so_2(0.0) == "0.00"
+}
+
+// ── Phản ứng chức năng Holling loại II ───────────────────────────────
+
+const holling = ThamSo(
+  alpha: 1.0,
+  beta: 0.1,
+  delta: 0.02,
+  gamma: 0.5,
+  k: Some(100.0),
+  khai_thac: 0.0,
+  h: 0.2,
+)
+
+pub fn luong_an_bao_hoa_test() {
+  // f(x) = βx/(1+βhx) tăng dần nhưng không bao giờ vượt 1/h.
+  let tran = 1.0 /. holling.h
+  assert quan_the.luong_an(holling, 0.0) == 0.0
+  assert quan_the.luong_an(holling, 10.0) <. quan_the.luong_an(holling, 100.0)
+  assert quan_the.luong_an(holling, 1.0e6) <. tran
+  assert gan(quan_the.luong_an(holling, 1.0e6), tran, 0.001)
+  // h = 0 quay về loại I: f(x) = βx.
+  assert quan_the.luong_an(co_dien, 30.0) == 3.0
+}
+
+pub fn holling_diem_can_bang_dung_yen_test() {
+  let assert Ok(#(x, y)) = quan_the.can_bang(holling)
+  assert gan(x, 50.0, 1.0e-9)
+  assert gan(y, 10.0, 1.0e-9)
+  let kq = quan_the.mo_phong(holling, x, y, 20.0, 0.01, 20)
+  list.each(kq.diem, fn(d) {
+    assert gan(d.x, x, 1.0e-6)
+    assert gan(d.y, y, 1.0e-6)
+  })
+}
+
+pub fn k_toi_han_test() {
+  let assert Ok(kc) = quan_the.k_toi_han(holling)
+  assert gan(kc, 150.0, 1.0e-9)
+  assert quan_the.on_dinh(holling) == quan_the.HoiTu
+  let assert quan_the.KhongOnDinh(_) =
+    quan_the.on_dinh(ThamSo(..holling, k: Some(200.0)))
+}
+
+fn bien_do(p: quan_the.ThamSo) -> Float {
+  let kq = quan_the.mo_phong(p, 40.0, 8.0, 400.0, 0.01, 4000)
+  let xs = kq.diem |> list.drop(3000) |> list.map(fn(d) { d.x })
+  let tk = quan_the.thong_ke(xs)
+  tk.lon_nhat -. tk.nho_nhat
+}
+
+pub fn nghich_ly_lam_giau_test() {
+  // K < K_c: hội tụ (biên độ ~0). K > K_c: chu kỳ giới hạn.
+  assert bien_do(ThamSo(..holling, k: Some(140.0))) <. 0.5
+  assert bien_do(ThamSo(..holling, k: Some(180.0))) >. 50.0
+}
+
+pub fn holling_cli_test() {
+  let chay = sinh_quyen.chay
+  assert string.contains(
+    chay(["quan-the", "chuot-dong", "ran-rao", "h=0.2", "k=100"]),
+    "K_c = 150.00",
+  )
+  assert string.contains(
+    chay(["quan-the", "chuot-dong", "ran-rao", "h=0.2", "quet-k"]),
+    "BIỂU ĐỒ RẼ NHÁNH",
+  )
+  assert string.contains(
+    chay(["quan-the", "chuot-dong", "ran-rao", "h=-1"]),
+    "❌",
+  )
+}
+
+fn he_holling(h: Float) {
+  ld.dung(luoi(), ld.CauHinh(..ld.mac_dinh, thoi_gian_xu_ly: h), [])
+}
+
+pub fn luoi_holling_h0_trung_glv_test() {
+  // h = 0 phải cho đúng kết quả GLV tuyến tính.
+  let a = he_goc()
+  let b = he_holling(0.0)
+  let kq_a = ld.mo_phong(a, ld.khoi_dau(a, []), 50.0, 0.1, 10)
+  let kq_b = ld.mo_phong(b, ld.khoi_dau(b, []), 50.0, 0.1, 10)
+  assert ld.cuoi(kq_a) == ld.cuoi(kq_b)
+}
+
+pub fn luoi_holling_bao_hoa_lam_ke_san_doi_test() {
+  // h càng lớn, kẻ săn ăn càng ít: thực vật nhiều lên, bậc trên giảm.
+  let thap = he_holling(0.0)
+  let cao = he_holling(1.0)
+  let kq_thap = ld.mo_phong(thap, ld.khoi_dau(thap, []), 300.0, 0.1, 30)
+  let kq_cao = ld.mo_phong(cao, ld.khoi_dau(cao, []), 300.0, 0.1, 30)
+  let tong = fn(he, kq, b) {
+    ld.kim_tu_thap(he, ld.cuoi(kq))
+    |> list.key_find(b)
+    |> fn(r) {
+      let assert Ok(v) = r
+      v
+    }
+  }
+  assert tong(cao, kq_cao, 1) >. tong(thap, kq_thap, 1)
+  assert tong(cao, kq_cao, 5) <. tong(thap, kq_thap, 5)
+}
+
+pub fn chet_doi_chac_chan_test() {
+  // ε/h ≤ m: không loài ăn thịt nào sống nổi dù mồi vô hạn.
+  assert lenh_luoi_dong.chet_doi_chac_chan(he_holling(0.0)) == []
+  assert lenh_luoi_dong.chet_doi_chac_chan(he_holling(0.5)) == []
+  let doi = lenh_luoi_dong.chet_doi_chac_chan(he_holling(5.0))
+  assert list.any(doi, fn(n) { n.ma == "huou-sao" })
+}
+
+pub fn luoi_dong_holling_cli_test() {
+  let chay = sinh_quyen.chay
+  let ra = chay(["luoi-dong", "h=0.5"])
+  assert string.contains(ra, "Holling II · h=0.5")
+  assert string.contains(ra, "PHẢN ỨNG CHỨC NĂNG HOLLING II")
+  assert string.contains(chay(["luoi-dong", "h=5"]), "chắc chắn suy giảm")
+  assert string.contains(chay(["luoi-dong", "h=abc"]), "'h' phải là số")
 }

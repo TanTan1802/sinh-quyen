@@ -1,7 +1,15 @@
-//// Mô phỏng quần thể con mồi – kẻ săn mồi theo mô hình Lotka–Volterra.
+//// Mô phỏng quần thể con mồi – kẻ săn mồi theo mô hình Lotka–Volterra,
+//// mở rộng thành mô hình Rosenzweig–MacArthur khi có thời gian xử lý h.
 ////
-////     dx/dt = α·x·(1 − x/K) − β·x·y − e·x      (con mồi)
-////     dy/dt = δ·x·y − γ·y − e·y                (kẻ săn)
+////     f(x)  = x / (1 + β·h·x)                  (phản ứng chức năng)
+////     dx/dt = α·x·(1 − x/K) − β·f(x)·y − e·x   (con mồi)
+////     dy/dt = δ·f(x)·y − γ·y − e·y             (kẻ săn)
+////
+//// Phản ứng chức năng (Holling, 1959): một kẻ săn ăn được bao nhiêu mồi
+//// trong một đơn vị thời gian, tùy theo lượng mồi có sẵn.
+//// - Loại I  (h = 0): ăn tỷ lệ thuận với lượng mồi, không bao giờ no.
+//// - Loại II (h > 0): mỗi con mồi tốn thời gian h để đuổi, bắt, ăn, tiêu
+////   hóa, nên lượng ăn tăng chậm dần rồi bão hòa ở mức tối đa 1/h.
 ////
 //// - α: tốc độ sinh sản của con mồi
 //// - β: hiệu quả săn mồi (mỗi lần gặp)
@@ -9,6 +17,7 @@
 //// - γ: tỷ lệ chết tự nhiên của kẻ săn
 //// - K: sức chứa môi trường của con mồi (tùy chọn; bỏ qua = mô hình cổ điển)
 //// - e: cường độ khai thác/săn bắt của con người, tác động lên CẢ HAI loài
+//// - h: thời gian xử lý một con mồi (0 = Holling loại I, Lotka–Volterra gốc)
 ////
 //// Giải bằng Runge–Kutta bậc 4 (RK4), thuần hàm, đệ quy đuôi.
 
@@ -26,6 +35,7 @@ pub type ThamSo {
     gamma: Float,
     k: Option(Float),
     khai_thac: Float,
+    h: Float,
   )
 }
 
@@ -46,13 +56,25 @@ pub type KetQua {
 /// "0,001 con hổ", còn thực tế thì không.
 pub const nguong_tuyet_chung = 1.0
 
+/// f(x) = x / (1 + β·h·x). Với h = 0 thì f(x) = x (Lotka–Volterra gốc).
+pub fn phan_ung(p: ThamSo, x: Float) -> Float {
+  x /. { 1.0 +. p.beta *. p.h *. x }
+}
+
+/// Số con mồi MỘT kẻ săn ăn được trong một đơn vị thời gian: β·f(x).
+/// Với Holling loại II, đại lượng này luôn nhỏ hơn 1/h.
+pub fn luong_an(p: ThamSo, x: Float) -> Float {
+  p.beta *. phan_ung(p, x)
+}
+
 fn dao_ham(p: ThamSo, x: Float, y: Float) -> #(Float, Float) {
   let logistic = case p.k {
     Some(k) -> 1.0 -. x /. k
     None -> 1.0
   }
-  let dx = p.alpha *. x *. logistic -. p.beta *. x *. y -. p.khai_thac *. x
-  let dy = p.delta *. x *. y -. p.gamma *. y -. p.khai_thac *. y
+  let f = phan_ung(p, x)
+  let dx = p.alpha *. x *. logistic -. p.beta *. f *. y -. p.khai_thac *. x
+  let dy = p.delta *. f *. y -. p.gamma *. y -. p.khai_thac *. y
   #(dx, dy)
 }
 
@@ -126,16 +148,90 @@ fn cat_nguong(
 
 /// Điểm cân bằng (x*, y*) nơi cả hai quần thể đứng yên.
 /// Trả `Error` nếu kẻ săn không thể tồn tại lâu dài.
+///
+/// Kẻ săn đứng yên khi δ·f(x*) = γ + e, nên x* = m / (δ − m·β·h) với
+/// m = γ + e. Nếu δ ≤ m·β·h thì dù mồi nhiều tới đâu, kẻ săn (đã "no")
+/// cũng không bù được tỷ lệ chết, nên không có cân bằng.
 pub fn can_bang(p: ThamSo) -> Result(#(Float, Float), Nil) {
-  let x = { p.gamma +. p.khai_thac } /. p.delta
-  let tang_truong = case p.k {
-    Some(k) -> p.alpha *. { 1.0 -. x /. k }
-    None -> p.alpha
-  }
-  let y = { tang_truong -. p.khai_thac } /. p.beta
-  case y >. 0.0 {
-    True -> Ok(#(x, y))
+  let m = p.gamma +. p.khai_thac
+  let mau = p.delta -. m *. p.beta *. p.h
+  case mau >. 0.0 {
     False -> Error(Nil)
+    True -> {
+      let x = m /. mau
+      let tang_truong = case p.k {
+        Some(k) -> p.alpha *. { 1.0 -. x /. k }
+        None -> p.alpha
+      }
+      // Con mồi đứng yên: α(1 − x/K) − e = β·f(x)·y / x.
+      let y =
+        { tang_truong -. p.khai_thac }
+        *. { 1.0 +. p.beta *. p.h *. x }
+        /. p.beta
+      case y >. 0.0 {
+        True -> Ok(#(x, y))
+        False -> Error(Nil)
+      }
+    }
+  }
+}
+
+/// Tính chất của điểm cân bằng.
+pub type OnDinh {
+  /// Lotka–Volterra gốc (h = 0, K = ∞): quỹ đạo khép kín, không hội tụ
+  /// cũng không phân kỳ ("ổn định trung tính").
+  TrungTinh
+  /// Hai quần thể hội tụ về điểm cân bằng.
+  HoiTu
+  /// Điểm cân bằng không ổn định: hệ rơi vào chu kỳ giới hạn (dao động
+  /// tự duy trì với biên độ cố định), hoặc dao động ngày càng lớn.
+  KhongOnDinh(dinh_buou: Float)
+  KhongCanBang
+}
+
+/// Tiêu chí ổn định của mô hình Rosenzweig–MacArthur.
+///
+/// Đường đẳng tăng của con mồi (nơi dx/dt = 0) có hình "bướu", đỉnh ở
+///     x_bướu = K·(α − e)/(2α) − 1/(2βh).
+/// Cân bằng ổn định khi x* nằm BÊN PHẢI đỉnh bướu, và mất ổn định (rẽ nhánh
+/// Hopf) khi nằm bên trái.
+pub fn on_dinh(p: ThamSo) -> OnDinh {
+  case can_bang(p), p.k, p.h >. 0.0 {
+    Error(Nil), _, _ -> KhongCanBang
+    Ok(_), None, False -> TrungTinh
+    // Không có K, con mồi tăng vô hạn khi vắng kẻ săn: luôn mất ổn định.
+    Ok(_), None, True -> KhongOnDinh(dinh_buou: 1.0e308)
+    // Có K, không bão hòa: luôn hội tụ.
+    Ok(_), Some(_), False -> HoiTu
+    Ok(#(x, _)), Some(k), True -> {
+      let buou =
+        k
+        *. { p.alpha -. p.khai_thac }
+        /. { 2.0 *. p.alpha }
+        -. 1.0
+        /. { 2.0 *. p.beta *. p.h }
+      case x >. buou {
+        True -> HoiTu
+        False -> KhongOnDinh(dinh_buou: buou)
+      }
+    }
+  }
+}
+
+/// Sức chứa K tới hạn: vượt quá mức này thì hệ mất ổn định (khi e = 0).
+/// Đây là "nghịch lý làm giàu" (Rosenzweig, 1971).
+pub fn k_toi_han(p: ThamSo) -> Result(Float, Nil) {
+  case can_bang(ThamSo(..p, k: None)), p.h >. 0.0 {
+    Ok(#(x, _)), True -> {
+      // x* = K(α−e)/(2α) − 1/(2βh)  ⇒  K = 2α(x* + 1/(2βh)) / (α − e)
+      let a = p.alpha -. p.khai_thac
+      case a >. 0.0 {
+        True ->
+          Ok(2.0 *. p.alpha *. { x +. 1.0 /. { 2.0 *. p.beta *. p.h } } /. a)
+        False -> Error(Nil)
+      }
+    }
+    _, _ -> Error(Nil)
   }
 }
 

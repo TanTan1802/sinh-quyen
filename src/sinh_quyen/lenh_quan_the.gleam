@@ -29,7 +29,7 @@ pub fn kich_ban() -> List(KichBan) {
     KichBan(
       "chuot-dong",
       "ran-rao",
-      ThamSo(1.0, 0.1, 0.02, 0.5, None, 0.0),
+      ThamSo(1.0, 0.1, 0.02, 0.5, None, 0.0, 0.0),
       40.0,
       8.0,
       40.0,
@@ -37,7 +37,7 @@ pub fn kich_ban() -> List(KichBan) {
     KichBan(
       "huou-sao",
       "ho",
-      ThamSo(0.4, 0.05, 0.004, 0.2, None, 0.0),
+      ThamSo(0.4, 0.05, 0.004, 0.2, None, 0.0, 0.0),
       80.0,
       5.0,
       100.0,
@@ -45,7 +45,7 @@ pub fn kich_ban() -> List(KichBan) {
     KichBan(
       "chau-chau",
       "ech-dong",
-      ThamSo(2.0, 0.05, 0.01, 1.0, None, 0.0),
+      ThamSo(2.0, 0.05, 0.01, 1.0, None, 0.0, 0.0),
       150.0,
       30.0,
       20.0,
@@ -53,7 +53,7 @@ pub fn kich_ban() -> List(KichBan) {
     KichBan(
       "ca-chep",
       "co-trang",
-      ThamSo(0.8, 0.04, 0.01, 0.4, None, 0.0),
+      ThamSo(0.8, 0.04, 0.01, 0.4, None, 0.0, 0.0),
       60.0,
       15.0,
       50.0,
@@ -85,19 +85,26 @@ Tùy chọn (dạng khóa=giá-trị):
   k=200          sức chứa môi trường của con mồi (mô hình logistic)
   khai_thac=0.1  con người khai thác/săn bắt CẢ HAI loài với cường độ này
   alpha= beta= delta= gamma=   ghi đè tham số mô hình
+  h=0.2          thời gian xử lý mỗi con mồi: Holling loại II (kẻ săn biết 'no')
   pha            vẽ thêm biểu đồ pha (con mồi – kẻ săn)
+  quet-k         quét sức chứa K, vẽ biểu đồ rẽ nhánh (cần h > 0)
 
 Ví dụ:
   gleam run -- quan-the chuot-dong ran-rao
   gleam run -- quan-the huou-sao ho k=150
   gleam run -- quan-the chuot-dong ran-rao khai_thac=0.2
-  gleam run -- quan-the chuot-dong ran-rao khai_thac=0.6"
+  gleam run -- quan-the chuot-dong ran-rao khai_thac=0.6
+
+Nghịch lý làm giàu (Holling II + sức chứa K):
+  gleam run -- quan-the chuot-dong ran-rao h=0.2 k=100 pha   (ổn định)
+  gleam run -- quan-the chuot-dong ran-rao h=0.2 k=300 pha   (dao động)
+  gleam run -- quan-the chuot-dong ran-rao h=0.2 quet-k     (biểu đồ rẽ nhánh)"
 }
 
 // ── Đọc tùy chọn ─────────────────────────────────────────────────────
 
 type TuyChon {
-  TuyChon(kb: KichBan, pha: Bool)
+  TuyChon(kb: KichBan, pha: Bool, quet_k: Bool)
 }
 
 fn doc_so(s: String) -> Result(Float, Nil) {
@@ -114,6 +121,7 @@ fn ap_tuy_chon(tc: TuyChon, arg: String) -> Result(TuyChon, String) {
     Error(Nil) ->
       case arg {
         "pha" -> Ok(TuyChon(..tc, pha: True))
+        "quet-k" -> Ok(TuyChon(..tc, quet_k: True))
         _ -> Error("Không hiểu tùy chọn '" <> arg <> "'.")
       }
     Ok(#(khoa, gia_tri)) ->
@@ -146,6 +154,7 @@ fn ap_tuy_chon(tc: TuyChon, arg: String) -> Result(TuyChon, String) {
             "beta" -> doi(ThamSo(..p, beta: v))
             "delta" -> doi(ThamSo(..p, delta: v))
             "gamma" -> doi(ThamSo(..p, gamma: v))
+            "h" -> doi(ThamSo(..p, h: v))
             _ -> Error("Không có tùy chọn '" <> khoa <> "'.")
           }
         }
@@ -184,7 +193,7 @@ pub fn chay(
           KichBan(
             moi.ma,
             san.ma,
-            ThamSo(1.0, 0.1, 0.02, 0.5, None, 0.0),
+            ThamSo(1.0, 0.1, 0.02, 0.5, None, 0.0, 0.0),
             40.0,
             8.0,
             40.0,
@@ -193,8 +202,10 @@ pub fn chay(
         )
       }
       let #(kb0, ghi_chu) = mac_dinh
-      case list.try_fold(tuy_chon, TuyChon(kb0, False), ap_tuy_chon) {
+      case list.try_fold(tuy_chon, TuyChon(kb0, False, False), ap_tuy_chon) {
         Error(loi) -> "❌ " <> loi <> "\nXem các tùy chọn: gleam run -- quan-the"
+        Ok(TuyChon(quet_k: True, ..) as tc) ->
+          ghi_chu <> quet_k(moi, san, tc.kb)
         Ok(tc) -> ghi_chu <> bao_cao(moi, san, tc)
       }
     }
@@ -230,9 +241,19 @@ fn bao_cao(moi: Loai, san: Loai, tc: TuyChon) -> String {
     }
       <> "  khai thác="
       <> so_gon(p.khai_thac)
+      <> "  h="
+      <> so_gon(p.h)
       <> " · "
       <> int.to_string(float.round(kb.nam))
       <> " năm, RK4 dt=0.01",
+    case p.h >. 0.0 {
+      True ->
+        "Phản ứng chức năng: HOLLING LOẠI II. Mỗi kẻ săn ăn tối đa 1/h = "
+        <> so_2(1.0 /. p.h)
+        <> " con mồi/năm (mô hình Rosenzweig–MacArthur)"
+      False ->
+        "Phản ứng chức năng: Holling loại I, ăn tỷ lệ thuận với lượng mồi, không bao giờ no (h=0)"
+    },
     "",
   ]
 
@@ -264,7 +285,7 @@ fn bao_cao(moi: Loai, san: Loai, tc: TuyChon) -> String {
   }
 
   let chu_ky = case quan_the.chu_ky_do_duoc(kq.diem), p.k, p.khai_thac {
-    Ok(t), None, 0.0 ->
+    Ok(t), None, 0.0 if p.h == 0.0 ->
       "  🔁 Chu kỳ dao động: ~"
       <> so_2(t)
       <> " năm (lý thuyết, khi dao động nhỏ: 2π/√(αγ) = "
@@ -273,6 +294,37 @@ fn bao_cao(moi: Loai, san: Loai, tc: TuyChon) -> String {
     Ok(t), _, _ -> "  🔁 Chu kỳ dao động: ~" <> so_2(t) <> " năm"
     Error(Nil), _, _ ->
       "  🔁 Không thấy dao động tuần hoàn (quần thể hội tụ hoặc biến mất)."
+  }
+
+  let on_dinh = case quan_the.on_dinh(p) {
+    quan_the.TrungTinh ->
+      "  🎯 Cân bằng ổn định TRUNG TÍNH: quỹ đạo khép kín, biên độ phụ thuộc điểm xuất phát."
+    quan_the.HoiTu ->
+      "  🎯 Cân bằng ỔN ĐỊNH: dao động tắt dần, hai quần thể hội tụ về điểm cân bằng."
+    quan_the.KhongOnDinh(dinh_buou:) ->
+      case p.k {
+        Some(_) ->
+          "  🎯 Cân bằng KHÔNG ỔN ĐỊNH: x* nằm bên trái đỉnh bướu (x_bướu = "
+          <> so_2(dinh_buou)
+          <> ")"
+          <> case kq.moi_mat, kq.san_mat {
+            None, None ->
+              ", nên hệ rơi vào CHU KỲ GIỚI HẠN, tức dao động tự duy trì."
+            _, _ ->
+              ". Dao động mạnh tới mức quần thể tụt xuống dưới 1 cá thể và SỤP ĐỔ trước khi kịp ổn định trên chu kỳ giới hạn."
+          }
+        None ->
+          "  🎯 Cân bằng KHÔNG ỔN ĐỊNH: không có sức chứa K mà kẻ săn lại bão hòa, nên dao động ngày càng lớn."
+      }
+    quan_the.KhongCanBang -> "  🎯 Không có điểm cân bằng để xét ổn định."
+  }
+  let k_toi_han = case quan_the.k_toi_han(p) {
+    Ok(k) -> [
+      "  📐 Sức chứa tới hạn K_c = "
+      <> so_2(k)
+      <> ": K < K_c thì ổn định, K > K_c thì dao động (rẽ nhánh Hopf).",
+    ]
+    Error(Nil) -> []
   }
 
   let tuyet_chung =
@@ -299,9 +351,14 @@ fn bao_cao(moi: Loai, san: Loai, tc: TuyChon) -> String {
       thong_ke_dong("C " <> moi.ten, tk_x),
       thong_ke_dong("S " <> san.ten, tk_y),
       can_bang,
-      chu_ky,
+      on_dinh,
+      ..list.append(k_toi_han, [chu_ky])
     ],
     tuyet_chung,
+    case p.h >. 0.0 {
+      True -> ["", ..ve_phan_ung(p, tk_x.lon_nhat)]
+      False -> []
+    },
     case tc.pha {
       True -> ["", ..ve_pha(kq.diem)]
       False -> []
@@ -329,16 +386,25 @@ fn nhan_xet(
     <> ": thức ăn nhiều thì kẻ săn sinh sôi, kẻ săn nhiều thì con mồi giảm, rồi kẻ săn đói và giảm theo.",
   ]
   let trung_binh = case p.k, p.khai_thac, kq.moi_mat, kq.san_mat {
-    None, 0.0, None, None -> [
+    None, 0.0, None, None if p.h == 0.0 -> [
       "💡 Định lý về trung bình: trong mô hình cổ điển, trung bình theo thời gian của mỗi quần thể (qua trọn chu kỳ) đúng bằng điểm cân bằng, dù quần thể không bao giờ dừng ở đó.",
     ]
     _, _, _, _ -> []
   }
-  let k = case p.k {
-    Some(_) -> [
+  let k = case p.k, quan_the.on_dinh(p) {
+    Some(_), quan_the.HoiTu -> [
       "💡 Với sức chứa K, dao động tắt dần và hai quần thể hội tụ về điểm cân bằng: môi trường giới hạn làm hệ ổn định hơn.",
     ]
-    None -> []
+    Some(_), quan_the.KhongOnDinh(..) -> [
+      "💡 NGHỊCH LÝ LÀM GIÀU (Rosenzweig, 1971): tăng sức chứa K, tức là cho con mồi NHIỀU thức ăn hơn, lại làm hệ MẤT ổn định. Dao động biên độ lớn kéo quần thể xuống rất thấp ở đáy chu kỳ, dễ dẫn tới tuyệt chủng. Thử giảm k= xuống dưới K_c để so sánh.",
+    ]
+    _, _ -> []
+  }
+  let holling = case p.h >. 0.0 {
+    True -> [
+      "💡 Kẻ săn 'no' khi mồi nhiều: lượng ăn bị giới hạn bởi thời gian xử lý mỗi con mồi. Vì vậy kẻ săn không kìm được con mồi khi mồi bùng nổ, và hệ dễ dao động hơn Holling loại I.",
+    ]
+    False -> []
   }
   let khai_thac = case p.khai_thac >. 0.0, kq.san_mat, quan_the.can_bang(p) {
     True, Some(_), Error(Nil) -> [
@@ -357,7 +423,7 @@ fn nhan_xet(
     ]
     False, _, _ -> []
   }
-  list.flatten([co_ban, trung_binh, k, khai_thac])
+  list.flatten([co_ban, trung_binh, holling, k, khai_thac])
 }
 
 // ── Biểu đồ ASCII ────────────────────────────────────────────────────
@@ -418,6 +484,163 @@ fn ve_thoi_gian(diem: List(Diem), nam: Float) -> List(String) {
     False -> ["        C = con mồi · S = kẻ săn · # = trùng nhau"]
   }
   list.flatten([dong, [truc, nhan_truc], chu_thich])
+}
+
+// ── Quét sức chứa K: biểu đồ rẽ nhánh ──────────────────────────────
+
+pub type MucQuet {
+  MucQuet(k: Float, nho: Float, lon: Float, sup_do: Bool, on_dinh: Bool)
+}
+
+/// Với mỗi K, mô phỏng 300 năm, bỏ nửa đầu (giai đoạn chuyển tiếp) rồi ghi
+/// khoảng dao động [nhỏ nhất, lớn nhất] của con mồi ở nửa sau.
+pub fn quet(
+  p: ThamSo,
+  x0: Float,
+  y0: Float,
+  cac_k: List(Float),
+) -> List(MucQuet) {
+  list.map(cac_k, fn(k) {
+    let pk = ThamSo(..p, k: Some(k))
+    let kq = quan_the.mo_phong(pk, x0, y0, 300.0, 0.01, 600)
+    let nua_sau = list.drop(kq.diem, list.length(kq.diem) / 2)
+    let tk = quan_the.thong_ke(list.map(nua_sau, fn(d) { d.x }))
+    MucQuet(
+      k:,
+      nho: tk.nho_nhat,
+      lon: tk.lon_nhat,
+      sup_do: option.is_some(kq.moi_mat) || option.is_some(kq.san_mat),
+      on_dinh: quan_the.on_dinh(pk) == quan_the.HoiTu,
+    )
+  })
+}
+
+fn quet_k(moi: Loai, san: Loai, kb: KichBan) -> String {
+  let p = kb.tham_so
+  case quan_the.k_toi_han(p) {
+    Error(Nil) ->
+      "❌ quet-k cần Holling loại II (h > 0) và một điểm cân bằng hợp lệ. Thử thêm h=0.2."
+    Ok(kc) -> {
+      let cac_k =
+        day(0, 15)
+        |> list.map(fn(i) { kc *. { 0.5 +. int.to_float(i) *. 0.1 } })
+      let muc = quet(p, kb.x0, kb.y0, cac_k)
+      let max = list.fold(muc, 1.0, fn(m, x) { float.max(m, x.lon) })
+      let w = 50
+      let cot = fn(v: Float) {
+        int.clamp(float.round(v /. max *. int.to_float(w - 1)), 0, w - 1)
+      }
+      let assert Ok(#(x_sao, _)) = quan_the.can_bang(p)
+      let dong =
+        list.map(muc, fn(m) {
+          let a = cot(m.nho)
+          let b = cot(m.lon)
+          let thanh =
+            day(0, w - 1)
+            |> list.map(fn(c) {
+              case m.sup_do, c >= a && c <= b, c == cot(x_sao) {
+                True, _, _ -> "×"
+                False, True, _ ->
+                  case a == b {
+                    True -> "●"
+                    False -> "█"
+                  }
+                False, False, True -> "┊"
+                False, False, False -> " "
+              }
+            })
+            |> string.concat()
+          let nhan = case m.sup_do, m.on_dinh {
+            True, _ -> "☠ sụp đổ"
+            False, True -> "ổn định"
+            False, False -> "chu kỳ " <> so_2(m.nho) <> "–" <> so_2(m.lon)
+          }
+          string.pad_start(so_2(m.k), 8, " ")
+          <> case m.k <. kc {
+            True -> " │"
+            False -> " ┃"
+          }
+          <> thanh
+          <> "│ "
+          <> nhan
+        })
+      list.flatten([
+        [
+          "📈 BIỂU ĐỒ RẼ NHÁNH: "
+            <> moi.ten
+            <> " theo sức chứa K ("
+            <> san.ten
+            <> " là kẻ săn, Holling II, h="
+            <> so_gon(p.h)
+            <> ")",
+          "   Mỗi hàng là một giá trị K. Thanh █ là khoảng dao động của "
+            <> moi.ten
+            <> " sau 150 năm chuyển tiếp.",
+          "   ● = hội tụ về một điểm · ┊ = x* = "
+            <> so_2(x_sao)
+            <> " · × = quần thể sụp đổ",
+          "",
+          "       K  0" <> string.repeat(" ", w - 2) <> so_2(max),
+        ],
+        dong,
+        [
+          "",
+          "📐 K_c = "
+            <> so_2(kc)
+            <> " (đường ┃ bắt đầu từ đây). Dưới K_c hệ hội tụ, trên K_c hệ dao động, và K càng lớn thì biên độ càng rộng, đáy chu kỳ càng sát 0.",
+          "💡 NGHỊCH LÝ LÀM GIÀU: thêm thức ăn cho con mồi (tăng K) không làm hệ 'khỏe' hơn mà làm nó bất ổn và dễ sụp đổ. Bài học cho bảo tồn: bón phân, cho ăn bổ sung hay làm phú dưỡng hồ ao có thể gây mất cân bằng hệ sinh thái.",
+          "   Điểm cân bằng x* KHÔNG đổi theo K: thêm thức ăn cho con mồi rốt cuộc chỉ nuôi thêm kẻ săn (y* tăng).",
+        ],
+      ])
+      |> string.join("\n")
+    }
+  }
+}
+
+/// Đồ thị phản ứng chức năng: lượng mồi một kẻ săn ăn được theo lượng mồi
+/// có sẵn. Loại I là đường thẳng, loại II cong rồi bão hòa ở 1/h.
+fn ve_phan_ung(p: ThamSo, max_x: Float) -> List(String) {
+  let w = 48
+  let h = 10
+  let loai_1 = ThamSo(..p, h: 0.0)
+  let tran = 1.0 /. p.h
+  let max_y = float.max(quan_the.luong_an(p, max_x) *. 1.25, tran *. 1.05)
+  let hang = fn(v: Float) { float.round(v /. max_y *. int.to_float(h - 1)) }
+  let hang_tran = hang(tran)
+  let dong =
+    day(h - 1, 0)
+    |> list.map(fn(r) {
+      "  │"
+      <> {
+        day(0, w - 1)
+        |> list.map(fn(c) {
+          let x = int.to_float(c) /. int.to_float(w - 1) *. max_x
+          case
+            hang(quan_the.luong_an(p, x)) == r,
+            hang(quan_the.luong_an(loai_1, x)) == r,
+            r == hang_tran
+          {
+            True, _, _ -> "●"
+            False, True, _ -> "·"
+            False, False, True -> "┄"
+            False, False, False -> " "
+          }
+        })
+        |> string.concat()
+      }
+    })
+  [
+    "  Phản ứng chức năng: ● loại II (bão hòa) · loại I (thẳng) ┄ mức trần 1/h = "
+      <> so_2(tran),
+    "  ↑ con mồi bị ăn / kẻ săn / năm",
+    ..list.append(dong, [
+      "  └"
+      <> string.repeat("─", w)
+      <> "→ lượng con mồi (0 → "
+      <> so_2(max_x)
+      <> ")",
+    ])
+  ]
 }
 
 /// Biểu đồ pha: trục ngang = con mồi, trục dọc = kẻ săn. Mô hình cổ điển
