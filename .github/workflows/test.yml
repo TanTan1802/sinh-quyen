@@ -3,7 +3,6 @@ name: test
 on:
   push:
     branches:
-      - master
       - main
   pull_request:
 
@@ -12,12 +11,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # Dự án biên dịch sang JavaScript (target = "javascript" trong gleam.toml),
+      # nên chỉ cần Gleam và Node. Không cần Erlang/OTP.
       - uses: erlef/setup-beam@v1
         with:
-          otp-version: "28"
+          otp-version: false
           gleam-version: "1.14.0"
-          rebar3-version: "3"
-          # elixir-version: "1"
-      - run: gleam deps download
-      - run: gleam test
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # Thư viện nằm sẵn trong vendor/, không cần mạng tới hex.pm.
       - run: gleam format --check src test
+      - run: gleam test
+      - name: Chạy thử CLI
+        run: |
+          gleam run -- bao-ton
+          gleam run -- chuoi lua ran-ho-mang-chua | grep "Rắn hổ mang chúa"
