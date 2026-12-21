@@ -20,7 +20,9 @@ pub fn bao_cao(ds: List(Loai)) -> String {
       <> int.to_string(tk.dong_vat)
       <> " động vật, "
       <> int.to_string(tk.thuc_vat)
-      <> " thực vật) · đặc hữu VN: "
+      <> " thực vật, "
+      <> int.to_string(tk.nam)
+      <> " nấm) · đặc hữu VN: "
       <> int.to_string(tk.dac_huu)
       <> " · đã mất tại VN: "
       <> int.to_string(tk.tuyet_chung_vn),

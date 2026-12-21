@@ -5,8 +5,34 @@ Công cụ dòng lệnh để khám phá **động vật và thực vật, từ 
 một ngôn ngữ hàm, kiểu tĩnh, cú pháp gọn, biên dịch sang Erlang (BEAM) hoặc
 JavaScript.
 
-**65 loài**, gồm 51 loài đang sống (32 động vật, 19 thực vật) và 14 sinh vật
-tiền sử. Cùng với các "hóa thạch sống", dữ liệu có đại diện cho cả 12 kỷ địa chất, từ bọ ba thùy kỷ Cambri tới voi ma mút.
+**114 loài thuộc 3 giới**, gồm 93 loài đang sống (55 động vật, 33 thực vật,
+5 nấm) và 21 sinh vật tiền sử. Cùng với các "hóa thạch sống", dữ liệu có đại
+diện cho cả 12 kỷ địa chất, từ Anomalocaris kỷ Cambri tới voi ma mút.
+
+Ngoài lưới thức ăn chính (rừng mưa và đồng ruộng), dữ liệu có thêm **4 hệ sinh
+thái đặc trưng** của Việt Nam, mỗi hệ là một lưới thức ăn con riêng:
+
+| Hệ sinh thái | Sinh vật sản xuất | Ăn thực vật | Kẻ săn |
+|---|---|---|---|
+| Núi đá vôi (Vân Long, Phong Nha) | nghiến, trai lý | voọc mông trắng, voọc Hà Tĩnh, voọc đen má trắng | báo gấm |
+| Rừng khộp Tây Nguyên | cỏ lau, dầu trà beng | nai, lợn rừng, công, mối | chó sói lửa, trăn đất, gấu chó |
+| Rừng ngập mặn (Cần Giờ, U Minh) | đước, mắm trắng | cua ăn lá đước | khỉ đuôi dài, rái cá lông mũi, cò thìa, cá thòi lòi → cá sấu nước mặn |
+| Biển (Côn Đảo) | cỏ biển | bò biển, rùa xanh | cá mập hổ |
+
+Các hệ này không nối với nhau và không nối với lưới chính, vì chúng ở những
+sinh cảnh khác nhau (có test kiểm tra). Nhờ vậy kết quả cũ của lưới chính giữ
+nguyên. Mỗi hệ có ít nhất hai nguồn thức ăn ở gốc: bỏ đước thì cua vẫn còn
+mắm, nên cây sung vẫn là tài nguyên then chốt số một.
+
+**Giới Nấm** (`danh-sach nam`, `cay nam`): linh chi, nấm hương (hoại sinh), nấm
+mối (cộng sinh với mối), đông trùng hạ thảo (ký sinh), nấm độc tán trắng (nấm
+rễ). Nấm là sinh vật **phân giải**, không nằm trên chuỗi ăn.
+
+Thêm cây quý hiếm (hoàng đàn Hữu Liên, thông hai lá dẹt, gõ đỏ, cẩm lai, dầu
+rái), cây ăn thịt (nắp ấm), hai hóa thạch sống (thiên tuế, thạch tùng), các
+loài độc đáo không có trong lưới (cu li nhỏ có nọc độc, cá mập voi, san hô)
+và tiền sử (Ichthyostega, Glossopteris, thương long, Quetzalcoatlus, Titanoboa,
+Megalodon).
 
 | Chủ đề | Module | Câu hỏi trả lời được |
 |---|---|---|
@@ -34,10 +60,10 @@ gleam test
 
 | Nhóm | Lệnh | Mô tả |
 |---|---|---|
-| Tra cứu | `danh-sach [dong-vat\|thuc-vat\|tien-su]` | Liệt kê |
+| Tra cứu | `danh-sach [dong-vat\|thuc-vat\|nam\|tien-su]` | Liệt kê |
 | | `xem <mã>` | Hồ sơ: phân loại, IUCN, thức ăn, niên đại, mối đe dọa, nơi bảo tồn |
 | | `tim <từ khóa>` | Tìm theo tên Việt, tên khoa học, họ |
-| Phân loại | `cay [dong-vat\|thuc-vat]` | Cây Giới → Loài (dấu † = tuyệt chủng) |
+| Phân loại | `cay [dong-vat\|thuc-vat\|nam]` | Cây Giới → Loài (dấu † = tuyệt chủng) |
 | | `ho-hang <mã1> <mã2>` | Tổ tiên chung gần nhất |
 | Sinh thái | `chuoi <mã1> <mã2>` | Chuỗi thức ăn ngắn nhất (BFS) |
 | | `chuoi-dai-nhat` | Chuỗi dài nhất (DFS) |
@@ -319,7 +345,7 @@ gleam run -- quan-the chuot-dong ran-rao h=0.2 c=0.055 ag quet-k
 dxᵢ/dt = xᵢ · (rᵢ + Σⱼ aᵢⱼ · xⱼ)
 ```
 
-Ma trận tương tác **A** được dựng tự động từ lưới thức ăn: 35 loài và 44
+Ma trận tương tác **A** được dựng tự động từ lưới thức ăn: 62 loài và 77
 quan hệ ăn, lưu dạng thưa.
 
 | Hệ số | Ý nghĩa |
@@ -461,17 +487,17 @@ gleam run -- luoi-dong h=0.5 c=0.5 ag nam=1500
 
 - Cùng `h=0.5 c=0.5`, chạy 1500 năm:
   - BD mất ếch đồng, tê tê và rắn hổ mang chúa.
-  - **AG giữ đủ 35 loài**, và sinh khối bậc 5 vẫn là 0,31 (BD: 0,04 ở năm 300, về 0 ở năm 1500).
+  - **AG giữ đủ 62 loài**, và sinh khối bậc 5 vẫn là 0,31 (BD: 0,04 ở năm 300, về 0 ở năm 1500).
 - **Vì sao:** lệnh tính **tốc độ tăng trưởng khi hiếm** (invasion growth rate)
   của từng kẻ săn. Đẩy một loài xuống gần 0, giữ nguyên các loài khác, rồi
   xem nó có tự hồi phục không.
-  - Với AG: 28/28 kẻ săn hồi phục. Với BD cùng c: 20/28.
+  - Với AG: 48/48 kẻ săn hồi phục. Với BD cùng c: 37/48.
   - Ba loài BD làm mất đều nằm trong số chỉ hồi phục được với AG.
   - Theo AG, kẻ săn tụt xuống gần 0 thì tỉ lệ mồi/kẻ săn tăng vọt, nên lượng
     ăn lại về gần 1/h. Theo BD, số hạng 1 giới hạn lượng ăn khi hiếm ở
     β·x/(1 + β·h·x).
-- **Mặt trái:** `c=0.1` làm kẻ săn quá hiệu quả. Cây sung sụp đổ ở năm 13 rồi
-  kéo theo 15 loài.
+- **Mặt trái:** `c=0.1` làm kẻ săn quá hiệu quả. Cây sung sụp đổ ở năm 13, cua ăn lá đước
+  ở năm 7,6, kéo theo tổng cộng 25 loài.
 
 ⚠ Một bộ tham số chung cho mọi loài, chọn bằng cách quét nhiều cấu hình rồi giữ
 cấu hình mà gần như mọi loài cùng tồn tại. Đây là thí nghiệm tư duy về **cấu
@@ -528,14 +554,14 @@ trúc** lưới, không phải dự báo cho hệ sinh thái thật.
 6. **Phép toán số thực có toán tử riêng:** `+.`, `/.`, `<.`. Gleam không tự đổi
    `Int` sang `Float`.
 7. **FFI:** `sinh_quyen_ffi.mjs` đọc `process.argv` của Node qua `@external`.
-8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 90 test,
+8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 96 test,
    một số test kiểm tra *toàn vẹn dữ liệu*: các kỷ phải liên tục, loài bị đe
    dọa phải ghi mối đe dọa, loài tuyệt chủng phải mang nhãn EX…
 
 ## ⚠️ Lưu ý về dữ liệu
 
 Bộ dữ liệu chỉ phục vụ việc học:
-- **Lưới thức ăn đã được giản lược rất nhiều.** Ngoài tự nhiên, voọc, chà vá và
+- **Lưới thức ăn đã được giản lược rất nhiều.** Bốn hệ sinh thái được tách rời hoàn toàn, dù ngoài tự nhiên một số loài (khỉ đuôi dài, lợn rừng) sống ở nhiều sinh cảnh. Ngoài tự nhiên, voọc, chà vá và
   sao la ăn lá của hàng chục loài cây; ở đây chỉ ghi cây sung. Thức ăn của sao
   la dựa trên các ghi nhận ít ỏi khi nuôi nhốt.
 - **Tình trạng IUCN có thể đã thay đổi.** Nhãn `?? – Chưa xác minh` nghĩa là dự
@@ -575,9 +601,11 @@ src/
     du_lieu.gleam               Gộp toàn bộ dữ liệu
     du_lieu/
       tao.gleam                 Hàm dựng + bộ biến đổi (de_doa, bao_ton_tai, nien_dai...)
-      dong_vat.gleam            32 loài động vật
-      thuc_vat.gleam            19 loài thực vật
-      tien_su.gleam             14 sinh vật tiền sử
+      dong_vat.gleam            32 loài động vật của lưới chính
+      he_sinh_thai.gleam        4 hệ sinh thái: núi đá vôi, rừng khộp, rừng ngập mặn, biển
+      thuc_vat.gleam            27 loài thực vật
+      nam.gleam                 5 loài nấm
+      tien_su.gleam             21 sinh vật tiền sử
     phan_loai.gleam             Cây phân loại, họ hàng
     luoi_thuc_an.gleam          Bậc dinh dưỡng, BFS, DFS, tuyệt chủng dây chuyền
     quan_the.gleam              Lotka–Volterra: RK4, cân bằng, chu kỳ, đại lượng bảo toàn
@@ -589,6 +617,6 @@ src/
     hien_thi.gleam              Định dạng dùng chung
     lenh_tien_su.gleam          Lệnh CLI nhóm tiền sử
     lenh_bao_ton.gleam          Lệnh CLI nhóm bảo tồn
-test/sinh_quyen_test.gleam      90 test (gleeunit)
+test/sinh_quyen_test.gleam      96 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 ```

@@ -18,6 +18,7 @@ pub fn bieu_tuong(l: Loai) -> String {
     False, _ -> "🦴"
     True, loai.DongVat -> "🐾"
     True, loai.ThucVat -> "🌱"
+    True, loai.Nam -> "🍄"
   }
 }
 

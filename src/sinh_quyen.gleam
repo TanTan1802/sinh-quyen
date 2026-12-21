@@ -41,6 +41,7 @@ pub fn chay(args: List(String)) -> String {
     ["danh-sach"] -> danh_sach(ds)
     ["danh-sach", "dong-vat"] -> danh_sach(loc_gioi(song, loai.DongVat))
     ["danh-sach", "thuc-vat"] -> danh_sach(loc_gioi(song, loai.ThucVat))
+    ["danh-sach", "nam"] -> danh_sach(loc_gioi(song, loai.Nam))
     ["danh-sach", "tien-su"] ->
       danh_sach(list.filter(ds, fn(l) { !loai.dang_song(l) }))
     ["xem", ma] -> mot(ma, xem(_, luoi, ds))
@@ -51,6 +52,7 @@ pub fn chay(args: List(String)) -> String {
       phan_loai.ve(phan_loai.dung_cay(loc_gioi(ds, loai.DongVat)))
     ["cay", "thuc-vat"] ->
       phan_loai.ve(phan_loai.dung_cay(loc_gioi(ds, loai.ThucVat)))
+    ["cay", "nam"] -> phan_loai.ve(phan_loai.dung_cay(loc_gioi(ds, loai.Nam)))
     ["ho-hang", a, b] -> hai(a, b, phan_loai.mo_ta_ho_hang)
     // ── Sinh thái ──
     ["chuoi", a, b] -> hai(a, b, fn(_, _) { chuoi(luoi, ds, a, b) })
@@ -87,11 +89,11 @@ fn tro_giup() -> String {
 Cách dùng: gleam run -- <lệnh>
 
 TRA CỨU
-  danh-sach [dong-vat|thuc-vat|tien-su]  Liệt kê các loài
+  danh-sach [dong-vat|thuc-vat|nam|tien-su]  Liệt kê các loài
   xem <mã>                               Hồ sơ chi tiết một loài
   tim <từ khóa>                          Tìm theo tên Việt, tên khoa học, họ
 PHÂN LOẠI
-  cay [dong-vat|thuc-vat]                Cây phân loại (Giới → Loài, † = tuyệt chủng)
+  cay [dong-vat|thuc-vat|nam]            Cây phân loại (Giới → Loài, † = tuyệt chủng)
   ho-hang <mã1> <mã2>                    Hai loài gần nhau tới đâu?
 SINH THÁI
   chuoi <mã1> <mã2>                      Năng lượng đi từ mã1 tới mã2 qua những ai?
@@ -213,6 +215,10 @@ fn xem(l: Loai, luoi: lta.Luoi, ds: List(Loai)) -> String {
       }
       let an = case l.che_do_an {
         loai.TuDuong -> []
+        loai.PhanGiai -> [
+          nhan("Vai trò")
+          <> "Sinh vật phân giải: trả chất dinh dưỡng về đất, không nằm trên chuỗi ăn",
+        ]
         _ -> [nhan("Ăn") <> danh_ten(ds, l.thuc_an)]
       }
       [

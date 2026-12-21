@@ -295,5 +295,137 @@ pub fn tat_ca() -> List(Loai) {
       ),
     )
       |> nien_dai(HoaThachSong(470.0, "Thực vật trên cạn không mạch (rêu)")),
+    // ── Cây quý hiếm và đặc biệt ───────────────────────────────────
+    tv(
+      "hoang-dan",
+      "Hoàng đàn Hữu Liên",
+      "Tracheophyta",
+      "Pinopsida",
+      "Pinales",
+      "Cupressaceae",
+      "Cupressus",
+      "tonkinensis",
+      CucKyNguyCap,
+      True,
+      Some(
+        "Đặc hữu Việt Nam, chỉ mọc trên đỉnh núi đá vôi. Gỗ và rễ có tinh dầu thơm nên bị khai thác gần hết.",
+      ),
+    )
+      |> de_doa([KhaiThac, BuonBan])
+      |> bao_ton_tai(["Khu BTTN Hữu Liên (Lạng Sơn)"]),
+    tv(
+      "thong-hai-la-det",
+      "Thông hai lá dẹt",
+      "Tracheophyta",
+      "Pinopsida",
+      "Pinales",
+      "Pinaceae",
+      "Pinus",
+      "krempfii",
+      SapNguyCap,
+      True,
+      Some(
+        "Loài thông duy nhất trên thế giới có lá dẹt như lá tre. Đặc hữu cao nguyên Lâm Viên và Bidoup.",
+      ),
+    )
+      |> de_doa([MatSinhCanh, KhaiThac])
+      |> bao_ton_tai(["VQG Bidoup – Núi Bà (Lâm Đồng)"]),
+    tv(
+      "go-do",
+      "Gõ đỏ",
+      "Tracheophyta",
+      "Magnoliopsida",
+      "Fabales",
+      "Fabaceae",
+      "Afzelia",
+      "xylocarpa",
+      NguyCap,
+      False,
+      Some(
+        "Cây họ Đậu của rừng khô Đông Nam Bộ và Tây Nguyên. Gỗ và nu gõ có giá rất cao.",
+      ),
+    )
+      |> de_doa([KhaiThac, BuonBan]),
+    tv(
+      "cam-lai",
+      "Cẩm lai",
+      "Tracheophyta",
+      "Magnoliopsida",
+      "Fabales",
+      "Fabaceae",
+      "Dalbergia",
+      "oliveri",
+      NguyCap,
+      False,
+      Some(
+        "Cùng chi với trắc. Gỗ vân đẹp, bị khai thác trái phép để xuất khẩu.",
+      ),
+    )
+      |> de_doa([KhaiThac, BuonBan]),
+    tv(
+      "dau-rai",
+      "Dầu rái",
+      "Tracheophyta",
+      "Magnoliopsida",
+      "Malvales",
+      "Dipterocarpaceae",
+      "Dipterocarpus",
+      "alatus",
+      SapNguyCap,
+      False,
+      Some(
+        "Họ Dầu thống trị rừng nhiệt đới Đông Nam Á. Nhựa dầu rái từng dùng để trét thuyền.",
+      ),
+    )
+      |> de_doa([KhaiThac, MatSinhCanh]),
+    tv(
+      "nap-am",
+      "Nắp ấm",
+      "Tracheophyta",
+      "Magnoliopsida",
+      "Caryophyllales",
+      "Nepenthaceae",
+      "Nepenthes",
+      "mirabilis",
+      ItQuanTam,
+      False,
+      Some(
+        "Thực vật ăn thịt: lá biến thành chiếc bình chứa dịch tiêu hóa để bẫy côn trùng. Bù đạm cho đất nghèo dinh dưỡng, nhưng vẫn quang hợp nên vẫn là sinh vật tự dưỡng.",
+      ),
+    ),
+    tv(
+      "thien-tue",
+      "Thiên tuế",
+      "Tracheophyta",
+      "Cycadopsida",
+      "Cycadales",
+      "Cycadaceae",
+      "Cycas",
+      "pectinata",
+      SapNguyCap,
+      False,
+      Some(
+        "Trông như cây cọ nhưng là cây hạt trần, họ hàng xa của thông. Bộ Tuế đã có từ trước thời khủng long.",
+      ),
+    )
+      |> de_doa([BuonBan, MatSinhCanh])
+      |> nien_dai(HoaThachSong(280.0, "Bộ Tuế (Cycadales)")),
+    tv(
+      "thach-tung",
+      "Thạch tùng răng cưa",
+      "Tracheophyta",
+      "Lycopodiopsida",
+      "Lycopodiales",
+      "Lycopodiaceae",
+      "Huperzia",
+      "serrata",
+      ChuaXacMinh,
+      False,
+      Some(
+        "Họ hàng còn sống của những cây thạch tùng khổng lồ kỷ Than đá. Chứa huperzine A, được nghiên cứu cho bệnh Alzheimer.",
+      ),
+    )
+      |> de_doa([KhaiThac])
+      |> nien_dai(HoaThachSong(410.0, "Lớp Thạch tùng (Lycopodiopsida)")),
   ]
 }

@@ -77,9 +77,9 @@ pub fn cung_loai_test() {
   assert phan_loai.ho_hang(lay("sao-la"), lay("sao-la")) == phan_loai.CungLoai
 }
 
-pub fn cay_co_hai_goc_test() {
+pub fn cay_co_ba_gioi_test() {
   let rung = phan_loai.dung_cay(du_lieu.tat_ca())
-  assert list.map(rung, fn(n) { n.ten }) == ["Animalia", "Plantae"]
+  assert list.map(rung, fn(n) { n.ten }) == ["Animalia", "Plantae", "Fungi"]
 }
 
 // ── Lưới thức ăn ─────────────────────────────────────────────────────
@@ -144,11 +144,67 @@ pub fn ke_an_test() {
   assert lta.ke_an(luoi(), "ran-rao") == ["dieu-hau", "ran-ho-mang-chua"]
 }
 
+// ── Hệ sinh thái mới & giới Nấm ──────────────────────────────────────
+
+pub fn nam_la_sinh_vat_phan_giai_test() {
+  let nam =
+    list.filter(du_lieu.tat_ca(), fn(l) { l.phan_loai.gioi == loai.Nam })
+  assert list.length(nam) >= 5
+  list.each(nam, fn(l) {
+    assert l.che_do_an == loai.PhanGiai
+    assert l.thuc_an == []
+  })
+}
+
+pub fn cli_danh_sach_nam_test() {
+  let ra = sinh_quyen.chay(["danh-sach", "nam"])
+  assert string.contains(ra, "Nấm linh chi")
+  assert !string.contains(ra, "Sao la")
+}
+
+pub fn bac_dinh_duong_he_moi_test() {
+  // Báo gấm → voọc → nghiến; cá sấu nước mặn → khỉ đuôi dài → cua → đước.
+  assert lta.bac_dinh_duong(luoi(), "bao-gam") == Ok(3.0)
+  assert lta.bac_dinh_duong(luoi(), "ca-map-ho") == Ok(3.0)
+  assert lta.bac_dinh_duong(luoi(), "cho-soi-lua") == Ok(3.0)
+}
+
+pub fn cac_he_sinh_thai_tach_roi_luoi_chinh_test() {
+  // Không có chuỗi năng lượng nào nối hệ biển, rừng ngập mặn hay núi đá
+  // vôi với đồng ruộng / rừng mưa.
+  assert lta.chuoi(luoi(), "lua", "bao-gam") == Error(Nil)
+  assert lta.chuoi(luoi(), "co-bien", "ho") == Error(Nil)
+  assert lta.chuoi(luoi(), "sung", "ca-sau-nuoc-man") == Error(Nil)
+  assert result_ok(lta.chuoi(luoi(), "duoc", "ca-sau-nuoc-man"))
+}
+
+fn result_ok(r: Result(a, b)) -> Bool {
+  case r {
+    Ok(_) -> True
+    Error(_) -> False
+  }
+}
+
+pub fn hai_cay_nuoi_rung_ngap_man_test() {
+  // Có cả đước lẫn mắm, mất đước thì cua vẫn còn mắm để ăn.
+  assert lta.tuyet_chung_day_chuyen(luoi(), "duoc") == []
+  // Mất cua: các loài chỉ ăn cua chết theo, khỉ vẫn còn lá đước.
+  let mat = lta.tuyet_chung_day_chuyen(luoi(), "cua-la-duoc")
+  assert list.contains(mat, "co-thia")
+  assert !list.contains(mat, "khi-duoi-dai")
+}
+
+pub fn he_moi_song_sot_trong_luoi_dong_test() {
+  let ra = sinh_quyen.chay(["luoi-dong", "h=0.5", "c=0.5", "ag"])
+  assert string.contains(ra, "Mọi loài cùng tồn tại")
+  assert string.contains(ra, "Bò biển")
+}
+
 // ── Bảo tồn & CLI ────────────────────────────────────────────────────
 
 pub fn thong_ke_test() {
   let tk = bao_ton.thong_ke(du_lieu.tat_ca())
-  assert tk.tong == tk.dong_vat + tk.thuc_vat
+  assert tk.tong == tk.dong_vat + tk.thuc_vat + tk.nam
   assert tk.tong == list.fold(tk.theo_tinh_trang, 0, fn(acc, c) { acc + c.1 })
 }
 
@@ -1000,7 +1056,7 @@ pub fn luoi_dong_ag_cli_test() {
   let chay = sinh_quyen.chay
   let ra = chay(["luoi-dong", "h=0.5", "c=0.5", "ag"])
   assert string.contains(ra, "+ Arditi–Ginzburg · c=0.5")
-  assert string.contains(ra, "Arditi–Ginzburg: 28/28")
+  assert string.contains(ra, "Arditi–Ginzburg: 48/48")
   assert !string.contains(ra, "KẺ SĂN CẢN TRỞ NHAU")
   assert string.contains(chay(["luoi-dong", "h=0.5", "ag"]), "'ag' cần c > 0")
   assert string.contains(chay(["luoi-dong", "c=0.5", "ag"]), "'ag' cần h > 0")

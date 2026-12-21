@@ -5,10 +5,12 @@
 
 import gleam/option.{type Option, None}
 
-/// Giới sinh vật. Dự án chỉ có Động vật và Thực vật.
+/// Giới sinh vật. Nấm (Fungi) là một giới riêng: gần động vật hơn thực
+/// vật về mặt tiến hóa, không quang hợp, thành tế bào bằng kitin.
 pub type Gioi {
   DongVat
   ThucVat
+  Nam
 }
 
 /// Bảy bậc phân loại chính của Linnaeus.
@@ -45,6 +47,9 @@ pub type CheDoAn {
   AnThucVat
   AnThit
   AnTap
+  /// Phân giải chất hữu cơ (hoại sinh), ký sinh hoặc cộng sinh: cách sống
+  /// của phần lớn các loài nấm. Không xếp bậc dinh dưỡng theo chuỗi ăn.
+  PhanGiai
 }
 
 /// Vị trí của loài trên trục thời gian địa chất.
@@ -135,6 +140,7 @@ pub fn gioi_sang_chuoi(g: Gioi) -> String {
   case g {
     DongVat -> "Động vật (Animalia)"
     ThucVat -> "Thực vật (Plantae)"
+    Nam -> "Nấm (Fungi)"
   }
 }
 
@@ -204,6 +210,7 @@ pub fn che_do_an_sang_chuoi(c: CheDoAn) -> String {
     AnThucVat -> "Ăn thực vật"
     AnThit -> "Ăn thịt"
     AnTap -> "Ăn tạp"
+    PhanGiai -> "Phân giải (hoại sinh, ký sinh hoặc cộng sinh)"
   }
 }
 
@@ -237,6 +244,7 @@ pub fn dong_doi(l: Loai) -> List(String) {
   let gioi = case p.gioi {
     DongVat -> "Animalia"
     ThucVat -> "Plantae"
+    Nam -> "Fungi"
   }
   [gioi, p.nganh, p.lop, p.bo, p.ho, p.chi, p.loai]
 }

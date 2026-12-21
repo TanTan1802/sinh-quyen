@@ -8,7 +8,7 @@
 import gleam/option.{type Option, Some}
 import sinh_quyen/loai.{
   type CheDoAn, type Loai, type MoiDeDoa, type NienDai, type TinhTrang, DongVat,
-  Loai, PhanLoai, ThucVat, TuDuong,
+  Loai, Nam, PhanGiai, PhanLoai, ThucVat, TuDuong,
 }
 
 pub fn dv(
@@ -57,6 +57,32 @@ pub fn tv(
     phan_loai: PhanLoai(ThucVat, nganh, lop, bo, ho, chi, loai_),
     tinh_trang: tt,
     che_do_an: TuDuong,
+    thuc_an: [],
+    dac_huu_vn: dac_huu,
+    ghi_chu: ghi,
+  )
+}
+
+/// Nấm: luôn là sinh vật phân giải, không có danh sách thức ăn.
+pub fn nam(
+  ma: String,
+  ten: String,
+  nganh: String,
+  lop: String,
+  bo: String,
+  ho: String,
+  chi: String,
+  loai_: String,
+  tt: TinhTrang,
+  dac_huu: Bool,
+  ghi: Option(String),
+) -> Loai {
+  loai.moi(
+    ma:,
+    ten:,
+    phan_loai: PhanLoai(Nam, nganh, lop, bo, ho, chi, loai_),
+    tinh_trang: tt,
+    che_do_an: PhanGiai,
     thuc_an: [],
     dac_huu_vn: dac_huu,
     ghi_chu: ghi,
