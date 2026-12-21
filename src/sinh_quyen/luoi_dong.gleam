@@ -11,6 +11,14 @@
 //// bận ăn loài này thì có ít thời gian săn loài kia. h = 0 thì F_pq =
 //// β_pq·x_q·x_p, quay về đúng GLV.
 ////
+//// Holling loại III: tốc độ tấn công nhân thêm s_q = x_q / (x_q + xₙ),
+//// nên con mồi hiếm (x_q ≪ xₙ) gần như không bị săn:
+////
+////     F_pq = β_pq · s_q · x_q · x_p / (1 + h · Σ_k β_pk · s_k · x_k)
+////
+//// Khi một con mồi hiếm đi, kẻ săn tự "chuyển" sang con mồi đông hơn
+//// (prey switching, Murdoch 1969). Con mồi hiếm có cơ hội hồi phục.
+////
 //// - xᵢ  : sinh khối (đơn vị tương đối) của loài i
 //// - rᵢ  : tốc độ tăng trưởng nội tại. Thực vật có rᵢ > 0 (quang hợp),
 ////         động vật có rᵢ < 0 (chết đói nếu không ăn)
@@ -46,6 +54,8 @@ pub type Nut {
     hieu_suat: Float,
     /// Thời gian xử lý (Holling II). 0 = Holling loại I.
     h: Float,
+    /// Mật độ mồi cho nửa hiệu quả tìm kiếm (Holling III). 0 = không có.
+    x_n: Float,
     bac: Int,
   )
 }
@@ -71,6 +81,8 @@ pub type CauHinh {
     giam_chet_theo_bac: Float,
     /// Thời gian xử lý con mồi (Holling loại II). 0 = loại I (GLV gốc).
     thoi_gian_xu_ly: Float,
+    /// Mật độ con mồi để kẻ săn đạt nửa hiệu quả tìm kiếm (Holling III).
+    nua_tim_kiem: Float,
   )
 }
 
@@ -85,6 +97,7 @@ pub const mac_dinh = CauHinh(
   hieu_suat: 0.2,
   giam_chet_theo_bac: 0.5,
   thoi_gian_xu_ly: 0.0,
+  nua_tim_kiem: 0.0,
 )
 
 fn mu(co_so: Float, so_mu: Int) -> Float {
@@ -155,6 +168,7 @@ pub fn dung(
       con_moi: list.map(moi, fn(q) { #(idx(q), ch.san /. n_moi) }),
       hieu_suat: ch.hieu_suat,
       h: ch.thoi_gian_xu_ly,
+      x_n: ch.nua_tim_kiem,
       bac: bac(luoi, ma),
     )
   })
@@ -218,13 +232,22 @@ fn dao_ham(he: List(Nut), x: List(Float)) -> List(Float) {
       case n.con_moi, xp >. 0.0 {
         [], _ | _, False -> acc
         _, True -> {
+          // β·s(x)·x: lượng gặp được con mồi, giảm mạnh khi mồi hiếm (loại III).
+          let gap = fn(beta, xq) {
+            case n.x_n >. 0.0 {
+              False -> beta *. xq
+              True -> beta *. xq *. xq /. { xq +. n.x_n }
+            }
+          }
           let mau =
             1.0
             +. n.h
-            *. list.fold(n.con_moi, 0.0, fn(s, m) { s +. m.1 *. gia_tri(m.0) })
+            *. list.fold(n.con_moi, 0.0, fn(s, m) {
+              s +. gap(m.1, gia_tri(m.0))
+            })
           list.fold(n.con_moi, acc, fn(acc2, m) {
             let #(q, beta) = m
-            let f = beta *. gia_tri(q) *. xp /. mau
+            let f = gap(beta, gia_tri(q)) *. xp /. mau
             let #(loi, mat) = acc2
             #(
               dict.upsert(loi, p, fn(cu) {

@@ -29,7 +29,7 @@ pub fn kich_ban() -> List(KichBan) {
     KichBan(
       "chuot-dong",
       "ran-rao",
-      ThamSo(1.0, 0.1, 0.02, 0.5, None, 0.0, 0.0),
+      ThamSo(1.0, 0.1, 0.02, 0.5, None, 0.0, 0.0, 0.0),
       40.0,
       8.0,
       40.0,
@@ -37,7 +37,7 @@ pub fn kich_ban() -> List(KichBan) {
     KichBan(
       "huou-sao",
       "ho",
-      ThamSo(0.4, 0.05, 0.004, 0.2, None, 0.0, 0.0),
+      ThamSo(0.4, 0.05, 0.004, 0.2, None, 0.0, 0.0, 0.0),
       80.0,
       5.0,
       100.0,
@@ -45,7 +45,7 @@ pub fn kich_ban() -> List(KichBan) {
     KichBan(
       "chau-chau",
       "ech-dong",
-      ThamSo(2.0, 0.05, 0.01, 1.0, None, 0.0, 0.0),
+      ThamSo(2.0, 0.05, 0.01, 1.0, None, 0.0, 0.0, 0.0),
       150.0,
       30.0,
       20.0,
@@ -53,7 +53,7 @@ pub fn kich_ban() -> List(KichBan) {
     KichBan(
       "ca-chep",
       "co-trang",
-      ThamSo(0.8, 0.04, 0.01, 0.4, None, 0.0, 0.0),
+      ThamSo(0.8, 0.04, 0.01, 0.4, None, 0.0, 0.0, 0.0),
       60.0,
       15.0,
       50.0,
@@ -86,8 +86,10 @@ Tùy chọn (dạng khóa=giá-trị):
   khai_thac=0.1  con người khai thác/săn bắt CẢ HAI loài với cường độ này
   alpha= beta= delta= gamma=   ghi đè tham số mô hình
   h=0.2          thời gian xử lý mỗi con mồi: Holling loại II (kẻ săn biết 'no')
+  xn=20          mật độ mồi để kẻ săn đạt nửa hiệu quả tìm kiếm: Holling loại III
+                 (mồi hiếm thì khó tìm, có nơi trú ẩn; đường phản ứng hình chữ S)
   pha            vẽ thêm biểu đồ pha (con mồi – kẻ săn)
-  quet-k         quét sức chứa K, vẽ biểu đồ rẽ nhánh (cần h > 0)
+  quet-k         quét sức chứa K, vẽ biểu đồ rẽ nhánh (cần h > 0 hoặc xn > 0)
 
 Ví dụ:
   gleam run -- quan-the chuot-dong ran-rao
@@ -98,7 +100,12 @@ Ví dụ:
 Nghịch lý làm giàu (Holling II + sức chứa K):
   gleam run -- quan-the chuot-dong ran-rao h=0.2 k=100 pha   (ổn định)
   gleam run -- quan-the chuot-dong ran-rao h=0.2 k=300 pha   (dao động)
-  gleam run -- quan-the chuot-dong ran-rao h=0.2 quet-k     (biểu đồ rẽ nhánh)"
+  gleam run -- quan-the chuot-dong ran-rao h=0.2 quet-k     (biểu đồ rẽ nhánh)
+
+Holling III xóa nghịch lý làm giàu:
+  gleam run -- quan-the chuot-dong ran-rao h=0.05 k=1000 pha          (loại II: dao động, sụp đổ)
+  gleam run -- quan-the chuot-dong ran-rao h=0.05 xn=20 k=1000 pha    (loại III: ổn định)
+  gleam run -- quan-the chuot-dong ran-rao h=0.05 xn=20 quet-k"
 }
 
 // ── Đọc tùy chọn ─────────────────────────────────────────────────────
@@ -155,6 +162,7 @@ fn ap_tuy_chon(tc: TuyChon, arg: String) -> Result(TuyChon, String) {
             "delta" -> doi(ThamSo(..p, delta: v))
             "gamma" -> doi(ThamSo(..p, gamma: v))
             "h" -> doi(ThamSo(..p, h: v))
+            "xn" -> doi(ThamSo(..p, x_n: v))
             _ -> Error("Không có tùy chọn '" <> khoa <> "'.")
           }
         }
@@ -193,7 +201,7 @@ pub fn chay(
           KichBan(
             moi.ma,
             san.ma,
-            ThamSo(1.0, 0.1, 0.02, 0.5, None, 0.0, 0.0),
+            ThamSo(1.0, 0.1, 0.02, 0.5, None, 0.0, 0.0, 0.0),
             40.0,
             8.0,
             40.0,
@@ -243,15 +251,27 @@ fn bao_cao(moi: Loai, san: Loai, tc: TuyChon) -> String {
       <> so_gon(p.khai_thac)
       <> "  h="
       <> so_gon(p.h)
+      <> case p.x_n >. 0.0 {
+      True -> "  xₙ=" <> so_gon(p.x_n)
+      False -> ""
+    }
       <> " · "
       <> int.to_string(float.round(kb.nam))
       <> " năm, RK4 dt=0.01",
-    case p.h >. 0.0 {
-      True ->
+    case quan_the.loai_phan_ung(p) {
+      quan_the.LoaiIII ->
+        "Phản ứng chức năng: HOLLING LOẠI III (chữ S). Mồi hiếm thì kẻ săn khó tìm, đạt nửa hiệu quả khi có "
+        <> so_2(p.x_n)
+        <> " con mồi"
+        <> case p.h >. 0.0 {
+          True -> ", ăn tối đa 1/h = " <> so_2(1.0 /. p.h) <> " con mồi/năm"
+          False -> ", không có thời gian xử lý nên không bão hòa"
+        }
+      quan_the.LoaiII ->
         "Phản ứng chức năng: HOLLING LOẠI II. Mỗi kẻ săn ăn tối đa 1/h = "
         <> so_2(1.0 /. p.h)
         <> " con mồi/năm (mô hình Rosenzweig–MacArthur)"
-      False ->
+      quan_the.LoaiI ->
         "Phản ứng chức năng: Holling loại I, ăn tỷ lệ thuận với lượng mồi, không bao giờ no (h=0)"
     },
     "",
@@ -285,7 +305,7 @@ fn bao_cao(moi: Loai, san: Loai, tc: TuyChon) -> String {
   }
 
   let chu_ky = case quan_the.chu_ky_do_duoc(kq.diem), p.k, p.khai_thac {
-    Ok(t), None, 0.0 if p.h == 0.0 ->
+    Ok(t), None, 0.0 if p.h == 0.0 && p.x_n == 0.0 ->
       "  🔁 Chu kỳ dao động: ~"
       <> so_2(t)
       <> " năm (lý thuyết, khi dao động nhỏ: 2π/√(αγ) = "
@@ -301,12 +321,14 @@ fn bao_cao(moi: Loai, san: Loai, tc: TuyChon) -> String {
       "  🎯 Cân bằng ổn định TRUNG TÍNH: quỹ đạo khép kín, biên độ phụ thuộc điểm xuất phát."
     quan_the.HoiTu ->
       "  🎯 Cân bằng ỔN ĐỊNH: dao động tắt dần, hai quần thể hội tụ về điểm cân bằng."
-    quan_the.KhongOnDinh(dinh_buou:) ->
+    quan_the.KhongOnDinh ->
       case p.k {
         Some(_) ->
-          "  🎯 Cân bằng KHÔNG ỔN ĐỊNH: x* nằm bên trái đỉnh bướu (x_bướu = "
-          <> so_2(dinh_buou)
-          <> ")"
+          "  🎯 Cân bằng KHÔNG ỔN ĐỊNH: "
+          <> case quan_the.dinh_buou(p) {
+            Ok(b) -> "x* nằm bên trái đỉnh bướu (x_bướu = " <> so_2(b) <> ")"
+            Error(Nil) -> "J₁₁ > 0 tại x*"
+          }
           <> case kq.moi_mat, kq.san_mat {
             None, None ->
               ", nên hệ rơi vào CHU KỲ GIỚI HẠN, tức dao động tự duy trì."
@@ -318,13 +340,39 @@ fn bao_cao(moi: Loai, san: Loai, tc: TuyChon) -> String {
       }
     quan_the.KhongCanBang -> "  🎯 Không có điểm cân bằng để xét ổn định."
   }
-  let k_toi_han = case quan_the.k_toi_han(p) {
-    Ok(k) -> [
+  let k_toi_han = case quan_the.k_toi_han(p), quan_the.loai_phan_ung(p) {
+    Ok(k), _ -> [
       "  📐 Sức chứa tới hạn K_c = "
       <> so_2(k)
       <> ": K < K_c thì ổn định, K > K_c thì dao động (rẽ nhánh Hopf).",
     ]
-    Error(Nil) -> []
+    Error(Nil), quan_the.LoaiIII ->
+      case quan_the.can_bang(ThamSo(..p, k: None)) {
+        Ok(_) -> [
+          "  📐 Không có K tới hạn: phản ứng chữ S giữ hệ ổn định với MỌI sức chứa K.",
+        ]
+        Error(Nil) -> []
+      }
+    Error(Nil), _ -> []
+  }
+  let dan_hoi = case
+    quan_the.loai_phan_ung(p),
+    quan_the.can_bang(ThamSo(..p, k: None))
+  {
+    quan_the.LoaiI, _ | _, Error(Nil) -> []
+    _, Ok(#(x, _)) -> {
+      let eta = quan_the.do_dan_hoi(p, x)
+      [
+        "  📊 Độ đàn hồi của phản ứng tại x*: η = "
+        <> so_2(eta)
+        <> case eta >. 1.0 {
+          True ->
+            " > 1: kẻ săn đang ở đoạn TĂNG TỐC của chữ S, ăn tỉ lệ nhiều hơn khi mồi đông, nên kìm mồi lại (ổn định hóa)."
+          False ->
+            " < 1: kẻ săn đang ở đoạn BÃO HÒA, mồi càng đông thì tỉ lệ bị ăn càng giảm (xu hướng gây bất ổn khi K lớn)."
+        },
+      ]
+    }
   }
 
   let tuyet_chung =
@@ -352,12 +400,22 @@ fn bao_cao(moi: Loai, san: Loai, tc: TuyChon) -> String {
       thong_ke_dong("S " <> san.ten, tk_y),
       can_bang,
       on_dinh,
-      ..list.append(k_toi_han, [chu_ky])
+      ..list.flatten([dan_hoi, k_toi_han, [chu_ky]])
     ],
     tuyet_chung,
-    case p.h >. 0.0 {
-      True -> ["", ..ve_phan_ung(p, tk_x.lon_nhat)]
-      False -> []
+    case quan_the.loai_phan_ung(p) {
+      quan_the.LoaiI -> []
+      quan_the.LoaiII -> ["", ..ve_phan_ung(p, tk_x.lon_nhat)]
+      // Chữ S chỉ lộ rõ khi trục ngang đủ rộng để thấy cả đoạn bão hòa.
+      quan_the.LoaiIII -> {
+        let bao_hoa = case p.h >. 0.0 {
+          True -> 2.0 /. { p.beta *. p.h }
+          False -> 0.0
+        }
+        let max_x =
+          tk_x.lon_nhat |> float.max(bao_hoa) |> float.max(5.0 *. p.x_n)
+        ["", ..ve_phan_ung(p, max_x)]
+      }
     },
     case tc.pha {
       True -> ["", ..ve_pha(kq.diem)]
@@ -386,7 +444,7 @@ fn nhan_xet(
     <> ": thức ăn nhiều thì kẻ săn sinh sôi, kẻ săn nhiều thì con mồi giảm, rồi kẻ săn đói và giảm theo.",
   ]
   let trung_binh = case p.k, p.khai_thac, kq.moi_mat, kq.san_mat {
-    None, 0.0, None, None if p.h == 0.0 -> [
+    None, 0.0, None, None if p.h == 0.0 && p.x_n == 0.0 -> [
       "💡 Định lý về trung bình: trong mô hình cổ điển, trung bình theo thời gian của mỗi quần thể (qua trọn chu kỳ) đúng bằng điểm cân bằng, dù quần thể không bao giờ dừng ở đó.",
     ]
     _, _, _, _ -> []
@@ -395,16 +453,19 @@ fn nhan_xet(
     Some(_), quan_the.HoiTu -> [
       "💡 Với sức chứa K, dao động tắt dần và hai quần thể hội tụ về điểm cân bằng: môi trường giới hạn làm hệ ổn định hơn.",
     ]
-    Some(_), quan_the.KhongOnDinh(..) -> [
+    Some(_), quan_the.KhongOnDinh -> [
       "💡 NGHỊCH LÝ LÀM GIÀU (Rosenzweig, 1971): tăng sức chứa K, tức là cho con mồi NHIỀU thức ăn hơn, lại làm hệ MẤT ổn định. Dao động biên độ lớn kéo quần thể xuống rất thấp ở đáy chu kỳ, dễ dẫn tới tuyệt chủng. Thử giảm k= xuống dưới K_c để so sánh.",
     ]
     _, _ -> []
   }
-  let holling = case p.h >. 0.0 {
-    True -> [
+  let holling = case quan_the.loai_phan_ung(p) {
+    quan_the.LoaiII -> [
       "💡 Kẻ săn 'no' khi mồi nhiều: lượng ăn bị giới hạn bởi thời gian xử lý mỗi con mồi. Vì vậy kẻ săn không kìm được con mồi khi mồi bùng nổ, và hệ dễ dao động hơn Holling loại I.",
     ]
-    False -> []
+    quan_the.LoaiIII -> [
+      "💡 Holling loại III: khi mồi hiếm, kẻ săn khó tìm (mồi trốn vào nơi trú ẩn, kẻ săn chưa 'học' cách săn hoặc chuyển sang mồi khác). Áp lực săn giảm mạnh ở mật độ thấp nên con mồi có 'vùng an toàn', khó bị săn tới tuyệt chủng. Đó là lý do loại III làm hệ ổn định hơn loại II.",
+    ]
+    quan_the.LoaiI -> []
   }
   let khai_thac = case p.khai_thac >. 0.0, kq.san_mat, quan_the.can_bang(p) {
     True, Some(_), Error(Nil) -> [
@@ -515,22 +576,55 @@ pub fn quet(
   })
 }
 
+fn ten_loai(p: ThamSo) -> String {
+  case quan_the.loai_phan_ung(p) {
+    quan_the.LoaiI -> "Holling I"
+    quan_the.LoaiII -> "Holling II, h=" <> so_gon(p.h)
+    quan_the.LoaiIII ->
+      "Holling III, h=" <> so_gon(p.h) <> ", xₙ=" <> so_gon(p.x_n)
+  }
+}
+
+/// Khoảng K cần quét: quanh K_c nếu có. Với loại III không có K_c thì
+/// dùng K_c của chính kẻ săn đó nếu là loại II (xₙ = 0), để so sánh.
+fn moc_quet(p: ThamSo) -> Result(#(Float, Bool), Nil) {
+  case quan_the.k_toi_han(p), quan_the.loai_phan_ung(p) {
+    Ok(kc), _ -> Ok(#(kc, True))
+    Error(Nil), quan_the.LoaiIII ->
+      case quan_the.k_toi_han(ThamSo(..p, x_n: 0.0)) {
+        Ok(kc) -> Ok(#(kc, False))
+        Error(Nil) ->
+          case quan_the.can_bang(ThamSo(..p, k: None)) {
+            Ok(#(x, _)) -> Ok(#(x *. 4.0, False))
+            Error(Nil) -> Error(Nil)
+          }
+      }
+    Error(Nil), _ -> Error(Nil)
+  }
+}
+
 fn quet_k(moi: Loai, san: Loai, kb: KichBan) -> String {
   let p = kb.tham_so
-  case quan_the.k_toi_han(p) {
+  case moc_quet(p) {
     Error(Nil) ->
-      "❌ quet-k cần Holling loại II (h > 0) và một điểm cân bằng hợp lệ. Thử thêm h=0.2."
-    Ok(kc) -> {
+      "❌ quet-k cần Holling loại II (h > 0) hoặc III (xn > 0) và một điểm cân bằng hợp lệ. Thử thêm h=0.2."
+    Ok(#(kc, co_kc)) -> {
       let cac_k =
         day(0, 15)
-        |> list.map(fn(i) { kc *. { 0.5 +. int.to_float(i) *. 0.1 } })
+        |> list.map(fn(i) {
+          let buoc = case co_kc {
+            True -> 0.1
+            False -> 0.25
+          }
+          kc *. { 0.5 +. int.to_float(i) *. buoc }
+        })
       let muc = quet(p, kb.x0, kb.y0, cac_k)
-      let max = list.fold(muc, 1.0, fn(m, x) { float.max(m, x.lon) })
+      let assert Ok(#(x_sao, _)) = quan_the.can_bang(p)
+      let max = list.fold(muc, x_sao *. 2.0, fn(m, x) { float.max(m, x.lon) })
       let w = 50
       let cot = fn(v: Float) {
         int.clamp(float.round(v /. max *. int.to_float(w - 1)), 0, w - 1)
       }
-      let assert Ok(#(x_sao, _)) = quan_the.can_bang(p)
       let dong =
         list.map(muc, fn(m) {
           let a = cot(m.nho)
@@ -556,7 +650,7 @@ fn quet_k(moi: Loai, san: Loai, kb: KichBan) -> String {
             False, False -> "chu kỳ " <> so_2(m.nho) <> "–" <> so_2(m.lon)
           }
           string.pad_start(so_2(m.k), 8, " ")
-          <> case m.k <. kc {
+          <> case m.k <. kc || !co_kc {
             True -> " │"
             False -> " ┃"
           }
@@ -570,8 +664,8 @@ fn quet_k(moi: Loai, san: Loai, kb: KichBan) -> String {
             <> moi.ten
             <> " theo sức chứa K ("
             <> san.ten
-            <> " là kẻ săn, Holling II, h="
-            <> so_gon(p.h)
+            <> " là kẻ săn, "
+            <> ten_loai(p)
             <> ")",
           "   Mỗi hàng là một giá trị K. Thanh █ là khoảng dao động của "
             <> moi.ten
@@ -583,14 +677,25 @@ fn quet_k(moi: Loai, san: Loai, kb: KichBan) -> String {
           "       K  0" <> string.repeat(" ", w - 2) <> so_2(max),
         ],
         dong,
-        [
-          "",
-          "📐 K_c = "
-            <> so_2(kc)
-            <> " (đường ┃ bắt đầu từ đây). Dưới K_c hệ hội tụ, trên K_c hệ dao động, và K càng lớn thì biên độ càng rộng, đáy chu kỳ càng sát 0.",
-          "💡 NGHỊCH LÝ LÀM GIÀU: thêm thức ăn cho con mồi (tăng K) không làm hệ 'khỏe' hơn mà làm nó bất ổn và dễ sụp đổ. Bài học cho bảo tồn: bón phân, cho ăn bổ sung hay làm phú dưỡng hồ ao có thể gây mất cân bằng hệ sinh thái.",
-          "   Điểm cân bằng x* KHÔNG đổi theo K: thêm thức ăn cho con mồi rốt cuộc chỉ nuôi thêm kẻ săn (y* tăng).",
-        ],
+        case co_kc {
+          False -> [
+            "",
+            "📐 Không có K tới hạn: với phản ứng chữ S, hệ ổn định trên TOÀN BỘ khoảng K đã quét.",
+            "   Khoảng K này lấy quanh K_c = "
+              <> so_2(kc)
+              <> " của cùng kẻ săn nếu dùng loại II (xn=0). Ở đó loại II đã dao động, còn loại III vẫn hội tụ.",
+            "💡 HOLLING III XÓA NGHỊCH LÝ LÀM GIÀU: khi mồi hiếm, kẻ săn khó tìm nên áp lực săn giảm mạnh. Con mồi không thể bị đẩy xuống đáy chu kỳ, nên dao động không tự khuếch đại.",
+            "   Đúng khi η = x·f′/f > 1 tại x*. So sánh: thêm xn=0 vào lệnh này.",
+          ]
+          True -> [
+            "",
+            "📐 K_c = "
+              <> so_2(kc)
+              <> " (đường ┃ bắt đầu từ đây). Dưới K_c hệ hội tụ, trên K_c hệ dao động, và K càng lớn thì biên độ càng rộng, đáy chu kỳ càng sát 0.",
+            "💡 NGHỊCH LÝ LÀM GIÀU: thêm thức ăn cho con mồi (tăng K) không làm hệ 'khỏe' hơn mà làm nó bất ổn và dễ sụp đổ. Bài học cho bảo tồn: bón phân, cho ăn bổ sung hay làm phú dưỡng hồ ao có thể gây mất cân bằng hệ sinh thái.",
+            "   Điểm cân bằng x* KHÔNG đổi theo K: thêm thức ăn cho con mồi rốt cuộc chỉ nuôi thêm kẻ săn (y* tăng).",
+          ]
+        },
       ])
       |> string.join("\n")
     }
@@ -602,9 +707,16 @@ fn quet_k(moi: Loai, san: Loai, kb: KichBan) -> String {
 fn ve_phan_ung(p: ThamSo, max_x: Float) -> List(String) {
   let w = 48
   let h = 10
-  let loai_1 = ThamSo(..p, h: 0.0)
-  let tran = 1.0 /. p.h
-  let max_y = float.max(quan_the.luong_an(p, max_x) *. 1.25, tran *. 1.05)
+  let loai_1 = ThamSo(..p, h: 0.0, x_n: 0.0)
+  let co_tran = p.h >. 0.0
+  let tran = case co_tran {
+    True -> 1.0 /. p.h
+    False -> -1.0
+  }
+  let max_y = case co_tran {
+    True -> float.max(quan_the.luong_an(p, max_x) *. 1.25, tran *. 1.05)
+    False -> quan_the.luong_an(p, max_x) *. 1.25
+  }
   let hang = fn(v: Float) { float.round(v /. max_y *. int.to_float(h - 1)) }
   let hang_tran = hang(tran)
   let dong =
@@ -618,7 +730,7 @@ fn ve_phan_ung(p: ThamSo, max_x: Float) -> List(String) {
           case
             hang(quan_the.luong_an(p, x)) == r,
             hang(quan_the.luong_an(loai_1, x)) == r,
-            r == hang_tran
+            co_tran && r == hang_tran
           {
             True, _, _ -> "●"
             False, True, _ -> "·"
@@ -630,8 +742,16 @@ fn ve_phan_ung(p: ThamSo, max_x: Float) -> List(String) {
       }
     })
   [
-    "  Phản ứng chức năng: ● loại II (bão hòa) · loại I (thẳng) ┄ mức trần 1/h = "
-      <> so_2(tran),
+    "  Phản ứng chức năng: ● "
+      <> case quan_the.loai_phan_ung(p) {
+      quan_the.LoaiIII -> "loại III (chữ S)"
+      _ -> "loại II (bão hòa)"
+    }
+      <> " · loại I (thẳng)"
+      <> case co_tran {
+      True -> " ┄ mức trần 1/h = " <> so_2(tran)
+      False -> ""
+    },
     "  ↑ con mồi bị ăn / kẻ săn / năm",
     ..list.append(dong, [
       "  └"

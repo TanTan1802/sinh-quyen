@@ -284,6 +284,7 @@ const co_dien = ThamSo(
   k: None,
   khai_thac: 0.0,
   h: 0.0,
+  x_n: 0.0,
 )
 
 fn gan(a: Float, b: Float, sai_so_tuong_doi: Float) -> Bool {
@@ -538,6 +539,7 @@ const holling = ThamSo(
   k: Some(100.0),
   khai_thac: 0.0,
   h: 0.2,
+  x_n: 0.0,
 )
 
 pub fn luong_an_bao_hoa_test() {
@@ -566,7 +568,7 @@ pub fn k_toi_han_test() {
   let assert Ok(kc) = quan_the.k_toi_han(holling)
   assert gan(kc, 150.0, 1.0e-9)
   assert quan_the.on_dinh(holling) == quan_the.HoiTu
-  let assert quan_the.KhongOnDinh(_) =
+  let assert quan_the.KhongOnDinh =
     quan_the.on_dinh(ThamSo(..holling, k: Some(200.0)))
 }
 
@@ -645,4 +647,114 @@ pub fn luoi_dong_holling_cli_test() {
   assert string.contains(ra, "PHẢN ỨNG CHỨC NĂNG HOLLING II")
   assert string.contains(chay(["luoi-dong", "h=5"]), "chắc chắn suy giảm")
   assert string.contains(chay(["luoi-dong", "h=abc"]), "'h' phải là số")
+}
+
+// ── Phản ứng chức năng Holling loại III ──────────────────────────────
+
+const holling_3 = ThamSo(..holling, h: 0.05, x_n: 20.0)
+
+pub fn holling_3_chu_s_test() {
+  let p = holling_3
+  // Mồi hiếm: ăn ít hơn hẳn loại II (≈ βx²/xₙ), và tỉ lệ ăn f/x TĂNG dần.
+  let loai_2 = ThamSo(..p, x_n: 0.0)
+  assert quan_the.luong_an(p, 1.0) <. 0.1 *. quan_the.luong_an(loai_2, 1.0)
+  assert quan_the.luong_an(p, 2.0) /. 2.0 >. quan_the.luong_an(p, 1.0)
+  // Mồi rất đông: vẫn bão hòa ở 1/h như loại II.
+  assert gan(quan_the.luong_an(p, 1.0e7), 1.0 /. p.h, 0.001)
+  assert quan_the.loai_phan_ung(p) == quan_the.LoaiIII
+  assert quan_the.loai_phan_ung(loai_2) == quan_the.LoaiII
+  assert quan_the.loai_phan_ung(co_dien) == quan_the.LoaiI
+}
+
+pub fn do_dan_hoi_test() {
+  // η = 1 (loại I), < 1 (loại II), > 1 ở đoạn tăng tốc của loại III.
+  assert quan_the.do_dan_hoi(co_dien, 30.0) == 1.0
+  assert quan_the.do_dan_hoi(holling, 30.0) <. 1.0
+  assert quan_the.do_dan_hoi(holling_3, 5.0) >. 1.0
+  // So với đạo hàm số: η = x·f′/f.
+  let x = 37.0
+  let d = 1.0e-4
+  let so =
+    {
+      quan_the.phan_ung(holling_3, x +. d)
+      -. quan_the.phan_ung(holling_3, x -. d)
+    }
+    /. { 2.0 *. d }
+    *. x
+    /. quan_the.phan_ung(holling_3, x)
+  assert gan(quan_the.do_dan_hoi(holling_3, x), so, 1.0e-6)
+}
+
+pub fn holling_3_can_bang_dung_yen_test() {
+  let p = ThamSo(..holling_3, k: Some(300.0))
+  let assert Ok(#(x, y)) = quan_the.can_bang(p)
+  let kq = quan_the.mo_phong(p, x, y, 20.0, 0.01, 20)
+  list.each(kq.diem, fn(d) {
+    assert gan(d.x, x, 1.0e-6)
+    assert gan(d.y, y, 1.0e-6)
+  })
+}
+
+pub fn holling_3_tang_k_toi_han_test() {
+  // xₙ vừa phải: vẫn có K_c nhưng lớn hơn loại II (150), và khớp mô phỏng.
+  let p = ThamSo(..holling, x_n: 20.0)
+  let assert Ok(kc) = quan_the.k_toi_han(p)
+  assert kc >. 200.0
+  assert bien_do(ThamSo(..p, k: Some(kc *. 0.9))) <. 0.5
+  assert bien_do(ThamSo(..p, k: Some(kc *. 1.2))) >. 20.0
+  // Với xₙ = 0, công thức tổng quát cho lại K_c của loại II.
+  let assert Ok(kc2) = quan_the.k_toi_han(ThamSo(..p, x_n: 0.0))
+  assert gan(kc2, 150.0, 1.0e-9)
+}
+
+pub fn holling_3_xoa_nghich_ly_lam_giau_test() {
+  // h = 0.05, xₙ = 20: η > 1 tại x*, không còn K tới hạn.
+  assert quan_the.k_toi_han(holling_3) == Error(Nil)
+  let giau = ThamSo(..holling_3, k: Some(1000.0))
+  assert quan_the.on_dinh(giau) == quan_the.HoiTu
+  assert bien_do(giau) <. 0.5
+  // Cùng kẻ săn nhưng loại II thì mất ổn định.
+  assert quan_the.on_dinh(ThamSo(..giau, x_n: 0.0)) == quan_the.KhongOnDinh
+}
+
+pub fn holling_3_cli_test() {
+  let chay = sinh_quyen.chay
+  let ra =
+    chay(["quan-the", "chuot-dong", "ran-rao", "h=0.05", "xn=20", "k=1000"])
+  assert string.contains(ra, "HOLLING LOẠI III")
+  assert string.contains(ra, "Không có K tới hạn")
+  assert string.contains(ra, "loại III (chữ S)")
+  assert string.contains(
+    chay(["quan-the", "chuot-dong", "ran-rao", "h=0.05", "xn=20", "quet-k"]),
+    "XÓA NGHỊCH LÝ LÀM GIÀU",
+  )
+}
+
+fn he_holling_3(h: Float, xn: Float) {
+  ld.dung(
+    luoi(),
+    ld.CauHinh(..ld.mac_dinh, thoi_gian_xu_ly: h, nua_tim_kiem: xn),
+    [],
+  )
+}
+
+pub fn luoi_holling_3_cuu_ech_dong_test() {
+  // Loại II: ếch đồng bị loại trừ cạnh tranh. Loại III: nó trú ẩn được.
+  let ii = he_holling_3(0.5, 0.0)
+  let kq_ii = ld.mo_phong(ii, ld.khoi_dau(ii, []), 300.0, 0.1, 30)
+  assert dict.has_key(kq_ii.mat, chi_so(ii, "ech-dong"))
+  let iii = he_holling_3(0.5, 0.5)
+  let kq_iii = ld.mo_phong(iii, ld.khoi_dau(iii, []), 300.0, 0.1, 30)
+  assert dict.is_empty(kq_iii.mat)
+  let tru_an = lenh_luoi_dong.vung_tru_an(iii, ld.cuoi(kq_iii), 0.5)
+  assert list.any(tru_an, fn(c) { { c.0 }.ma == "ech-dong" && c.1 <. 0.5 })
+}
+
+pub fn luoi_dong_holling_3_cli_test() {
+  let chay = sinh_quyen.chay
+  let ra = chay(["luoi-dong", "h=0.5", "xn=0.5"])
+  assert string.contains(ra, "Holling III")
+  assert string.contains(ra, "VÙNG TRÚ ẨN")
+  assert string.contains(ra, "Mọi loài cùng tồn tại")
+  assert string.contains(chay(["luoi-dong", "xn=-1"]), "'xn' phải là số")
 }

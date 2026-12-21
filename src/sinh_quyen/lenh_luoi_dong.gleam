@@ -20,6 +20,8 @@ pub type ThiNghiem {
     san: List(#(String, Float)),
     /// Thời gian xử lý Holling II, áp dụng cho mọi kẻ săn.
     h: Float,
+    /// Mật độ mồi cho nửa hiệu quả tìm kiếm (Holling III).
+    xn: Float,
   )
 }
 
@@ -35,6 +37,8 @@ Cách dùng: gleam run -- luoi-dong [tùy chọn...]
   san=ho:0.05        con người săn bắt một loài với cường độ e (lặp lại được)
   h=0.5              thời gian xử lý mồi Holling loại II (mặc định 0 = loại I)
                      kẻ săn nhiều mồi chia thời gian: F = β·x·y / (1 + h·Σ βₖxₖ)
+  xn=1               Holling loại III: mồi hiếm (x ≪ xn) khó tìm, kẻ săn chuyển
+                     sang mồi đông hơn. Nhân β với s = x/(x + xn)
 
 Ví dụ:
   gleam run -- luoi-dong
@@ -42,7 +46,8 @@ Ví dụ:
   gleam run -- luoi-dong bo=sung
   gleam run -- luoi-dong san=ran-rao:0.02 san=dieu-hau:0.02
   gleam run -- luoi-dong h=0.5
-  gleam run -- luoi-dong h=0.5 san=ho:0.05"
+  gleam run -- luoi-dong h=0.5 san=ho:0.05
+  gleam run -- luoi-dong h=0.5 xn=1"
 }
 
 // ── Đọc tùy chọn ─────────────────────────────────────────────────────
@@ -69,7 +74,7 @@ fn doc_tuy_chon(
         )
     }
   }
-  list.try_fold(args, ThiNghiem(300.0, [], [], 0.0), fn(tn, arg) {
+  list.try_fold(args, ThiNghiem(300.0, [], [], 0.0, 0.0), fn(tn, arg) {
     case string.split_once(arg, "=") {
       Ok(#("nam", v)) ->
         case doc_so(v) {
@@ -80,6 +85,11 @@ fn doc_tuy_chon(
         case doc_so(v) {
           Ok(h) if h >=. 0.0 && h <=. 100.0 -> Ok(ThiNghiem(..tn, h: h))
           _ -> Error("'h' phải là số trong khoảng [0, 100].")
+        }
+      Ok(#("xn", v)) ->
+        case doc_so(v) {
+          Ok(x) if x >=. 0.0 && x <=. 1000.0 -> Ok(ThiNghiem(..tn, xn: x))
+          _ -> Error("'xn' phải là số trong khoảng [0, 1000].")
         }
       Ok(#("bo", v)) -> {
         use mas <- result.try(list.try_map(string.split(v, ","), kiem_ma))
@@ -110,7 +120,8 @@ pub fn chay(ds: List(Loai), luoi: lta.Luoi, args: List(String)) -> String {
     Error(loi) ->
       "❌ " <> loi <> "\nXem hướng dẫn: gleam run -- luoi-dong tro-giup"
     Ok(tn) -> {
-      let ch = ld.CauHinh(..ld.mac_dinh, thoi_gian_xu_ly: tn.h)
+      let ch =
+        ld.CauHinh(..ld.mac_dinh, thoi_gian_xu_ly: tn.h, nua_tim_kiem: tn.xn)
       let goc_he = ld.dung(luoi, ch, [])
       let goc = ld.mo_phong(goc_he, ld.khoi_dau(goc_he, []), tn.nam, dt, 400)
       case tn.bo, tn.san {
@@ -136,14 +147,21 @@ fn tieu_de(he: List(Nut), luoi: lta.Luoi, tn: ThiNghiem) -> List(String) {
       <> " quan hệ ăn · "
       <> int.to_string(float.round(tn.nam))
       <> " năm",
-    case tn.h == 0.0 {
-      True ->
-        "   dxᵢ/dt = xᵢ·(rᵢ + Σⱼ aᵢⱼ·xⱼ) · Holling I · RK4 dt="
+    case tn.xn >. 0.0, tn.h >. 0.0 {
+      True, _ ->
+        "   Holling III · h="
+        <> float.to_string(tn.h)
+        <> " · xₙ="
+        <> float.to_string(tn.xn)
+        <> " · F_pq = β·s_q·x_q·x_p / (1 + h·Σₖ βₖsₖxₖ), s = x/(x + xₙ) · RK4 dt="
         <> float.to_string(dt)
-      False ->
+      False, True ->
         "   Holling II · h="
         <> float.to_string(tn.h)
         <> " · F_pq = β·x_q·x_p / (1 + h·Σₖ βₖxₖ) · RK4 dt="
+        <> float.to_string(dt)
+      False, False ->
+        "   dxᵢ/dt = xᵢ·(rᵢ + Σⱼ aᵢⱼ·xⱼ) · Holling I · RK4 dt="
         <> float.to_string(dt)
     },
     "",
@@ -217,6 +235,7 @@ fn bao_cao_goc(
     kim_tu_thap(he, cuoi),
     ["", ..on_dinh(ds, he, kq)],
     ghi_holling(ds, he, tn),
+    ghi_holling_3(ds, he, cuoi, tn),
     [
       "",
       "Thử nghiệm: gleam run -- luoi-dong bo=<mã>  ·  luoi-dong san=<mã>:<cường độ>",
@@ -233,6 +252,75 @@ pub fn chet_doi_chac_chan(he: List(Nut)) -> List(Nut) {
   list.filter(he, fn(n) {
     n.con_moi != [] && n.h >. 0.0 && n.hieu_suat /. n.h <=. 0.0 -. n.r
   })
+}
+
+/// Các loài đang ở "vùng trú ẩn" của Holling III: còn sống, có kẻ săn,
+/// và sinh khối dưới xₙ nên hiệu quả tìm kiếm s = x/(x + xₙ) < 1/2.
+pub fn vung_tru_an(
+  he: List(Nut),
+  x: List(Float),
+  xn: Float,
+) -> List(#(Nut, Float)) {
+  let bi_san =
+    he
+    |> list.flat_map(fn(n) { list.map(n.con_moi, fn(c) { c.0 }) })
+    |> set.from_list
+  list.zip(he, x)
+  |> list.index_map(fn(c, i) { #(c, i) })
+  |> list.filter(fn(c) {
+    let #(#(_, v), i) = c
+    set.contains(bi_san, i) && v >. ld.nguong && v <. xn
+  })
+  |> list.map(fn(c) {
+    let #(#(n, v), _) = c
+    #(n, v /. { v +. xn })
+  })
+}
+
+fn ghi_holling_3(
+  ds: List(Loai),
+  he: List(Nut),
+  cuoi: List(Float),
+  tn: ThiNghiem,
+) -> List(String) {
+  case tn.xn >. 0.0 {
+    False -> []
+    True -> {
+      let tru_an = vung_tru_an(he, cuoi, tn.xn)
+      let chuyen_mot =
+        he
+        |> list.filter(fn(n) { n.bac >= 3 && list.length(n.con_moi) == 1 })
+        |> list.map(fn(n) { hien_thi.ten(ds, n.ma) })
+      [
+        "",
+        "🦎 PHẢN ỨNG CHỨC NĂNG HOLLING III (xₙ = "
+          <> float.to_string(tn.xn)
+          <> ")",
+        "   Tốc độ tấn công nhân với s = x/(x + xₙ): mồi càng hiếm càng khó tìm. Kẻ săn nhiều mồi tự CHUYỂN sang mồi đông hơn (prey switching).",
+      ]
+      |> list.append(case tru_an {
+        [] -> [
+          "   Không có con mồi nào đang ở vùng trú ẩn (x < xₙ): mọi con mồi đều đông, loại III gần như loại II.",
+        ]
+        _ -> [
+          "   🛡 "
+          <> int.to_string(list.length(tru_an))
+          <> " con mồi đang ở VÙNG TRÚ ẨN (x < xₙ, bị săn với dưới nửa hiệu quả): "
+          <> tru_an
+          |> list.map(fn(c) {
+            hien_thi.ten(ds, { c.0 }.ma) <> " (s=" <> so_2(c.1) <> ")"
+          })
+          |> string.join(", "),
+        ]
+      })
+      |> list.append([
+        "   💡 Con mồi hiếm được 'nghỉ' nên khó bị săn tới tuyệt chủng, và đối thủ cạnh tranh của nó cũng không bị dồn tới đường cùng. Vì vậy loại III giúp nhiều loài cùng tồn tại hơn (so sánh: bỏ xn=).",
+        "   ⚠ Loại III bảo vệ CON MỒI, không bảo vệ kẻ săn chuyên một loại mồi: khi mồi duy nhất hiếm đi, chúng ăn ít hơn mà không có mồi khác để chuyển sang. Ví dụ ở bậc ≥ 3: "
+          <> string.join(chuyen_mot, ", ")
+          <> ".",
+      ])
+    }
+  }
 }
 
 fn ghi_holling(ds: List(Loai), he: List(Nut), tn: ThiNghiem) -> List(String) {

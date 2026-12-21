@@ -44,7 +44,7 @@ gleam test
 | | `tuyet-chung <mã>` | Tuyệt chủng dây chuyền |
 | | `then-chot` | Xếp hạng loài then chốt |
 | | `quan-the <mồi> <kẻ săn> [tùy chọn]` | Lotka–Volterra cho một cặp (xem bên dưới) |
-| | `luoi-dong [bo=<mã>] [san=<mã>:<e>] [h=<số>]` | Lotka–Volterra cho cả lưới thức ăn (xem bên dưới) |
+| | `luoi-dong [bo=<mã>] [san=<mã>:<e>] [h=<số>] [xn=<số>]` | Lotka–Volterra cho cả lưới thức ăn (xem bên dưới) |
 | Tiền sử | `dong-thoi-gian` | 538 triệu năm sự sống, 5 lần đại tuyệt chủng, "đồng hồ 24 giờ" |
 | | `ky <mã-kỷ>` | Các loài sống trong một kỷ (`cambri`, `devon`, `than-da`, `jura`, `phan-trang`, `de-tu`…) |
 | | `cung-thoi <mã1> <mã2>` | Hai loài có từng cùng thời? |
@@ -118,7 +118,8 @@ gleam run -- quan-the chuot-dong ran-rao khai_thac=0.6
 | `alpha= beta= delta= gamma=` | Ghi đè tham số |
 | `h=0.2` | Thời gian xử lý mồi, phản ứng chức năng Holling loại II (bỏ qua = loại I) |
 | `pha` | Vẽ thêm biểu đồ pha |
-| `quet-k` | Quét sức chứa K, vẽ biểu đồ rẽ nhánh (cần `h > 0`) |
+| `xn=20` | Mật độ mồi cho nửa hiệu quả tìm kiếm, phản ứng Holling loại III |
+| `quet-k` | Quét sức chứa K, vẽ biểu đồ rẽ nhánh (cần `h > 0` hoặc `xn > 0`) |
 
 Có sẵn 4 kịch bản (chuột đồng ← rắn ráo, hươu sao ← hổ, châu chấu ← ếch
 đồng, cá chép ← cò trắng). Cặp nào cũng được kiểm tra với lưới thức ăn:
@@ -183,6 +184,46 @@ gleam run -- quan-the chuot-dong ran-rao h=0.2 quet-k
   dải (chu kỳ), rồi × (sụp đổ).
 - **Kẻ săn không thể "no" mãi:** nếu δ ≤ (γ+e)·β·h, kẻ săn không bao giờ bù
   được tỷ lệ chết dù mồi vô hạn, nên hệ không có cân bằng.
+
+### 🦎 Phản ứng chức năng Holling loại III
+
+Khi mồi hiếm, kẻ săn khó tìm: mồi trốn vào nơi trú ẩn, kẻ săn chưa "học" cách
+săn hoặc chuyển sang mồi khác. Theo Hassell, Lawton & Beddington (1977), tốc
+độ tấn công tăng theo mật độ mồi:
+
+```
+s(x) = x / (x + xₙ)                  hiệu quả tìm kiếm, từ 0 đến 1
+f(x) = s·x / (1 + β·h·s·x)           ≈ βx²/xₙ khi mồi hiếm, → 1/h khi mồi đông
+```
+
+Đường phản ứng có hình chữ S. `xn=0` cho lại đúng loại II, `h=0, xn=0` cho
+lại loại I, nên cả ba loại là một họ liên tục.
+
+```bash
+gleam run -- quan-the chuot-dong ran-rao h=0.05 k=1000 pha
+```
+
+```bash
+gleam run -- quan-the chuot-dong ran-rao h=0.05 xn=20 k=1000 pha
+```
+
+```bash
+gleam run -- quan-the chuot-dong ran-rao h=0.05 xn=20 quet-k
+```
+
+- **Tiêu chí ổn định tổng quát:** đường đẳng tăng của kẻ săn thẳng đứng nên
+  ổn định chỉ phụ thuộc dấu của J₁₁ = ∂(dx/dt)/∂x tại x*. Rút gọn được
+  `J₁₁ = A − B/K` với `A = (α−e)(1−η)`, `B = αx*(2−η)`, trong đó
+  **η = x·f′/f** là độ đàn hồi của phản ứng: tăng 1% mồi thì lượng ăn tăng η%.
+  Từ đó `K_c = B/A`. Với loại II, công thức này cho lại đúng
+  `2α(x* + 1/(2βh))/(α−e)`, và có test kiểm tra.
+- **η < 1** (đoạn bão hòa): mồi càng đông thì tỉ lệ bị ăn càng giảm, gây bất
+  ổn khi K lớn. **η > 1** (đoạn tăng tốc của chữ S): A < 0 nên J₁₁ < 0 với
+  mọi K, tức **không còn nghịch lý làm giàu**.
+- Chuột đồng ← rắn ráo:
+  - h = 0,2: K_c = 150 khi xn = 0, 235,9 khi xn = 20, 500 khi xn = 100.
+  - h = 0,05, K = 1000, loại II: chuột tuyệt chủng năm 37.
+  - Cùng tham số, thêm xn = 20: η = 1,16 và hệ hội tụ về (42,1; 16,1).
 
 ## 🕸 Lotka–Volterra nhiều loài: cả lưới thức ăn chuyển động
 
@@ -271,6 +312,28 @@ gleam run -- luoi-dong h=5
 - `h=5` làm sinh vật ăn cỏ không còn đủ năng lượng, kéo theo hổ, báo và rắn
   ráo biến mất trong 300 năm.
 
+**Holling III cho cả lưới (`xn=`)**: tốc độ tấn công của mỗi cặp nhân với
+`s_q = x_q/(x_q + xₙ)`:
+
+```
+F_pq = β_pq · s_q · x_q · x_p / (1 + h · Σ_k β_pk · s_k · x_k)
+```
+
+Khi một con mồi hiếm đi, kẻ săn tự **chuyển** sang con mồi đông hơn (prey
+switching, Murdoch 1969).
+
+```bash
+gleam run -- luoi-dong h=0.5 xn=0.5
+```
+
+- Với `h=0.5`, ếch đồng bị loại trừ cạnh tranh vào năm 167,7. Thêm `xn=0.5`
+  thì **mọi loài cùng tồn tại**. Lệnh chỉ ra ếch đồng đang ở "vùng trú ẩn"
+  (x < xₙ, s = 0,16): con mồi hiếm được nghỉ nên không bị dồn tới đường cùng.
+- Loại III bảo vệ **con mồi**, không bảo vệ kẻ săn chuyên một mồi. Chạy
+  `nam=1500` thì tê tê (chỉ ăn kiến) vẫn chết đói, ở năm 636,7. Lệnh liệt kê
+  các kẻ săn bậc ≥ 3 chỉ có một con mồi.
+- `h=5 xn=1` vẫn sụp đổ: loại III không bù được giới hạn `ε/h ≤ m`.
+
 ⚠ Một bộ tham số chung cho mọi loài, chọn bằng cách quét nhiều cấu hình rồi giữ
 cấu hình mà gần như mọi loài cùng tồn tại. Đây là thí nghiệm tư duy về **cấu
 trúc** lưới, không phải dự báo cho hệ sinh thái thật.
@@ -326,7 +389,7 @@ trúc** lưới, không phải dự báo cho hệ sinh thái thật.
 6. **Phép toán số thực có toán tử riêng:** `+.`, `/.`, `<.`. Gleam không tự đổi
    `Int` sang `Float`.
 7. **FFI:** `sinh_quyen_ffi.mjs` đọc `process.argv` của Node qua `@external`.
-8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 65 test,
+8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 73 test,
    một số test kiểm tra *toàn vẹn dữ liệu*: các kỷ phải liên tục, loài bị đe
    dọa phải ghi mối đe dọa, loài tuyệt chủng phải mang nhãn EX…
 
@@ -354,7 +417,8 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [x] Lotka–Volterra nhiều loài (ma trận tương tác cho cả lưới thức ăn)
 - [ ] Tìm điểm cân bằng nội của GLV bằng giải hệ tuyến tính (x* = −A⁻¹r) và xét ổn định qua trị riêng ma trận Jacobi
 - [x] Phản ứng chức năng Holling loại II (kẻ săn "no" khi mồi nhiều), nghịch lý làm giàu, biểu đồ rẽ nhánh
-- [ ] Phản ứng Holling loại III (dạng chữ S, mồi hiếm có "nơi trú ẩn") và phản ứng Beddington–DeAngelis
+- [x] Phản ứng Holling loại III (chữ S, nơi trú ẩn, chuyển mồi), tiêu chí ổn định tổng quát qua độ đàn hồi η
+- [ ] Phản ứng phụ thuộc kẻ săn (Beddington–DeAngelis, tỉ lệ Arditi–Ginzburg): kẻ săn đông thì tranh mồi lẫn nhau
 - [ ] Thêm yếu tố ngẫu nhiên (mô hình ngẫu nhiên Gillespie) để thấy quần thể nhỏ dễ tuyệt chủng
 - [ ] Tính ED thật từ cây phát sinh chủng loại có chiều dài nhánh
 - [ ] Chạy trên Erlang/BEAM (cần OTP ≥ 27) và so sánh với target JavaScript
@@ -384,6 +448,6 @@ src/
     hien_thi.gleam              Định dạng dùng chung
     lenh_tien_su.gleam          Lệnh CLI nhóm tiền sử
     lenh_bao_ton.gleam          Lệnh CLI nhóm bảo tồn
-test/sinh_quyen_test.gleam      65 test (gleeunit)
+test/sinh_quyen_test.gleam      73 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 ```
