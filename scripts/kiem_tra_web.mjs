@@ -35,3 +35,10 @@ const ll = l2.tien(cl, l2.ban_dau(cl, new l2.GaySong())[0], 1000);
 const lx = l2.loi_xoay(ll, qt.can_bang(pm)[0]);
 if (lx[0] !== 1 || lx[1] !== 1) throw new Error(`Lưới 2 chiều: mong đợi 1/1 lõi, được ${lx[0]}/${lx[1]}`);
 console.log(`Trang web, lưới 2 chiều: ${lx[0] + lx[1]} lõi xoáy ở năm 100, khớp dòng lệnh`);
+// Lưới ngẫu nhiên: như `quan-the chuot-dong ran-rao luoi ngau-nhien` (năm 100: 47 lõi).
+import * as lnn from "../docs/web/js/sinh_quyen/sinh_quyen/luoi_ngau_nhien.mjs";
+const cn = new lnn.CauHinh(pm, 40, 1, 0.1, 0.1, 0.1);
+const rn = lnn.tien(cn, lnn.ban_dau(cn, new l2.GaySong())[0], 1000, ns.tach(ns.tao(1), 1000));
+const ln2 = lnn.loi_xoay(cn, rn[0]);
+if (ln2[0] + ln2[1] !== 47) throw new Error(`Lưới ngẫu nhiên: mong đợi 47 lõi, được ${ln2[0] + ln2[1]}`);
+console.log(`Trang web, lưới ngẫu nhiên: ${ln2[0] + ln2[1]} lõi xoáy ở năm 100, khớp dòng lệnh`);

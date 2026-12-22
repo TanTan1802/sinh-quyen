@@ -1009,7 +1009,9 @@ quả với dòng lệnh** (trang hiện sẵn lệnh tương ứng, có nút sa
   cánh đồng 20 × 20 tới 100 × 100 ô, xem chuột hoặc rắn, chỉnh tốc độ, dừng,
   chạy lại. Bấm vào cánh đồng để thả rắn và tạo sóng mới. Đếm lõi xoáy, so
   một ô với cả vùng. Gọi thẳng `luoi_2d.gleam`, nên tới năm 100 cho đúng 2 lõi
-  như dòng lệnh.
+  như dòng lệnh. Công tắc **Nhiễu nhân khẩu học** chuyển sang
+  `luoi_ngau_nhien.gleam` (chỉnh Ω mỗi ô, khởi đầu "Mọi ô đồng bộ"), cùng hạt
+  với `luoi ngau-nhien` nên ra đúng 47 lõi ở năm 100.
 
   <p align="center"><img src="docs/hinh/web-luoi.jpg" width="760" alt="Thẻ lưới 2 chiều ở năm 100: hai xoắn ốc chuột đồng ngược chiều trên cánh đồng 60 × 60 ô, 2 lõi xoáy, chuột ở ô giữa dao động từ 0,5 đến 282 còn trung bình cả vùng chỉ từ 79 đến 172"></p>
 - Sáng / tối theo hệ thống, dùng được trên điện thoại.

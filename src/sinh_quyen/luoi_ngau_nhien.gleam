@@ -266,7 +266,7 @@ pub fn do_tai(c: CauHinh, l: Luoi, t: Float) -> l2.Diem {
   )
 }
 
-/// Tiến `so_buoc` bước, dừng sớm nếu một loài mất khỏi mọi ô.
+/// Tiến `so_buoc` bước (không tự dừng khi mất loài; `chay` thì có).
 pub fn tien(c: CauHinh, l: Luoi, so_buoc: Int, h: Hat) -> #(Luoi, Hat) {
   case so_buoc <= 0 {
     True -> #(l, h)
