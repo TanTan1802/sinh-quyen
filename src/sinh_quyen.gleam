@@ -432,6 +432,8 @@ fn anh_nguon(l: Loai) -> List(String) {
           <> " · "
           <> t.giay_phep
           <> " · "
+          <> t.nguon
+          <> " · "
           <> t.trang
         })
       list.flatten([

@@ -2834,7 +2834,32 @@ pub fn tat_ca() -> List(Anh) {
     ),
     Anh(
       ma: "nghien",
-      anh: [],
+      anh: [
+        Tam(
+          tep: "nghien.jpg",
+          tac_gia: "王以悉 (@yixiwang)",
+          giay_phep: "CC BY-NC",
+          link_giay_phep: "https://creativecommons.org/licenses/by-nc/4.0/",
+          trang: "https://www.inaturalist.org/photos/620816709",
+          nguon: "iNaturalist (chưa xác minh loài)",
+        ),
+        Tam(
+          tep: "nghien-2.jpg",
+          tac_gia: "niveum",
+          giay_phep: "CC BY-NC",
+          link_giay_phep: "https://creativecommons.org/licenses/by-nc/4.0/",
+          trang: "https://www.inaturalist.org/photos/509979963",
+          nguon: "iNaturalist (chưa xác minh loài)",
+        ),
+        Tam(
+          tep: "nghien-3.jpg",
+          tac_gia: "niveum",
+          giay_phep: "CC BY-NC",
+          link_giay_phep: "https://creativecommons.org/licenses/by-nc/4.0/",
+          trang: "https://www.inaturalist.org/photos/509979939",
+          nguon: "iNaturalist (chưa xác minh loài)",
+        ),
+      ],
       wiki: "https://en.wikipedia.org/wiki/Excentrodendron_tonkinense",
       wiki_vi: "https://vi.wikipedia.org/w/index.php?search=Excentrodendron+tonkinense",
       natgeo: "",

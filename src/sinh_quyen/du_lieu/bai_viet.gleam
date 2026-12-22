@@ -2335,7 +2335,7 @@ pub fn tat_ca() -> List(BaiViet) {
       muc: [
         #(
           "Nhận dạng",
-          "Cây gỗ lớn cao tới 30 m, lá hình tim lệch; gỗ màu nâu đỏ, rất cứng, dùng làm thớt nổi tiếng.",
+          "Cây gỗ lớn cao tới 30 m, lá hình tim lệch; gỗ màu nâu đỏ, rất cứng, dùng làm thớt nổi tiếng. Ảnh trên trang là các quan sát trên iNaturalist ở vùng núi đá vôi Lạng Sơn – Cao Bằng, khớp mô tả nghiến nhưng chưa được cộng đồng xác minh loài.",
         ),
         #(
           "Phân bố và sinh cảnh",

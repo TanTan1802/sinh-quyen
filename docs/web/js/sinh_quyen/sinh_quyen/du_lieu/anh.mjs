@@ -2852,7 +2852,32 @@ export function tat_ca() {
     ),
     new Anh(
       "nghien",
-      toList([]),
+      toList([
+        new Tam(
+          "nghien.jpg",
+          "王以悉 (@yixiwang)",
+          "CC BY-NC",
+          "https://creativecommons.org/licenses/by-nc/4.0/",
+          "https://www.inaturalist.org/photos/620816709",
+          "iNaturalist (chưa xác minh loài)",
+        ),
+        new Tam(
+          "nghien-2.jpg",
+          "niveum",
+          "CC BY-NC",
+          "https://creativecommons.org/licenses/by-nc/4.0/",
+          "https://www.inaturalist.org/photos/509979963",
+          "iNaturalist (chưa xác minh loài)",
+        ),
+        new Tam(
+          "nghien-3.jpg",
+          "niveum",
+          "CC BY-NC",
+          "https://creativecommons.org/licenses/by-nc/4.0/",
+          "https://www.inaturalist.org/photos/509979939",
+          "iNaturalist (chưa xác minh loài)",
+        ),
+      ]),
       "https://en.wikipedia.org/wiki/Excentrodendron_tonkinense",
       "https://vi.wikipedia.org/w/index.php?search=Excentrodendron+tonkinense",
       "",
