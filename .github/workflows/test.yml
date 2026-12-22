@@ -56,6 +56,8 @@ jobs:
           gleam run -- ngau-nhien vuon-cao-vit n=20 th=0.05 svg=build/ci/ngau-nhien.svg | grep "Đã lưu ảnh"
           grep -q "prefers-color-scheme" build/ci/ngau-nhien.svg
           gleam run -- luoi-dong hs=1 bo=ong-sung svg=build/ci/luoi.svg | grep "Đã lưu ảnh"
+          gleam run -- quan-the chuot-dong ran-rao ngau-nhien | grep "Con mồi mất trước: 139 lần · kẻ săn mất trước: 61 lần"
+          gleam run -- quan-the chuot-dong ran-rao ngau-nhien h=0.2 k=300 lan=50 | grep "bùng nổ"
       - name: Trang web tương tác (docs/web)
         run: |
           node scripts/xay_web.mjs

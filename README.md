@@ -44,6 +44,7 @@ Megalodon).
 | Tiền sử | `dia_chat.gleam` | T. rex có từng gặp tổ tiên cá sấu không? Kỷ Than Đá có những ai? |
 | Bảo tồn | `bao_ton.gleam` | Mối đe dọa nào lớn nhất? Loài nào cần ưu tiên theo chỉ số EDGE? |
 | Quần thể nhỏ | `gillespie.gleam` | 20 con vượn Cao vít, mỗi năm 5% có bão lớn: còn sống sau 100 năm không? |
+| Mồi – kẻ săn ngẫu nhiên | `gillespie_san_moi.gleam` | Chu kỳ chuột – rắn sống mãi trên giấy; thật ra bao lâu thì một loài mất? |
 | Ổn định | `on_dinh_luoi.gleam` | Vì sao lưới thật ổn định dù lý thuyết ma trận ngẫu nhiên nói ngược lại? |
 
 <p align="center">
@@ -80,6 +81,7 @@ gleam test
 | | `thu-phan` | Mạng thụ phấn: ma trận, độ kết nối, độ lồng NODF, sức chịu đựng |
 | | `ho-sinh <mã1> <mã2> [h=] [b=] [x0=] [y0=] [nam=]` | Động lực hai loài hỗ trợ nhau (xem bên dưới) |
 | | `quan-the <mồi> <kẻ săn> [tùy chọn]` | Lotka–Volterra cho một cặp (xem bên dưới) |
+| | `quan-the <mồi> <kẻ săn> ngau-nhien [quy-mo=] [lan=] [hat=] [svg=<tệp>]` | Bản ngẫu nhiên (Gillespie) của cặp đó: bao lâu thì mất một loài |
 | | `luoi-dong [bo=<mã>] [san=<mã>:<e>] [h=<số>] [xn=<số>] [c=<số>] [ag] [hs=<γ>] [hsh=<h>]` | Lotka–Volterra cho cả lưới thức ăn (xem bên dưới) |
 | | `on-dinh [tùy chọn luoi-dong] [quet] [svg=<tệp>]` | Ổn định của lưới: điểm cân bằng, trị riêng, May, định luật elip |
 | | `ngau-nhien [mã] [n=] [k=] [b=] [d=] [mt=] [th=] [thm=] [svg=<tệp>]` | Quần thể nhỏ & may rủi (Gillespie), quần thể tối thiểu (MVP) |
@@ -720,6 +722,61 @@ chục cá thể đã gần như an toàn.
 - Tham số sinh – tử dùng chung, chỉ để minh họa. Tổng hợp của Traill và cộng
   sự (2007) cho MVP thực tế trung vị cỡ vài nghìn cá thể.
 
+### 🐇🎲 Mồi – kẻ săn ngẫu nhiên (`quan-the ... ngau-nhien`)
+
+Lotka–Volterra cổ điển có vô số chu kỳ khép kín: chuột đồng và rắn ráo dao
+động mãi, không bao giờ chạm 0. Bản ngẫu nhiên thì **lần nào cũng mất một
+loài**, chỉ khác nhau ở thời gian chờ.
+
+```bash
+gleam run -- quan-the chuot-dong ran-rao ngau-nhien
+gleam run -- quan-the chuot-dong ran-rao ngau-nhien k=100          # cân bằng hút
+gleam run -- quan-the chuot-dong ran-rao ngau-nhien quy-mo=4 svg=moi-san.svg
+```
+
+Mỗi số hạng của phương trình tất định thành một sự kiện rời rạc. Với hệ số
+quy mô Ω (số cá thể trên một đơn vị mật độ), x = X/Ω, y = Y/Ω:
+
+| Sự kiện | Thay đổi | Tốc độ |
+|---|---|---|
+| mồi sinh | X + 1 | Ω·α·x |
+| mồi chết (chật, khai thác, bị ăn) | X − 1 | Ω·(α·x²/K + e·x + β·f(x, y)·y) |
+| kẻ săn sinh | Y + 1 | Ω·δ·f(x, y)·y |
+| kẻ săn chết | Y − 1 | Ω·(γ + e)·y |
+
+f(x, y) là đúng phản ứng chức năng của `quan_the.gleam`, nên Holling II / III,
+Beddington–DeAngelis, Arditi–Ginzburg đều có bản ngẫu nhiên. Trung bình của
+chuỗi này đúng bằng hệ tất định, và khi Ω → ∞ thì hai bên trùng nhau
+(Kurtz 1970).
+
+<p align="center"><img src="docs/hinh/moi-san-ngau-nhien.svg" width="760" alt="Bốn biểu đồ: một quỹ đạo chuột đồng và rắn ráo dao động rồi rắn mất ở năm 9,8; mặt phẳng pha với chu kỳ tất định khép kín và quỹ đạo ngẫu nhiên lang thang ra ngoài; biểu đồ cột năm mất loài của 200 lần, trung vị năm 12; trung vị năm mất loài theo quy mô, đường cổ điển tăng chậm còn đường có sức chứa tăng vọt"></p>
+
+Kết quả (chuột đồng ← rắn ráo, 40 chuột, 8 rắn, 200 lần, 400 năm):
+
+- **200/200 lần mất một loài.** Trung vị năm 12. Con mồi mất trước 139 lần:
+  ở đáy chu kỳ chỉ còn vài con chuột giữa nhiều con rắn vừa ăn no.
+- **Quần thể đông hơn chỉ sống lâu hơn tỉ lệ thuận** (không có sức chứa):
+
+  | Ω | N₀ (chuột, rắn) | Trung vị năm mất loài: cổ điển | Có sức chứa K = 100 |
+  |---|---|---|---|
+  | 0,5 | (20, 4) | 7 | 7 |
+  | 1 | (40, 8) | 14 | 23 |
+  | 2 | (80, 16) | 22 | 131 |
+  | 5 | (200, 40) | 67 | > 400 |
+
+  Chu kỳ cổ điển là "trung tính": không chu kỳ nào hút chu kỳ khác, nên mỗi
+  sự kiện ngẫu nhiên đẩy quỹ đạo sang chu kỳ bên cạnh, và đại lượng bảo toàn
+  V đi lang thang như bước ngẫu nhiên cho tới khi chu kỳ chạm trục. Thời gian
+  chờ tăng gần tỉ lệ thuận với quy mô (Parker & Kamenev 2009). Sức chứa K biến
+  các chu kỳ thành một điểm cân bằng hút, nên thời gian tăng theo hàm mũ.
+- **Có sức chứa thì kẻ săn hay mất trước** (165/200 lần với K = 100): dao động
+  bị kéo nhỏ lại, và rắn ít cá thể hơn chuột.
+- **Holling II không có K** (`h=0.2`): kẻ săn "no", con mồi bùng nổ. Mô phỏng
+  dừng khi mật độ mồi vượt 5000 và ghi kết cục "bùng nổ" riêng.
+- Ví dụ thật: thí nghiệm ve của Huffaker (1958) chỉ giữ được dao động khi chia
+  môi trường thành nhiều mảnh cho mồi trốn; các đảo nhỏ của hồ Guri (Terborgh
+  và cộng sự 2001) mất kẻ săn trước tiên.
+
 ## 🖼 Giao diện và hình ảnh
 
 Mọi biểu đồ được mô tả **một lần** (`bieu_do.gleam`) rồi vẽ ra hai nơi.
@@ -911,7 +968,7 @@ Kết quả (Holling I, 300 năm):
 6. **Phép toán số thực có toán tử riêng:** `+.`, `/.`, `<.`. Gleam không tự đổi
    `Int` sang `Float`.
 7. **FFI:** `sinh_quyen_ffi.mjs` đọc `process.argv`, kiểm tra `isTTY` để quyết định tô màu, và ghi tệp SVG qua `@external`.
-8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 129 test,
+8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 134 test,
    một số test kiểm tra *toàn vẹn dữ liệu*: các kỷ phải liên tục, loài bị đe
    dọa phải ghi mối đe dọa, loài tuyệt chủng phải mang nhãn EX…
 
@@ -950,7 +1007,8 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [ ] Ước lượng tham số phản ứng chức năng từ dữ liệu thí nghiệm cho ăn (hồi quy phi tuyến) và chọn mô hình bằng AIC
 - [x] Thêm yếu tố ngẫu nhiên (Gillespie): nhân khẩu, môi trường, thảm họa; MVP; công thức chính xác thời gian tới tuyệt chủng
 - [x] Biểu đồ braille có màu trong terminal và ảnh SVG sáng / tối
-- [ ] Gillespie cho cặp mồi – kẻ săn: chu kỳ Lotka–Volterra tất định sống mãi, bản ngẫu nhiên sớm muộn cũng mất một loài
+- [x] Gillespie cho cặp mồi – kẻ săn: chu kỳ Lotka–Volterra tất định sống mãi, bản ngẫu nhiên sớm muộn cũng mất một loài
+- [ ] Mồi – kẻ săn ngẫu nhiên trên nhiều mảnh sống có di cư (metapopulation, như thí nghiệm Huffaker)
 - [ ] Suy thoái cận huyết (giảm b khi N nhỏ kéo dài) và vòng xoáy tuyệt chủng
 - [x] Trang HTML tương tác (kéo thanh trượt b, d, K, th rồi xem quỹ đạo ngay)
 - [ ] Tính ED thật từ cây phát sinh chủng loại có chiều dài nhánh
@@ -986,6 +1044,8 @@ src/
     lenh_on_dinh.gleam          Lệnh CLI on-dinh
     ngau_so.gleam               Số giả ngẫu nhiên có hạt giống (Park–Miller), Box–Muller
     gillespie.gleam             Chuỗi sinh – tử: Gillespie, thảm họa, thời gian tuyệt chủng chính xác
+    gillespie_san_moi.gleam     Gillespie cho cặp mồi – kẻ săn (mọi phản ứng chức năng), quy mô Ω
+    lenh_san_moi_ngau_nhien.gleam  quan-the ... ngau-nhien: quỹ đạo, mặt phẳng pha, quét quy mô
     lenh_ngau_nhien.gleam       Lệnh CLI ngau-nhien: quỹ đạo, nguy cơ, MVP
     bieu_do.gleam               Biểu đồ: braille + ANSI cho terminal, SVG sáng / tối
     dia_chat.gleam              Các kỷ, đại tuyệt chủng, cùng thời, đồng hồ 24h
@@ -996,7 +1056,7 @@ src/
     cong_sinh.gleam             Phân loại quan hệ, tuyệt chủng đồng hành, mạng thụ phấn, NODF
     ho_sinh.gleam               Mô hình hai loài hỗ sinh: RK4, cân bằng, ngưỡng Allee
     lenh_cong_sinh.gleam        Lệnh CLI cong-sinh, thu-phan, ho-sinh
-test/sinh_quyen_test.gleam      129 test (gleeunit)
+test/sinh_quyen_test.gleam      134 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 docs/hinh/                      Ảnh SVG / PNG do chính chương trình vẽ
 docs/web/                       Trang tương tác: index.html, app.js, js/ (mã Gleam đã biên dịch)

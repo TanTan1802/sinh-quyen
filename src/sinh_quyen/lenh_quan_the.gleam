@@ -7,6 +7,7 @@ import gleam/option.{None, Some}
 import gleam/result
 import gleam/string
 import sinh_quyen/hien_thi.{so_2}
+import sinh_quyen/lenh_san_moi_ngau_nhien
 import sinh_quyen/loai.{type Loai}
 import sinh_quyen/luoi_thuc_an as lta
 import sinh_quyen/quan_the.{type Diem, type ThamSo, ThamSo}
@@ -94,12 +95,21 @@ Tùy chọn (dạng khóa=giá-trị):
                  (cần c > 0, h > 0, k=; bỏ số hạng 1 trong mẫu Beddington–DeAngelis)
   pha            vẽ thêm biểu đồ pha (con mồi – kẻ săn)
   quet-k         quét sức chứa K, vẽ biểu đồ rẽ nhánh (cần h > 0, xn > 0 hoặc c > 0)
+  ngau-nhien     bản ngẫu nhiên (Gillespie): mỗi lần sinh, mỗi lần bị ăn là một sự
+                 kiện rời rạc; chạy gấp 10 lần số năm, đếm số lần mất loài
+    quy-mo=2       số cá thể trên một đơn vị mật độ (mặc định 1: x0=40 là 40 con)
+    lan=200        số lần mô phỏng · hat=1 hạt giống · svg=<tệp>.svg lưu ảnh
 
 Ví dụ:
   gleam run -- quan-the chuot-dong ran-rao
   gleam run -- quan-the huou-sao ho k=150
   gleam run -- quan-the chuot-dong ran-rao khai_thac=0.2
   gleam run -- quan-the chuot-dong ran-rao khai_thac=0.6
+
+Ngẫu nhiên: chu kỳ tất định sống mãi, bản ngẫu nhiên thì không:
+  gleam run -- quan-the chuot-dong ran-rao ngau-nhien
+  gleam run -- quan-the chuot-dong ran-rao ngau-nhien quy-mo=4
+  gleam run -- quan-the chuot-dong ran-rao ngau-nhien k=100      (xoắn về cân bằng: sống lâu hơn nhiều)
 
 Nghịch lý làm giàu (Holling II + sức chứa K):
   gleam run -- quan-the chuot-dong ran-rao h=0.2 k=100 pha   (ổn định)
@@ -125,7 +135,16 @@ Arditi–Ginzburg: phụ thuộc tỉ lệ mồi/kẻ săn:
 // ── Đọc tùy chọn ─────────────────────────────────────────────────────
 
 type TuyChon {
-  TuyChon(kb: KichBan, pha: Bool, quet_k: Bool)
+  TuyChon(
+    kb: KichBan,
+    pha: Bool,
+    quet_k: Bool,
+    ngau_nhien: Bool,
+    quy_mo: Float,
+    lan: Int,
+    hat: Int,
+    svg: String,
+  )
 }
 
 fn doc_so(s: String) -> Result(Float, Nil) {
@@ -143,11 +162,17 @@ fn ap_tuy_chon(tc: TuyChon, arg: String) -> Result(TuyChon, String) {
       case arg {
         "pha" -> Ok(TuyChon(..tc, pha: True))
         "quet-k" -> Ok(TuyChon(..tc, quet_k: True))
+        "ngau-nhien" -> Ok(TuyChon(..tc, ngau_nhien: True))
         "ag" ->
           Ok(
             TuyChon(..tc, kb: KichBan(..kb, tham_so: ThamSo(..p, ty_le: True))),
           )
         _ -> Error("Không hiểu tùy chọn '" <> arg <> "'.")
+      }
+    Ok(#("svg", tep)) ->
+      case string.ends_with(tep, ".svg") {
+        True -> Ok(TuyChon(..tc, svg: tep))
+        False -> Error("Tên tệp ảnh phải kết thúc bằng .svg")
       }
     Ok(#(khoa, gia_tri)) ->
       case doc_so(gia_tri) {
@@ -166,6 +191,12 @@ fn ap_tuy_chon(tc: TuyChon, arg: String) -> Result(TuyChon, String) {
             "nam" if v >. 0.0 && v <=. 1000.0 ->
               Ok(TuyChon(..tc, kb: KichBan(..kb, nam: v)))
             "nam" -> Error("'nam' phải trong khoảng (0, 1000].")
+            "quy-mo" if v >=. 0.1 && v <=. 50.0 -> Ok(TuyChon(..tc, quy_mo: v))
+            "quy-mo" -> Error("'quy-mo' phải trong khoảng [0.1, 50].")
+            "lan" if v >=. 10.0 && v <=. 5000.0 ->
+              Ok(TuyChon(..tc, lan: float.round(v)))
+            "lan" -> Error("'lan' phải trong khoảng [10, 5000].")
+            "hat" -> Ok(TuyChon(..tc, hat: float.round(v)))
             "x0" -> Ok(TuyChon(..tc, kb: KichBan(..kb, x0: v)))
             "y0" -> Ok(TuyChon(..tc, kb: KichBan(..kb, y0: v)))
             "k" if v >. 0.0 -> doi(ThamSo(..p, k: Some(v)))
@@ -230,10 +261,31 @@ pub fn chay(
       }
       let #(kb0, ghi_chu) = mac_dinh
       case
-        list.try_fold(tuy_chon, TuyChon(kb0, False, False), ap_tuy_chon)
+        list.try_fold(
+          tuy_chon,
+          TuyChon(kb0, False, False, False, 1.0, 200, 1, ""),
+          ap_tuy_chon,
+        )
         |> result.try(kiem_ag)
       {
         Error(loi) -> "❌ " <> loi <> "\nXem các tùy chọn: gleam run -- quan-the"
+        Ok(TuyChon(ngau_nhien: True, ..) as tc) ->
+          ghi_chu
+          <> lenh_san_moi_ngau_nhien.bao_cao(
+            lenh_san_moi_ngau_nhien.CaiDat(
+              ten_moi: moi.ten,
+              ten_san: san.ten,
+              p: tc.kb.tham_so,
+              x0: tc.kb.x0,
+              y0: tc.kb.y0,
+              nam: tc.kb.nam,
+              quy_mo: tc.quy_mo,
+              lan: tc.lan,
+              hat: tc.hat,
+              svg: tc.svg,
+            ),
+            hien_thi.co_mau(),
+          )
         Ok(TuyChon(quet_k: True, ..) as tc) ->
           ghi_chu <> quet_k(moi, san, tc.kb)
         Ok(tc) -> ghi_chu <> bao_cao(moi, san, tc)

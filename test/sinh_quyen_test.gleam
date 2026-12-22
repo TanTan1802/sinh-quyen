@@ -12,6 +12,7 @@ import sinh_quyen/cong_sinh as cs
 import sinh_quyen/dia_chat
 import sinh_quyen/du_lieu
 import sinh_quyen/gillespie as gil
+import sinh_quyen/gillespie_san_moi as gsm
 import sinh_quyen/hien_thi
 import sinh_quyen/ho_sinh as hs
 import sinh_quyen/lenh_luoi_dong
@@ -1586,4 +1587,76 @@ pub fn luoi_dong_ag_cli_test() {
   assert !string.contains(ra, "KẺ SĂN CẢN TRỞ NHAU")
   assert string.contains(chay(["luoi-dong", "h=0.5", "ag"]), "'ag' cần c > 0")
   assert string.contains(chay(["luoi-dong", "c=0.5", "ag"]), "'ag' cần h > 0")
+}
+
+// ── Gillespie cho cặp mồi – kẻ săn ───────────────────────────────────
+
+fn lv_co_dien() -> quan_the.ThamSo {
+  ThamSo(1.0, 0.1, 0.02, 0.5, None, 0.0, 0.0, 0.0, 0.0, False)
+}
+
+pub fn san_moi_ngau_nhien_chac_chan_mat_test() {
+  // Chu kỳ tất định sống mãi, nhưng bản ngẫu nhiên lần nào cũng mất loài.
+  let st = gsm.nhieu_lan(lv_co_dien(), 1.0, 40, 8, 400.0, 50, ngau_so.tao(1))
+  assert gsm.so_mat(st) == 50
+  assert st.bung_no == 0
+  // Cùng hạt, cùng kết quả.
+  let st2 = gsm.nhieu_lan(lv_co_dien(), 1.0, 40, 8, 400.0, 50, ngau_so.tao(1))
+  assert st.moi_truoc == st2.moi_truoc
+  assert list.length(st.moi_truoc) > list.length(st.san_truoc)
+}
+
+pub fn san_moi_ngau_nhien_suc_chua_test() {
+  // Sức chứa K biến chu kỳ thành cân bằng hút: quần thể lớn gần như không mất.
+  let p = ThamSo(..lv_co_dien(), k: Some(100.0))
+  let st = gsm.nhieu_lan(p, 4.0, 160, 32, 200.0, 20, ngau_so.tao(3))
+  assert gsm.so_mat(st) <= 5
+  // Không có K: cùng quy mô thì mất nhiều hơn hẳn.
+  let st0 = gsm.nhieu_lan(lv_co_dien(), 4.0, 160, 32, 200.0, 20, ngau_so.tao(3))
+  assert gsm.so_mat(st0) >= 15
+}
+
+pub fn san_moi_quy_dao_test() {
+  let qd = gsm.quy_dao(lv_co_dien(), 1.0, 40, 8, 400.0, 1.0, ngau_so.tao(1))
+  let assert Ok(#(t, x, y)) = list.last(qd.diem)
+  case qd.ket_cuc {
+    gsm.MoiMatTruoc(tm) -> {
+      assert x == 0
+      assert t == tm
+    }
+    gsm.SanMatTruoc(tm) -> {
+      assert y == 0
+      assert t == tm
+    }
+    _ -> panic as "phải mất một loài trong 400 năm"
+  }
+  // Thời gian tăng dần.
+  let ts = list.map(qd.diem, fn(d) { d.0 })
+  assert list.sort(ts, float.compare) == ts
+}
+
+pub fn san_moi_bung_no_test() {
+  // Holling II không có K: kẻ săn "no", con mồi thoát khỏi kiểm soát.
+  let p = ThamSo(..lv_co_dien(), h: 0.2)
+  let st = gsm.nhieu_lan(p, 1.0, 40, 8, 400.0, 50, ngau_so.tao(1))
+  assert st.bung_no >= 40
+  let assert gsm.MoiBungNo(_) =
+    gsm.ket_cuc(p, 1.0, 40, 8, 400.0, ngau_so.tao(2))
+}
+
+pub fn san_moi_ngau_nhien_cli_test() {
+  let ra =
+    sinh_quyen.chay([
+      "quan-the", "chuot-dong", "ran-rao", "ngau-nhien", "lan=20",
+    ])
+  assert string.contains(ra, "MỒI – KẺ SĂN NGẪU NHIÊN: Chuột đồng ← Rắn ráo")
+  assert string.contains(ra, "Mặt phẳng pha")
+  assert string.contains(ra, "CÀNG ĐÔNG CÀNG LÂU")
+  assert string.contains(ra, "có sức chứa K = 4x* = 100")
+  assert string.contains(
+    sinh_quyen.chay([
+      "quan-the", "chuot-dong", "ran-rao", "ngau-nhien", "quy-mo=99",
+    ]),
+    "'quy-mo' phải trong khoảng",
+  )
 }

@@ -118,6 +118,7 @@ SINH THÁI
   tuyet-chung <mã>                       Mô phỏng tuyệt chủng dây chuyền
   then-chot                              Xếp hạng loài then chốt
   quan-the <mồi> <kẻ săn> [tùy chọn]     Lotka–Volterra cho một cặp mồi – kẻ săn
+  quan-the <mồi> <kẻ săn> ngau-nhien     Bản ngẫu nhiên (Gillespie): bao lâu thì mất một loài
   luoi-dong [bo=<mã>] [san=<mã>:<e>]     Lotka–Volterra cho CẢ lưới thức ăn
   on-dinh [hs=<γ>] [quet]                Ổn định của lưới: trị riêng, May, định luật elip
   ngau-nhien [mã] [n=] [th=] [svg=]     Quần thể nhỏ & may rủi (Gillespie), MVP, ảnh SVG
