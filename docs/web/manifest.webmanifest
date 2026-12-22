@@ -1,0 +1,15 @@
+{
+  "name": "Sinh Quyển: mô phỏng sinh thái và 124 loài",
+  "short_name": "Sinh Quyển",
+  "description": "Mô phỏng quần thể, mồi – kẻ săn, lưới sinh thái; ảnh thật và bài viết cho 124 loài; dòng thời gian 538 triệu năm; đố vui.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f3324",
+  "theme_color": "#0f3324",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -11,6 +11,10 @@
 <meta property="og:image" content="https://tantan1802.github.io/sinh-quyen/anh/ho.jpg">
 <meta property="og:url" content="https://tantan1802.github.io/sinh-quyen/">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0f3324">
 <meta name="claude:search" content="Trình mô phỏng tương tác quần thể động vật nhỏ bằng thuật toán Gillespie: kéo thanh trượt số cá thể, tốc độ sinh, tốc độ chết, biến động môi trường và thảm họa để xem các quỹ đạo ngẫu nhiên, xác suất tuyệt chủng và quần thể tối thiểu để tồn tại (MVP). Nền xanh rừng thẫm, biểu đồ đường và cột có chú thích khi rê chuột. Thẻ thứ năm: thư viện ảnh thật của từng loài (iNaturalist và Wikimedia Commons, có tác giả và giấy phép), lọc theo động vật, thực vật, nấm, tiền sử, Sách Đỏ, đặc hữu Việt Nam, bấm để xem bộ ảnh, bài viết chi tiết (nhận dạng, phân bố, tập tính, sinh sản, vai trò sinh thái, bảo tồn) và liên kết Wikipedia, National Geographic. Thẻ thứ tư: hoạt hình sóng xoắn ốc của chuột và rắn trên lưới 2 chiều, bấm để thả kẻ săn, đếm lõi xoáy, bật nhiễu nhân khẩu học (tau-leap) để xem nhiễu phá vỡ và sinh ra xoắn ốc. Thẻ thứ ba: nhiều mảnh sống nối nhau bằng di cư (thí nghiệm ve trên quả cam của Huffaker), bản đồ nhiệt từng mảnh, so sánh một mảnh lớn với nhiều mảnh nhỏ, quét tốc độ di cư. Thẻ thứ hai: cặp mồi – kẻ săn Lotka–Volterra ngẫu nhiên (chuột đồng và rắn ráo, hươu sao và hổ), mặt phẳng pha, năm mất loài, quét quy mô quần thể có và không có sức chứa. Còn gọi là phân tích khả năng tồn tại của quần thể (PVA), mô hình sinh – tử ngẫu nhiên.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -734,5 +738,11 @@ footer p{margin:0 0 6px;max-width:80ch}
 <script type="module" src="loai.js"></script>
 <script type="module" src="do_vui.js"></script>
 <script type="module" src="tabs.js"></script>
+<script>
+  // Dùng khi mất mạng (sw.js). Chỉ đăng ký trên http(s), bỏ qua nếu trình duyệt không cho.
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+</script>
 </body>
 </html>

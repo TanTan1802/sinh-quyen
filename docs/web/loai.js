@@ -103,6 +103,7 @@ import { esc } from "./ve.js";
         ${ghi ? `<p>💡 ${esc(ghi)}</p>` : ""}
         ${b ? `<div class="bai">${b.muc.toArray().map(([t, n]) => `<h3>${esc(t)}</h3><p>${esc(n)}</p>`).join("")}</div>` : ""}
         ${lien ? `<p><b>Đọc thêm:</b> ${lien}</p>` : ""}
+        <p><button type="button" id="lo-chep">🔗 Chép liên kết tới loài này</button> <span class="ghi-nho" id="lo-chep-ghi" aria-live="polite"></span></p>
         <p class="ghi-anh">Dòng lệnh: <code>gleam run -- xem ${esc(l.ma)}</code></p>
       </div>`;
     for (const nut of $("lo-noi-dung").querySelectorAll(".anh-nho button")) {
@@ -114,6 +115,15 @@ import { esc } from "./ve.js";
       });
     }
     for (const nut of $("lo-noi-dung").querySelectorAll(".lk-loai")) nut.addEventListener("click", () => mo(nut.dataset.ma));
+    $("lo-chep").addEventListener("click", async () => {
+      const url = location.href.split("#")[0] + "#loai/" + ma;
+      try {
+        await navigator.clipboard.writeText(url);
+        $("lo-chep-ghi").textContent = "Đã chép.";
+      } catch {
+        $("lo-chep-ghi").textContent = url;
+      }
+    });
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
     history.replaceState(null, "", "#loai/" + ma);
@@ -130,6 +140,13 @@ import { esc } from "./ve.js";
   };
   window.addEventListener("hashchange", () => da_mo && mo_theo_hash());
   dlg.addEventListener("close", () => history.replaceState(null, "", "#loai"));
+  // Phím "/" nhảy tới ô tìm (khi đang ở thẻ Các loài và không gõ chữ ở đâu khác).
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "/" || dlg.open || $("trang-5").hidden) return;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
+    e.preventDefault();
+    $("lo-tim").focus();
+  });
   // Phím ← → đổi ảnh trong bộ ảnh.
   document.addEventListener("keydown", (e) => {
     if (!dlg.open || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;

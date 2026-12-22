@@ -7,7 +7,8 @@ JavaScript.
 
 🌐 **Trang tương tác:** https://tantan1802.github.io/sinh-quyen/: mô phỏng chạy
 ngay trong trình duyệt, 403 ảnh thật và bài viết cho 124 loài, dòng thời gian
-538 triệu năm, đố vui nhận diện loài.
+538 triệu năm, đố vui nhận diện loài. Cài được như ứng dụng (PWA) và dùng được
+khi mất mạng sau lần mở đầu (`docs/web/sw.js`).
 
 | | |
 |---|---|
