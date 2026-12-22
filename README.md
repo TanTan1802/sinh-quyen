@@ -5,8 +5,15 @@ Công cụ dòng lệnh để khám phá **động vật và thực vật, từ 
 một ngôn ngữ hàm, kiểu tĩnh, cú pháp gọn, biên dịch sang Erlang (BEAM) hoặc
 JavaScript.
 
-🌐 **Trang tương tác:** https://tantan1802.github.io/sinh-quyen/ (mô phỏng chạy
-ngay trong trình duyệt, thư viện ảnh các loài).
+🌐 **Trang tương tác:** https://tantan1802.github.io/sinh-quyen/: mô phỏng chạy
+ngay trong trình duyệt, 403 ảnh thật và bài viết cho 124 loài, dòng thời gian
+538 triệu năm, đố vui nhận diện loài.
+
+| | |
+|---|---|
+| ![Thẻ Các loài: loài hôm nay và lưới ảnh](docs/chup/cac-loai.jpg) | ![Hồ sơ loài: bộ ảnh, bài viết, nguồn](docs/chup/ho-so.jpg) |
+| ![Dòng thời gian sự sống 538 triệu năm](docs/chup/dong-thoi-gian.jpg) | ![Đố vui: đoán loài qua ảnh thật](docs/chup/do-vui.jpg) |
+| ![Lưới 2 chiều: sóng xoắn ốc chuột – rắn](docs/chup/luoi.jpg) | |
 
 **124 loài thuộc 3 giới**, gồm 103 loài đang sống (61 động vật, 36 thực vật,
 6 nấm) và 21 sinh vật tiền sử, cùng **18 quan hệ cộng sinh, hợp tác, hội sinh
