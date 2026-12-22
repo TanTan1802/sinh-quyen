@@ -67,6 +67,9 @@ import { esc } from "./ve.js";
     so();
     const c = luot.cau[luot.i];
     $("dv-img").src = GOC + c.tam.tep;
+    // Tải trước ảnh câu sau để chuyển câu không phải chờ.
+    const sau = luot.cau[luot.i + 1];
+    if (sau) new Image().src = GOC + sau.tam.tep;
     $("dv-ghi").innerHTML = "&nbsp;";
     $("dv-giai").innerHTML = "";
     $("dv-chon").innerHTML = c.chon

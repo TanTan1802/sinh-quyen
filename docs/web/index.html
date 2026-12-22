@@ -117,9 +117,9 @@ svg.bd text{fill:var(--ink2);font-size:12px;font-family:inherit}
 .ten-loai{display:block;font-weight:600;padding:8px 12px 0;line-height:1.3}
 .the-loai i{display:block;font-size:13px;color:var(--ink2);padding:2px 12px 10px}
 .dh{color:var(--nhan)}
-.muc{display:inline-block;font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px;color:#fff;background:#6b7a71;font-style:normal}
+.muc{display:inline-block;font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px;color:#fff;background:#5c6861;font-style:normal}
 .khung-anh .muc{position:absolute;top:8px;right:8px}
-.muc-EX{background:#111}.muc-CR{background:#c8102e}.muc-EN{background:#e4572e}.muc-VU{background:#c9a000;color:#111}.muc-NT{background:#7da13a}.muc-LC{background:#3b8b5a}.muc-DD{background:#7d8a82}
+.muc-EX{background:#111}.muc-CR{background:#c8102e}.muc-EN{background:#c2410c}.muc-VU{background:#c9a000;color:#111}.muc-NT{background:#56731f}.muc-LC{background:#2c6e47}.muc-DD{background:#5c6861}
 .ghi-anh{font-size:13px;color:var(--ink2)}
 #lo-hop{max-width:min(920px,94vw);width:100%;padding:0;border:1px solid var(--vien);border-radius:16px;background:var(--bg);color:var(--ink)}
 #lo-hop::backdrop{background:rgb(0 0 0 / .55)}
@@ -164,7 +164,7 @@ svg.bd text{fill:var(--ink2);font-size:12px;font-family:inherit}
 .tg-nhan img{width:20px;height:20px;border-radius:50%;object-fit:cover;flex:none}
 .tg-nhan:hover,.tg-nhan:focus-visible{background:var(--bg);outline:2px solid #1f7a4a}
 .tg-chet{position:absolute;top:64px;bottom:0;width:2px;margin-left:-1px;background:#c0392b;opacity:.55;pointer-events:none}
-.tg-chet-ten{display:block;position:relative;height:20px;border-bottom:1px solid var(--vien);font-size:11px;color:#c0392b}
+.tg-chet-ten{display:block;position:relative;height:20px;border-bottom:1px solid var(--vien);font-size:11px;color:light-dark(#b3261e,#ff8a80)}
 .tg-chet-ten span{position:absolute;top:3px;transform:translateX(-50%);white-space:nowrap}
 .tg-chu{display:flex;gap:16px;font-size:12px;color:var(--ink2);margin:8px 2px 0}
 .tg-vuot{display:none}
@@ -366,7 +366,7 @@ footer p{margin:0 0 6px;max-width:80ch}
       <div>
         <h3>Chạy đúng mô phỏng này trên dòng lệnh</h3>
         <p style="color:var(--ink2);margin:0">Trang gọi thẳng <code>gillespie.gleam</code> đã biên dịch sang JavaScript. Cùng hạt giống thì số lần tuyệt chủng trùng với lệnh:</p>
-        <div class="lenh"><pre><code id="lenh"></code></pre><button type="button" id="sao-chep">Sao chép</button></div>
+        <div class="lenh"><pre tabindex="0"><code id="lenh"></code></pre><button type="button" id="sao-chep">Sao chép</button></div>
       </div>
     </div>
   </div>
@@ -458,7 +458,7 @@ footer p{margin:0 0 6px;max-width:80ch}
       <div>
         <h3>Chạy đúng mô phỏng này trên dòng lệnh</h3>
         <p style="color:var(--ink2);margin:0">Trang gọi thẳng <code>gillespie_san_moi.gleam</code> đã biên dịch. Cùng hạt giống thì số lần mất loài trùng với lệnh:</p>
-        <div class="lenh"><pre><code id="m-lenh"></code></pre><button type="button" id="m-sao-chep">Sao chép</button></div>
+        <div class="lenh"><pre tabindex="0"><code id="m-lenh"></code></pre><button type="button" id="m-sao-chep">Sao chép</button></div>
       </div>
     </div>
   </div>
@@ -544,7 +544,7 @@ footer p{margin:0 0 6px;max-width:80ch}
       <div>
         <h3>Chạy đúng mô phỏng này trên dòng lệnh</h3>
         <p style="color:var(--ink2);margin:0">Trang gọi thẳng <code>manh_song.gleam</code> đã biên dịch. Cùng hạt giống thì bảng so sánh trùng với lệnh:</p>
-        <div class="lenh"><pre><code id="n-lenh"></code></pre><button type="button" id="n-sao-chep">Sao chép</button></div>
+        <div class="lenh"><pre tabindex="0"><code id="n-lenh"></code></pre><button type="button" id="n-sao-chep">Sao chép</button></div>
       </div>
     </div>
   </div>
@@ -646,7 +646,7 @@ footer p{margin:0 0 6px;max-width:80ch}
       <div>
         <h3>Chạy đúng mô phỏng này trên dòng lệnh</h3>
         <p style="color:var(--ink2);margin:0">Trang gọi thẳng <code>luoi_2d.gleam</code> (và <code>luoi_ngau_nhien.gleam</code> khi bật nhiễu) đã biên dịch. Đến năm 100 (khi chưa bấm thả rắn), ảnh và số lõi trùng với lệnh:</p>
-        <div class="lenh"><pre><code id="l-lenh"></code></pre><button type="button" id="l-sao-chep">Sao chép</button></div>
+        <div class="lenh"><pre tabindex="0"><code id="l-lenh"></code></pre><button type="button" id="l-sao-chep">Sao chép</button></div>
       </div>
     </div>
   </div>
@@ -654,7 +654,7 @@ footer p{margin:0 0 6px;max-width:80ch}
 </div>
 
 <div id="trang-5" role="tabpanel" aria-labelledby="tab-5" hidden>
-<section class="band">
+<main class="band">
   <div class="wrap">
     <div class="lo-loc">
       <span class="chon-loai" id="lo-gioi" role="group" aria-label="Lọc theo giới">
@@ -678,7 +678,7 @@ footer p{margin:0 0 6px;max-width:80ch}
     </section>
     <p class="ghi-anh">Ảnh do người quan sát chia sẻ trên <a href="https://www.inaturalist.org">iNaturalist</a> (lấy từ bộ dữ liệu mở của iNaturalist) mẫu vật của <a href="https://www.si.edu/openaccess">Smithsonian</a> (CC0) và <a href="https://commons.wikimedia.org">Wikimedia Commons</a>, giấy phép Creative Commons (CC0, CC BY, CC BY-SA, CC BY-NC); ảnh có “NC” chỉ dùng phi thương mại. Tác giả và giấy phép ghi dưới từng ảnh. Ảnh của National Geographic có bản quyền nên trang chỉ dẫn liên kết tới bài viết.</p>
   </div>
-</section>
+</main>
 <dialog id="lo-hop" aria-labelledby="lo-tieu-de">
   <button type="button" id="lo-dong" aria-label="Đóng">✕</button>
   <div id="lo-noi-dung"></div>
@@ -686,7 +686,7 @@ footer p{margin:0 0 6px;max-width:80ch}
 </div>
 
 <div id="trang-6" role="tabpanel" aria-labelledby="tab-6" hidden>
-<section class="band">
+<main class="band">
   <div class="wrap dv">
     <div class="dv-cap">
       <label for="dv-nhom">Nhóm</label>
@@ -703,7 +703,7 @@ footer p{margin:0 0 6px;max-width:80ch}
     <div class="dv-chon" id="dv-chon" role="group" aria-label="Các lựa chọn"></div>
     <div class="dv-giai" id="dv-giai" aria-live="polite"></div>
   </div>
-</section>
+</main>
 </div>
 
 <footer class="band">
