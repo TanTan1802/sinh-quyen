@@ -155,6 +155,7 @@ gleam test
 |---|---|---|
 | Tra cứu | `danh-sach [dong-vat\|thuc-vat\|nam\|tien-su]` | Liệt kê |
 | | `xem <mã>` | Hồ sơ: phân loại, IUCN, thức ăn, niên đại, mối đe dọa, nơi bảo tồn |
+| | `do-vui [số]` | Phiếu đố vui 10 câu có đáp án và lời giải (lớp, Sách Đỏ, đặc hữu, chuỗi thức ăn, kỷ địa chất); mỗi số một bộ đề cố định |
 | | `tim <từ khóa>` | Tìm theo tên Việt, tên khoa học, họ, và trong nội dung bài viết (kèm đoạn trích) |
 | Phân loại | `cay [dong-vat\|thuc-vat\|nam]` | Cây Giới → Loài (dấu † = tuyệt chủng) |
 | | `ho-hang <mã1> <mã2>` | Tổ tiên chung gần nhất |

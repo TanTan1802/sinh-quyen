@@ -11,6 +11,7 @@ import sinh_quyen/bao_ton
 import sinh_quyen/bieu_do as bd
 import sinh_quyen/cong_sinh as cs
 import sinh_quyen/dia_chat
+import sinh_quyen/do_vui
 import sinh_quyen/du_lieu
 import sinh_quyen/du_lieu/anh
 import sinh_quyen/du_lieu/bai_viet
@@ -2019,4 +2020,31 @@ pub fn tim_trong_bai_test() {
     == Ok("…hai ba bốn…")
   assert sinh_quyen.trich("Một hai", "một", 10) == Ok("Một hai")
   assert sinh_quyen.trich("một hai", "bảy", 10) == Error(Nil)
+}
+
+pub fn do_vui_test() {
+  let ds = du_lieu.tat_ca()
+  let de = do_vui.tao_de(ds, 1, 10)
+  assert list.length(de) == 10
+  list.each(de, fn(c) {
+    // Bốn lựa chọn khác nhau, đáp án nằm trong số đó.
+    assert list.length(c.chon) == 4
+    assert list.length(list.unique(c.chon)) == 4
+    assert c.dung >= 0
+    assert c.dung < 4
+    assert c.giai != ""
+  })
+  // Đáp án đúng thật: câu về lớp (dạng đầu tiên) khớp dữ liệu.
+  let assert [c1, ..] = de
+  let assert Ok(dung) = list.drop(c1.chon, c1.dung) |> list.first
+  assert list.any(ds, fn(l) {
+    string.contains(c1.hoi, "'" <> l.ten <> "'") && l.phan_loai.lop == dung
+  })
+  // Cùng hạt cùng đề; hạt khác thì đề khác.
+  assert do_vui.tao_de(ds, 1, 10) == de
+  assert do_vui.tao_de(ds, 2, 10) != de
+  let ra = sinh_quyen.chay(["do-vui", "7"])
+  assert string.contains(ra, "bộ đề số 7")
+  assert string.contains(ra, "── ĐÁP ÁN ──")
+  assert string.contains(ra, "10. ")
 }

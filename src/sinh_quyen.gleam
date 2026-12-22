@@ -12,6 +12,7 @@ import gleam/result
 import gleam/string
 import sinh_quyen/cong_sinh
 import sinh_quyen/dia_chat
+import sinh_quyen/do_vui
 import sinh_quyen/du_lieu
 import sinh_quyen/du_lieu/anh
 import sinh_quyen/du_lieu/bai_viet
@@ -54,6 +55,12 @@ pub fn chay(args: List(String)) -> String {
       danh_sach(list.filter(ds, fn(l) { !loai.dang_song(l) }))
     ["xem", ma] -> mot(ma, xem(_, luoi, ds, qs))
     ["tim", ..tu] -> tim(ds, string.join(tu, " "))
+    ["do-vui"] -> do_vui.ve(do_vui.tao_de(ds, 1, 10), 1)
+    ["do-vui", so] ->
+      case int.parse(so) {
+        Ok(h) -> do_vui.ve(do_vui.tao_de(ds, h, 10), h)
+        Error(_) -> "Cách dùng: gleam run -- do-vui [số bộ đề]"
+      }
     // ── Phân loại ──
     ["cay"] -> phan_loai.ve(phan_loai.dung_cay(ds))
     ["cay", "dong-vat"] ->
@@ -112,6 +119,7 @@ TRA CỨU
   danh-sach [dong-vat|thuc-vat|nam|tien-su]  Liệt kê các loài
   xem <mã>                               Hồ sơ chi tiết một loài
   tim <từ khóa>                          Tìm theo tên, họ, và trong bài viết
+  do-vui [số]                            Phiếu đố vui 10 câu (có đáp án), mỗi số một bộ đề
 PHÂN LOẠI
   cay [dong-vat|thuc-vat|nam]            Cây phân loại (Giới → Loài, † = tuyệt chủng)
   ho-hang <mã1> <mã2>                    Hai loài gần nhau tới đâu?
