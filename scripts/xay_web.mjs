@@ -18,6 +18,7 @@ const diem_vao = [
   "sinh_quyen/sinh_quyen/ngau_so.mjs",
   "sinh_quyen/sinh_quyen/du_lieu.mjs",
   "sinh_quyen/sinh_quyen/loai.mjs",
+  "sinh_quyen/sinh_quyen/dia_chat.mjs",
   "sinh_quyen/sinh_quyen/du_lieu/anh.mjs",
   "sinh_quyen/sinh_quyen/du_lieu/bai_viet.mjs",
   "gleam_stdlib/gleam/option.mjs",

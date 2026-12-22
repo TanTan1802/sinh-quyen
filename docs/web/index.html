@@ -143,6 +143,27 @@ svg.bd text{fill:var(--ink2);font-size:12px;font-family:inherit}
 .dv-giai p{margin:.4em 0}
 .dv-giai a{color:light-dark(#1f7a4a,#7fd1a3)}
 @media (max-width:560px){.dv-chon{grid-template-columns:1fr}}
+.dong-tg{margin:40px 0 10px}
+.tg-khung{overflow-x:auto;border:1px solid var(--vien);border-radius:12px;background:var(--panel)}
+.tg{position:relative;min-width:900px;padding:0 0 10px}
+.tg-ky{display:flex;height:44px;border-bottom:1px solid var(--vien);font-size:12px}
+.tg-ky div{border-right:1px solid var(--vien);padding:4px 5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.25}
+.tg-ky div small{display:block;color:var(--ink2)}
+.tg-dong{position:relative;height:28px}
+.tg-thanh{position:absolute;top:9px;height:10px;border-radius:5px;background:light-dark(#3f9b6b,#5cc08a);min-width:4px}
+.tg-thanh.song{background:light-dark(#2f8fb0,#4fb3d6)}
+.tg-nhan{all:unset;position:absolute;top:3px;height:22px;display:flex;align-items:center;gap:5px;padding:0 6px;font-size:12px;white-space:nowrap;cursor:pointer;color:var(--ink);border-radius:11px}
+.tg-nhan.tren{background:var(--bg);box-shadow:0 0 0 1px var(--vien)}
+.tg-nhan img{width:20px;height:20px;border-radius:50%;object-fit:cover;flex:none}
+.tg-nhan:hover,.tg-nhan:focus-visible{background:var(--bg);outline:2px solid #1f7a4a}
+.tg-chet{position:absolute;top:64px;bottom:0;width:2px;margin-left:-1px;background:#c0392b;opacity:.55;pointer-events:none}
+.tg-chet-ten{display:block;position:relative;height:20px;border-bottom:1px solid var(--vien);font-size:11px;color:#c0392b}
+.tg-chet-ten span{position:absolute;top:3px;transform:translateX(-50%);white-space:nowrap}
+.tg-chu{display:flex;gap:16px;font-size:12px;color:var(--ink2);margin:8px 2px 0}
+.tg-vuot{display:none}
+@media (max-width:900px){.tg-vuot{display:inline}}
+.tg-chu{flex-wrap:wrap}
+.tg-chu i{display:inline-block;width:18px;height:8px;border-radius:4px;margin-right:5px;vertical-align:middle}
 .lk-loai{all:unset;cursor:pointer;color:light-dark(#1f7a4a,#7fd1a3);text-decoration:underline;text-underline-offset:2px}
 .lk-loai:focus-visible{outline:2px solid var(--s0)}
 .bai h3{font-size:16px;margin:18px 0 4px;color:var(--s0)}
@@ -642,6 +663,12 @@ footer p{margin:0 0 6px;max-width:80ch}
       <span class="ghi-nho" id="lo-dem" aria-live="polite"></span>
     </div>
     <div class="lo-luoi" id="lo-luoi"></div>
+    <section class="dong-tg" aria-labelledby="tg-t">
+      <h2 id="tg-t">🕰 Dòng thời gian sự sống</h2>
+      <p class="ghi-nho">538,8 triệu năm, từ kỷ Cambri tới nay. Mỗi vạch là khoảng thời gian một loài (hay dòng dõi “hoá thạch sống”) có mặt; vạch đỏ là năm lần đại tuyệt chủng. Bấm một loài để mở hồ sơ.</p>
+      <div class="tg-khung"><div id="tg" class="tg"></div></div>
+      <p class="tg-chu"><span><i style="background:light-dark(#3f9b6b,#5cc08a)"></i>đã tuyệt chủng</span><span><i style="background:light-dark(#2f8fb0,#4fb3d6)"></i>dòng dõi còn sống tới nay</span><span><i style="background:#c0392b;width:3px"></i>đại tuyệt chủng</span><span class="tg-vuot">↔ vuốt ngang để xem hết</span></p>
+    </section>
     <p class="ghi-anh">Ảnh do người quan sát chia sẻ trên <a href="https://www.inaturalist.org">iNaturalist</a> (lấy từ bộ dữ liệu mở của iNaturalist) mẫu vật của <a href="https://www.si.edu/openaccess">Smithsonian</a> (CC0) và <a href="https://commons.wikimedia.org">Wikimedia Commons</a>, giấy phép Creative Commons (CC0, CC BY, CC BY-SA, CC BY-NC); ảnh có “NC” chỉ dùng phi thương mại. Tác giả và giấy phép ghi dưới từng ảnh. Ảnh của National Geographic có bản quyền nên trang chỉ dẫn liên kết tới bài viết.</p>
   </div>
 </section>

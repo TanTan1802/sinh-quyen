@@ -6,6 +6,7 @@ import * as dl from "./js/sinh_quyen/sinh_quyen/du_lieu.mjs";
 import * as lo from "./js/sinh_quyen/sinh_quyen/loai.mjs";
 import * as anh from "./js/sinh_quyen/sinh_quyen/du_lieu/anh.mjs";
 import * as bv from "./js/sinh_quyen/sinh_quyen/du_lieu/bai_viet.mjs";
+import * as dc from "./js/sinh_quyen/sinh_quyen/dia_chat.mjs";
 import { esc } from "./ve.js";
 
 {
@@ -153,11 +154,40 @@ import { esc } from "./ve.js";
   $("lo-so-dh").textContent = sng.filter((l) => l.dac_huu_vn).length;
   $("lo-so-ts").textContent = ds.filter((l) => !song(l)).length;
 
+  // Dòng thời gian: trục tuyến tính 538,8 Ma → 0, mỗi loài một hàng.
+  const ve_dong_tg = () => {
+    const TONG = 538.8;
+    const x = (ma) => ((TONG - ma) / TONG) * 100;
+    const ky = dc.cac_ky().toArray();
+    const loai_tg = ds
+      .map((l) => ({ l, k: dc.khoang(l) }))
+      .filter(({ l }) => l.nien_dai.constructor.name !== "HienDai")
+      .sort((a, b) => b.k[0] - a.k[0]);
+    const vach = loai_tg.map(({ l, k: [tu, den] }) => {
+      const a = dd(l.ma);
+      const trai = x(tu), phai = x(den);
+      // Nhãn đặt sau thanh; thanh ở nửa phải thì nhãn đặt trước.
+      // Thanh dài bắt đầu sát trái (dòng dõi còn sống): nhãn nằm trên thanh.
+      const vi_tri = phai < 62 ? `left:calc(${phai}% + 4px)` : trai > 32 ? `right:calc(${100 - trai}% + 4px)` : `left:calc(${trai}% + 6px)`;
+      const tren = phai >= 62 && trai <= 32;
+      const nhan = `${esc(l.ten)} · ${den > 0 ? `${dc.dinh_dang(tu)}–${dc.dinh_dang(den)}` : `từ ${dc.dinh_dang(tu)}`} tr. năm trước`;
+      return `<div class="tg-dong"><span class="tg-thanh${song(l) ? " song" : ""}" style="left:${trai}%;width:${phai - trai}%"></span><button type="button" class="tg-nhan${tren ? " tren" : ""}" data-ma="${esc(l.ma)}" style="${vi_tri}">${a ? `<img src="${GOC}${esc(a.tep)}" alt="" loading="lazy">` : ""}${nhan}</button></div>`;
+    });
+    const dtc = dc.dai_tuyet_chung().toArray();
+    const chet = dtc.map((d) => `<div class="tg-chet" style="left:${x(d.thoi_diem)}%"></div>`);
+    const ten_chet = `<div class="tg-chet-ten">${dtc.map((d) => `<span style="left:${x(d.thoi_diem)}%" title="${esc(d.mo_ta)}">${esc(d.ten.split(" (")[0])}</span>`).join("")}</div>`;
+    $("tg").innerHTML =
+      `<div class="tg-ky">${ky.map((k) => `<div style="width:${((k.bat_dau - k.ket_thuc) / TONG) * 100}%" title="${esc(k.ten)}: ${dc.dinh_dang(k.bat_dau)}–${dc.dinh_dang(k.ket_thuc)} triệu năm trước">${esc(k.ten)}<small>${dc.dinh_dang(k.bat_dau)}</small></div>`).join("")}</div>` +
+      ten_chet + vach.join("") + chet.join("");
+    for (const b of $("tg").querySelectorAll(".tg-nhan")) b.addEventListener("click", () => mo(b.dataset.ma));
+  };
+
   let da_mo = false;
   window.addEventListener("tab", (e) => {
     if (e.detail !== 4 || da_mo) return;
     da_mo = true;
     ve();
+    ve_dong_tg();
     mo_theo_hash();
   });
 }

@@ -89,6 +89,8 @@ gleam run -- xem ho        # hồ sơ, bài viết, rồi ảnh, tác giả, gi�
 
 Trang tương tác có thẻ **📷 Các loài**: lưới ảnh, lọc theo giới, Sách Đỏ, đặc
 hữu, tìm theo tên; bấm một loài để xem hồ sơ, bộ ảnh (phím ← →), bài viết và nguồn.
+Cuối thẻ là **dòng thời gian sự sống** 538,8 triệu năm (dùng `dia_chat.gleam`):
+mỗi loài tiền sử và dòng dõi “hoá thạch sống” một vạch, kèm năm lần đại tuyệt chủng.
 Trong hồ sơ, bấm tên loài ở mục "Ăn" / "Bị ăn bởi" để đi dọc chuỗi thức ăn; mỗi
 hồ sơ có đường dẫn riêng, ví dụ
 [#loai/sao-la](https://tantan1802.github.io/sinh-quyen/#loai/sao-la).
