@@ -31,8 +31,11 @@ jobs:
           cp -r docs/web/. _site/
           cp -r docs/anh _site/anh
           # Trong repo ảnh nằm ở ../anh so với docs/web; trên trang thì ở anh/.
-          sed -i 's#const GOC = "../anh/";#const GOC = "anh/";#' _site/loai.js
-          grep -q 'const GOC = "anh/";' _site/loai.js
+          for f in $(grep -l 'const GOC = "../anh/";' _site/*.js); do
+            sed -i 's#const GOC = "../anh/";#const GOC = "anh/";#' "$f"
+          done
+          ! grep -l '"\.\./anh/' _site/*.js
+          grep -q 'const GOC = "anh/";' _site/loai.js _site/do_vui.js
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
         with:
