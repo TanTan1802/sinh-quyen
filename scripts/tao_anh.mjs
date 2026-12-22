@@ -82,7 +82,8 @@ const readme = fs.readFileSync("README.md", "utf8");
 if (readme.includes(BAT)) {
   const co = dl.tat_ca().toArray().filter((l) => nguon[l.ma]?.anh?.length);
   const dd = (l) => nguon[l.ma].anh[0];
-  const o = (l) => `<td align="center" width="16%"><img src="docs/anh/${dd(l).tep}" width="120" alt="${l.ten}"><br><b>${l.ten}</b><br><i>${lo.ten_khoa_hoc(l)}</i></td>`;
+  // Mỗi ô dẫn tới trang của loài (docs/loai/<mã>.md, sinh bởi tao_trang_loai.mjs).
+  const o = (l) => `<td align="center" width="16%"><a href="docs/loai/${l.ma}.md"><img src="docs/anh/${dd(l).tep}" width="120" alt="${l.ten}"><br><b>${l.ten}</b></a><br><i>${lo.ten_khoa_hoc(l)}</i></td>`;
   const hang = [];
   for (let i = 0; i < co.length; i += 6) hang.push("<tr>" + co.slice(i, i + 6).map(o).join("") + "</tr>");
   const tong = co.reduce((s, l) => s + nguon[l.ma].anh.length, 0);

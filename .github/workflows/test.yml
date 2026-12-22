@@ -69,6 +69,7 @@ jobs:
           gleam run -- xem sao-la | grep "▸ Phân bố và sinh cảnh"
           gleam run -- tim đá vôi | grep "📖 TRONG BÀI VIẾT"
           gleam run -- do-vui 7 | grep "── ĐÁP ÁN ──"
+          node scripts/tao_trang_loai.mjs && git diff --exit-code docs/loai && test -z "$(git status --porcelain docs/loai)"
           node scripts/tao_bai.mjs && gleam format src/sinh_quyen/du_lieu/bai_viet.gleam && git diff --exit-code src/sinh_quyen/du_lieu/bai_viet.gleam
       - name: Trang web tương tác (docs/web)
         run: |
