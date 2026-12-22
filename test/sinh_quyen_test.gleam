@@ -17,6 +17,8 @@ import sinh_quyen/lenh_quan_the
 import sinh_quyen/loai
 import sinh_quyen/luoi_dong as ld
 import sinh_quyen/luoi_thuc_an as lta
+import sinh_quyen/ma_tran as mt
+import sinh_quyen/on_dinh_luoi as od
 import sinh_quyen/phan_loai
 import sinh_quyen/quan_the.{ThamSo}
 
@@ -449,6 +451,103 @@ pub fn ho_sinh_luoi_dong_cli_test() {
   let bo = chay(["luoi-dong", "hs=1", "bo=ong-sung"])
   assert string.contains(bo, "mất đối tác bắt buộc")
   assert string.contains(chay(["luoi-dong", "bo=ong-sung"]), "Thêm hs=")
+}
+
+// ── Ổn định của lưới ─────────────────────────────────────────────────
+
+fn gan_tuyet_doi(a: Float, b: Float, sai: Float) -> Bool {
+  float.absolute_value(a -. b) <. sai
+}
+
+pub fn ma_tran_giai_he_test() {
+  let assert Ok(x) = mt.giai([[2.0, 1.0], [1.0, 3.0]], [3.0, 5.0])
+  assert list.all(list.zip(x, [0.8, 1.4]), fn(c) {
+    gan_tuyet_doi(c.0, c.1, 1.0e-12)
+  })
+  // Cần đổi hàng (phần tử trụ đầu tiên bằng 0).
+  let assert Ok(x) =
+    mt.giai([[0.0, 1.0, 2.0], [1.0, 0.0, 1.0], [4.0, 1.0, 0.0]], [
+      5.0,
+      4.0,
+      6.0,
+    ])
+  assert list.all(list.zip(x, [1.5, 0.0, 2.5]), fn(c) {
+    gan_tuyet_doi(c.0, c.1, 1.0e-12)
+  })
+  assert mt.giai([[1.0, 2.0], [2.0, 4.0]], [1.0, 2.0]) == Error(Nil)
+}
+
+pub fn ma_tran_tri_rieng_phai_nhat_test() {
+  // Cặp phức −1 ± 2i: phần thực −1 (lặp lũy thừa thẳng trên J sẽ cho |λ| = √5).
+  assert gan_tuyet_doi(
+    mt.phai_nhat([[-1.0, 2.0], [-2.0, -1.0]]).phan_thuc,
+    -1.0,
+    1.0e-6,
+  )
+  // λ = 1 và −3: phần thực lớn nhất là 1, dù |−3| lớn hơn.
+  assert gan_tuyet_doi(
+    mt.phai_nhat([[1.0, 0.0], [0.0, -3.0]]).phan_thuc,
+    1.0,
+    1.0e-6,
+  )
+  // Dao động gần như không tắt: −0.01 ± 5i.
+  assert gan_tuyet_doi(
+    mt.phai_nhat([[-0.01, 5.0], [-5.0, -0.01]]).phan_thuc,
+    -0.01,
+    1.0e-6,
+  )
+}
+
+pub fn on_dinh_luoi_that_test() {
+  let he = ld.dung(luoi(), ld.mac_dinh, [])
+  let kq = ld.mo_phong(he, ld.khoi_dau(he, []), 300.0, 0.1, 30)
+  let assert Ok(p) = od.phan_tich(he, ld.cuoi(kq))
+  // Ếch đồng mất, 61 loài còn lại ở một cân bằng thật sự.
+  assert list.length(p.song) == 61
+  assert p.can_bang.sai_so <. 1.0e-9
+  // Ổn định cục bộ và chống xâm nhập...
+  assert p.noi.phan_thuc <. 0.0
+  assert p.xam_nhap <. 0.0
+  // ...dù tiêu chí May (1972) dự đoán không ổn định.
+  assert od.may(p.thong_ke) >. 0.0
+  // Săn mồi làm cặp (Jᵢⱼ, Jⱼᵢ) tương quan âm.
+  assert p.thong_ke.rho <. 0.0
+}
+
+pub fn on_dinh_xao_tron_giu_cap_test() {
+  let j = od.ngau_nhien(20, 0.3, 0.5, 1.0, 0.5, 3)
+  let x = od.xao_tron(j, 99)
+  assert x != j
+  assert mt.duong_cheo(x) == mt.duong_cheo(j)
+  let tong = fn(a: mt.MaTran) { a |> list.flatten |> float.sum }
+  assert gan_tuyet_doi(tong(x), tong(j), 1.0e-9)
+  assert gan_tuyet_doi(od.thong_ke(x).rho, od.thong_ke(j).rho, 1.0e-9)
+}
+
+pub fn on_dinh_dinh_luat_elip_test() {
+  // Săn mồi thuần: ổn định, gần dự đoán; hỗ sinh thuần: mất ổn định.
+  let do_ = fn(pm) {
+    [1, 2, 3]
+    |> list.map(fn(h) {
+      mt.phai_nhat(od.ngau_nhien(50, 0.2, 0.5, 1.0, pm, h)).phan_thuc
+    })
+    |> float.sum
+    |> fn(t) { t /. 3.0 }
+  }
+  let san = do_(0.0)
+  let ho = do_(1.0)
+  assert san <. 0.0
+  assert ho >. 0.0
+  assert gan_tuyet_doi(san, od.du_doan_ngau_nhien(50, 0.2, 0.5, 1.0, 0.0), 0.25)
+  assert gan_tuyet_doi(ho, od.du_doan_ngau_nhien(50, 0.2, 0.5, 1.0, 1.0), 0.6)
+}
+
+pub fn on_dinh_cli_test() {
+  let ra = sinh_quyen.chay(["on-dinh"])
+  assert string.contains(ra, "61 loài cùng tồn tại")
+  assert string.contains(ra, "ỔN ĐỊNH cục bộ")
+  assert string.contains(ra, "dự đoán KHÔNG ổn định")
+  assert string.contains(sinh_quyen.chay(["on-dinh", "x=1"]), "❌")
 }
 
 // ── Bảo tồn & CLI ────────────────────────────────────────────────────

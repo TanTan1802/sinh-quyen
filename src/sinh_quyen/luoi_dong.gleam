@@ -447,7 +447,8 @@ pub fn tang_truong_khi_hiem(he: List(Nut), x: List(Float), i: Int) -> Float {
   d /. eps
 }
 
-fn dao_ham(he: List(Nut), x: List(Float)) -> List(Float) {
+/// dxᵢ/dt của cả hệ.
+pub fn dao_ham(he: List(Nut), x: List(Float)) -> List(Float) {
   let bang = x |> list.index_map(fn(v, i) { #(i, v) }) |> dict.from_list()
   let gia_tri = fn(j) { result.unwrap(dict.get(bang, j), 0.0) }
   // Lượt 1: với mỗi kẻ săn p, tính lượng ăn F_pq từ từng con mồi q.

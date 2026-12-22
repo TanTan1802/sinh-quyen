@@ -55,7 +55,7 @@ Cách dùng: gleam run -- luoi-dong [tùy chọn...]
                      mẫu số cộng thêm c·x_kẻ_săn
   ag                 Arditi–Ginzburg: lượng ăn chỉ phụ thuộc tỉ lệ mồi/kẻ săn
                      (cần c > 0 và h > 0; bỏ số hạng 1 trong mẫu số)
-  hs=0.05            Hỗ sinh: thêm quan hệ thụ phấn, phát tán hạt, nấm rễ...
+  hs=1            Hỗ sinh: thêm quan hệ thụ phấn, phát tán hạt, nấm rễ...
                      vào lưới. Mỗi loài nhận Mᵢ = Σ γxⱼ / (1 + h_m·Σ γxⱼ).
                      Loài phụ thuộc bắt buộc có r < 0 khi thiếu đối tác.
   hsh=1              Bão hòa của lợi ích hỗ sinh (tối đa 1/h_m). hsh=0 là
@@ -71,9 +71,9 @@ Ví dụ:
   gleam run -- luoi-dong h=0.5 xn=1
   gleam run -- luoi-dong h=0.5 c=0.5
   gleam run -- luoi-dong h=0.5 c=0.5 ag
-  gleam run -- luoi-dong hs=0.05
-  gleam run -- luoi-dong hs=0.05 bo=ong-sung
-  gleam run -- luoi-dong hs=0.05 hsh=0"
+  gleam run -- luoi-dong hs=1
+  gleam run -- luoi-dong hs=1 bo=ong-sung
+  gleam run -- luoi-dong hs=1 hsh=0"
 }
 
 // ── Đọc tùy chọn ─────────────────────────────────────────────────────
@@ -171,42 +171,51 @@ fn doc_tuy_chon(
 
 // ── Lệnh chính ───────────────────────────────────────────────────────
 
+/// Đọc tùy chọn và dựng cấu hình mô phỏng (dùng chung với lệnh `on-dinh`).
+pub fn chuan_bi(
+  luoi: lta.Luoi,
+  qs: List(QuanHe),
+  args: List(String),
+) -> Result(#(ThiNghiem, ld.CauHinh), String) {
+  let mas = ld.thanh_vien(luoi)
+  let mas_hs = ld.thanh_vien_ho_sinh(luoi, qs)
+  use tn <- result.try(doc_tuy_chon(args, set.from_list(mas_hs)))
+  use tn <- result.try(
+    case tn.hs >. 0.0, list.find(tn.bo, fn(m) { !list.contains(mas, m) }) {
+      False, Ok(m) ->
+        Error(
+          "'"
+          <> m
+          <> "' chỉ vào lưới qua quan hệ hỗ sinh. Thêm hs=1 để bật hỗ sinh.",
+        )
+      True, _ -> Ok(ThiNghiem(..tn, quan_he: qs))
+      False, Error(Nil) -> Ok(tn)
+    },
+  )
+  Ok(#(
+    tn,
+    ld.CauHinh(
+      ..ld.mac_dinh,
+      thoi_gian_xu_ly: tn.h,
+      nua_tim_kiem: tn.xn,
+      can_tro_ke_san: tn.c,
+      ty_le: tn.ag,
+      ho_sinh: tn.hs,
+      bao_hoa_ho_sinh: tn.hsh,
+    ),
+  ))
+}
+
 pub fn chay(
   ds: List(Loai),
   luoi: lta.Luoi,
   qs: List(QuanHe),
   args: List(String),
 ) -> String {
-  let mas = ld.thanh_vien(luoi)
-  let mas_hs = ld.thanh_vien_ho_sinh(luoi, qs)
-  let tn =
-    doc_tuy_chon(args, set.from_list(mas_hs))
-    |> result.try(fn(tn) {
-      case tn.hs >. 0.0, list.find(tn.bo, fn(m) { !list.contains(mas, m) }) {
-        False, Ok(m) ->
-          Error(
-            "'"
-            <> m
-            <> "' chỉ vào lưới qua quan hệ hỗ sinh. Thêm hs=0.05 để bật hỗ sinh.",
-          )
-        True, _ -> Ok(ThiNghiem(..tn, quan_he: qs))
-        False, Error(Nil) -> Ok(tn)
-      }
-    })
-  case tn {
+  case chuan_bi(luoi, qs, args) {
     Error(loi) ->
       "❌ " <> loi <> "\nXem hướng dẫn: gleam run -- luoi-dong tro-giup"
-    Ok(tn) -> {
-      let ch =
-        ld.CauHinh(
-          ..ld.mac_dinh,
-          thoi_gian_xu_ly: tn.h,
-          nua_tim_kiem: tn.xn,
-          can_tro_ke_san: tn.c,
-          ty_le: tn.ag,
-          ho_sinh: tn.hs,
-          bao_hoa_ho_sinh: tn.hsh,
-        )
+    Ok(#(tn, ch)) -> {
       let goc_he = ld.dung_ho_sinh(luoi, ch, [], tn.quan_he)
       let goc = ld.mo_phong(goc_he, ld.khoi_dau(goc_he, []), tn.nam, dt, 400)
       case tn.bo, tn.san {

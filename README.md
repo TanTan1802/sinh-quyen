@@ -75,6 +75,7 @@ gleam test
 | | `ho-sinh <mã1> <mã2> [h=] [b=] [x0=] [y0=] [nam=]` | Động lực hai loài hỗ trợ nhau (xem bên dưới) |
 | | `quan-the <mồi> <kẻ săn> [tùy chọn]` | Lotka–Volterra cho một cặp (xem bên dưới) |
 | | `luoi-dong [bo=<mã>] [san=<mã>:<e>] [h=<số>] [xn=<số>] [c=<số>] [ag] [hs=<γ>] [hsh=<h>]` | Lotka–Volterra cho cả lưới thức ăn (xem bên dưới) |
+| | `on-dinh [tùy chọn luoi-dong] [quet]` | Ổn định của lưới: điểm cân bằng, trị riêng, May, định luật elip |
 | Tiền sử | `dong-thoi-gian` | 538 triệu năm sự sống, 5 lần đại tuyệt chủng, "đồng hồ 24 giờ" |
 | | `ky <mã-kỷ>` | Các loài sống trong một kỷ (`cambri`, `devon`, `than-da`, `jura`, `phan-trang`, `de-tu`…) |
 | | `cung-thoi <mã1> <mã2>` | Hai loài có từng cùng thời? |
@@ -653,6 +654,73 @@ Kết quả (Holling I, 300 năm, γ = 1, h_m = 1):
   (năm 381,7, sớm hơn 495,9 khi không hỗ sinh), tê tê (822,1, muộn hơn 564,4)
   và rắn hổ mang chúa (1246,5).
 
+## ⚖ Ổn định của cả lưới (`on-dinh`)
+
+Mô phỏng chỉ cho biết lưới *có vẻ* đứng yên. `on-dinh` trả lời bằng toán:
+
+1. Chạy `luoi-dong` 300 năm, rồi giải **chính xác** điểm cân bằng f(x*) = 0
+   bằng Newton giảm chấn (tìm theo đường, giữ mọi loài dương). Nếu nghiệm
+   buộc một loài âm, loài đó không có chỗ ở cân bằng: đặt về 0 rồi giải lại
+   (cân bằng biên).
+2. Ma trận Jacobi Jᵢⱼ = ∂fᵢ/∂xⱼ tại x* bằng sai phân trung tâm.
+3. **Trị riêng phải nhất** λ₁ (max Re λ). Lặp lũy thừa thẳng trên J chỉ
+   tìm λ có |λ| lớn nhất (với λ = 1 và −3 nó tìm −3). Ở đây lặp trên
+   exp(J·T): trị riêng của nó là e^{λT}, nên lớn nhất về modul đúng là λ có
+   phần thực lớn nhất. exp tính bằng Taylor + bình phương liên tiếp, chuẩn hóa
+   mỗi bước để không tràn số; cặp trị riêng phức được xử lý bằng trung bình
+   tốc độ tăng qua nhiều vòng.
+4. Loài đã mất: Jᵢᵢ chính là tốc độ tăng khi hiếm. Tất cả âm nghĩa là
+   cân bằng **chống xâm nhập**.
+
+Kết quả (Holling I, 300 năm):
+
+| | Lưới thức ăn thuần | Có hỗ sinh γ = 1 |
+|---|---|---|
+| Loài ở cân bằng | 61/62 (mất ếch đồng) | 75/76 |
+| λ₁ | −0,0022 → ổn định, hồi phục ≈ 452 năm | −0,0028, hồi phục ≈ 356 năm |
+| May σ√(SC) − d | +0,54 → dự đoán **không** ổn định | +3,06 |
+| Định luật elip | λ₁ ≈ +0,56 | λ₁ ≈ +3,05 |
+| 5 bản xáo trộn | 0/5 bất ổn | 3/5 bất ổn |
+
+- **Nghịch lý của May.** May (1972) chứng minh hệ ngẫu nhiên lớn gần như chắc
+  chắn bất ổn khi σ√(SC) > d. Lưới thật vượt ngưỡng đó, ở γ = 1 tới 15 lần,
+  mà vẫn ổn định. Phần lớn tương tác rất yếu, tự điều chỉnh khác nhau giữa
+  thực vật (mạnh) và động vật (≈ 0), và săn mồi cho ρ < 0.
+- **Xáo trộn đối chứng.** Giữ nguyên từng cặp (Jᵢⱼ, Jⱼᵢ), nên độ lớn, dấu, ρ
+  và đường chéo đều không đổi. Chỉ đổi **ai nối với ai**. Lưới thức ăn thuần
+  xáo vẫn ổn định. Lưới có hỗ sinh xáo thì 3/5 lần bất ổn: hỗ sinh chỉ an toàn
+  khi đi theo cặp khép kín (sung – ong sung, mối – nấm mối). Rải ngẫu nhiên
+  các cặp +/+ mạnh lên các loài tự điều chỉnh yếu thì lưới vỡ.
+- **Tổ hợp ngẫu nhiên** (S = 50, C = 0,2, σ = 0,5, d = 1, trung bình 3 ma
+  trận), so với định luật elip của Allesina & Tang (2012),
+  λ₁ ≈ max(√(SV)(1+ρ), (S−1)μ) − d:
+
+  | Tỉ lệ hỗ sinh | 0% | 25% | 50% | 75% | 100% |
+  |---|---|---|---|---|---|
+  | λ₁ đo | −0,55 | +0,02 | +0,86 | +2,14 | +3,40 |
+  | Lý thuyết | −0,43 | +0,06 | +0,95 | +1,93 | +2,91 |
+
+  Ở ma trận ngẫu nhiên, hỗ sinh luôn phá ổn định, theo hướng đơn điệu.
+- **Quét γ trên lưới thật** (`on-dinh hs=1 quet`, ≈ 40 giây):
+
+  | γ | 0 | 0,5 | 1 | 2 |
+  |---|---|---|---|---|
+  | Loài ở cân bằng | 61/62 | 75/76 | 75/76 | 75/76 |
+  | λ₁ | −0,0022 | **−0,0030** | −0,0028 | −0,0012 |
+  | May | 0,54 | 2,24 | 3,06 | 5,15 |
+  | Xáo trộn bất ổn | 0/5 | 3/5 | 3/5 | 3/5 |
+
+  Độ đàn hồi cao nhất ở **hỗ sinh vừa phải**, cao hơn cả lưới thuần lẫn hỗ
+  sinh mạnh: hình bướu như Mougi & Kondoh (2012) dự đoán. Ma trận ngẫu nhiên
+  không cho thấy điều này. Nó cần bão hòa (lợi ích không tăng mãi) và cấu
+  trúc (cặp khép kín).
+- **Hai lỗi đã sửa trong lúc làm:**
+  - Bản Newton đầu tiên loại một loài ngay khi bước Newton làm nó âm tạm
+    thời, nên cho 60 thay vì 61 loài. Giờ chỉ loại khi bước đã thu nhỏ hết
+    cỡ mà loài vẫn âm.
+  - Lời giải thích ban đầu luôn nói "xáo trộn thì mất ổn định", trong khi
+    lưới thuần 0/5. Giờ lời giải thích đi theo đúng số liệu.
+
 ## Các khái niệm khoa học được mô hình hóa
 
 **Phân loại & tiến hóa**
@@ -704,7 +772,7 @@ Kết quả (Holling I, 300 năm, γ = 1, h_m = 1):
 6. **Phép toán số thực có toán tử riêng:** `+.`, `/.`, `<.`. Gleam không tự đổi
    `Int` sang `Float`.
 7. **FFI:** `sinh_quyen_ffi.mjs` đọc `process.argv` của Node qua `@external`.
-8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 114 test,
+8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 120 test,
    một số test kiểm tra *toàn vẹn dữ liệu*: các kỷ phải liên tục, loài bị đe
    dọa phải ghi mối đe dọa, loài tuyệt chủng phải mang nhãn EX…
 
@@ -730,10 +798,12 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [ ] Đọc dữ liệu từ file JSON/CSV bằng `gleam/dynamic/decode`
 - [x] Thêm quan hệ **cộng sinh** và **thụ phấn**: phân loại +/+, +/0, +/−, tuyệt chủng đồng hành, mạng thụ phấn (NODF), mô hình hỗ sinh có ngưỡng Allee
 - [x] Đưa quan hệ hỗ sinh vào `luoi-dong`: lợi ích bão hòa theo thang tốc độ, tuyệt chủng đồng hành động, bùng nổ thời gian hữu hạn
-- [ ] Ổn định của lưới khi tỉ lệ hỗ sinh / ăn thịt thay đổi (Mougi & Kondoh 2012): trị riêng ma trận Jacobi tại điểm cân bằng
+- [x] Ổn định của lưới khi tỉ lệ hỗ sinh / ăn thịt thay đổi (Mougi & Kondoh 2012): trị riêng ma trận Jacobi tại điểm cân bằng
 - [x] Mô phỏng quần thể Lotka–Volterra (RK4, sức chứa K, khai thác)
 - [x] Lotka–Volterra nhiều loài (ma trận tương tác cho cả lưới thức ăn)
-- [ ] Tìm điểm cân bằng nội của GLV bằng giải hệ tuyến tính (x* = −A⁻¹r) và xét ổn định qua trị riêng ma trận Jacobi
+- [x] Tìm điểm cân bằng của GLV (Newton, cân bằng biên) và xét ổn định qua trị riêng ma trận Jacobi
+- [ ] Phổ trị riêng đầy đủ (QR) để vẽ elip trị riêng, không chỉ trị riêng phải nhất
+- [ ] Ổn định theo cấu trúc mô-đun và lồng (Thébault & Fontaine 2010): mạng hỗ sinh lồng, lưới săn mồi mô-đun
 - [x] Phản ứng chức năng Holling loại II (kẻ săn "no" khi mồi nhiều), nghịch lý làm giàu, biểu đồ rẽ nhánh
 - [x] Phản ứng Holling loại III (chữ S, nơi trú ẩn, chuyển mồi), tiêu chí ổn định tổng quát qua độ đàn hồi η
 - [x] Phản ứng phụ thuộc kẻ săn Beddington–DeAngelis: cân bằng bằng chia đôi, ổn định qua ma trận Jacobi, K_c bằng chia đôi
@@ -767,6 +837,9 @@ src/
     lenh_quan_the.gleam         Lệnh CLI quan-the: kịch bản, tùy chọn, biểu đồ ASCII
     luoi_dong.gleam             GLV nhiều loài: ma trận thưa, RK4, hỗ sinh bão hòa, kim tự tháp sinh khối
     lenh_luoi_dong.gleam        Lệnh CLI luoi-dong: thí nghiệm, thác dinh dưỡng, so sánh tĩnh–động
+    ma_tran.gleam               Đại số tuyến tính: khử Gauss, exp(J·T), trị riêng phải nhất
+    on_dinh_luoi.gleam          Cân bằng Newton, Jacobi, May, định luật elip, xáo trộn
+    lenh_on_dinh.gleam          Lệnh CLI on-dinh
     dia_chat.gleam              Các kỷ, đại tuyệt chủng, cùng thời, đồng hồ 24h
     bao_ton.gleam               Thống kê Sách Đỏ, mối đe dọa, EDGE
     hien_thi.gleam              Định dạng dùng chung
@@ -775,6 +848,6 @@ src/
     cong_sinh.gleam             Phân loại quan hệ, tuyệt chủng đồng hành, mạng thụ phấn, NODF
     ho_sinh.gleam               Mô hình hai loài hỗ sinh: RK4, cân bằng, ngưỡng Allee
     lenh_cong_sinh.gleam        Lệnh CLI cong-sinh, thu-phan, ho-sinh
-test/sinh_quyen_test.gleam      114 test (gleeunit)
+test/sinh_quyen_test.gleam      120 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 ```

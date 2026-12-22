@@ -48,3 +48,6 @@ jobs:
           gleam run -- ho-sinh sen ong-mat h=0 | grep "BÙNG NỔ"
           gleam run -- luoi-dong hs=1 bo=ong-sung | grep "Mất thêm so với kịch bản gốc: Sung"
           gleam run -- luoi-dong hs=1 hsh=0 | grep "BÙNG NỔ ở năm 0.30"
+          gleam run -- on-dinh | grep "61 loài cùng tồn tại"
+          gleam run -- on-dinh | grep "λ₁ = −0.0022  → ✅ ỔN ĐỊNH cục bộ"
+          gleam run -- on-dinh | grep "σ√(SC) − d = 0.5412 → dự đoán KHÔNG ổn định"
