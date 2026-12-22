@@ -2048,3 +2048,14 @@ pub fn do_vui_test() {
   assert string.contains(ra, "── ĐÁP ÁN ──")
   assert string.contains(ra, "10. ")
 }
+
+pub fn cung_thoi_loai_hien_dai_test() {
+  // Hổ (hiện đại, không ghi hóa thạch) và voi ma mút: không kết luận được.
+  let ra = sinh_quyen.chay(["cung-thoi", "ho", "voi-ma-mut"])
+  assert string.contains(ra, "❓ Chưa đủ dữ liệu")
+  // Cách xa hàng chục triệu năm thì vẫn kết luận được.
+  assert string.contains(
+    sinh_quyen.chay(["cung-thoi", "ho", "t-rex"]),
+    "❌ Không bao giờ gặp nhau",
+  )
+}

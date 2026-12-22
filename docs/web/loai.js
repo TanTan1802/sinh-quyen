@@ -211,6 +211,28 @@ import { esc } from "./ve.js";
     $("tg").innerHTML =
       `<div class="tg-ky">${ky.map((k) => `<div style="width:${((k.bat_dau - k.ket_thuc) / TONG) * 100}%" title="${esc(k.ten)}: ${dc.dinh_dang(k.bat_dau)}–${dc.dinh_dang(k.ket_thuc)} triệu năm trước">${esc(k.ten)}<small>${dc.dinh_dang(k.bat_dau)}</small></div>`).join("")}</div>` +
       ten_chet + vach.join("") + chet.join("");
+    // Cùng thời: mọi loài (cả loài hiện đại, sống "từ 0") so với nhau.
+    const sx = [...ds].sort((a, b) => dc.khoang(b)[0] - dc.khoang(a)[0]);
+    const tuy_chon = sx.map((l) => `<option value="${esc(l.ma)}">${esc(l.ten)}</option>`).join("");
+    $("ct-a").innerHTML = tuy_chon;
+    $("ct-b").innerHTML = tuy_chon;
+    $("ct-a").value = "t-rex";
+    $("ct-b").value = "ca-sau-xiem";
+    const so_sanh = () => {
+      const a = ds.find((l) => l.ma === $("ct-a").value), b = ds.find((l) => l.ma === $("ct-b").value);
+      const k = dc.cung_thoi(a, b);
+      const tg = (x) => (x === 0 ? "nay" : dc.dinh_dang(x) + " triệu năm trước");
+      $("ct-kq").innerHTML = a === b
+        ? "Chọn hai loài khác nhau."
+        : k.constructor.name !== "CungThoi" && k.trieu_nam < 3 && [a, b].some((l) => l.nien_dai.constructor.name === "HienDai")
+          ? `❓ <b>Chưa đủ dữ liệu.</b> Theo dữ liệu hai loài chỉ cách nhau khoảng ${dc.dinh_dang(k.trieu_nam)} triệu năm, nhưng loài hiện đại không được ghi niên đại hoá thạch (nhiều loài, như hổ, đã có từ vài triệu năm trước), nên có thể chúng từng gặp nhau.`
+        : k.constructor.name === "CungThoi"
+          ? `✅ <b>Có.</b> ${esc(a.ten)} và ${esc(b.ten)} (hoặc dòng dõi của chúng) cùng có mặt từ ${tg(k.tu)} tới ${tg(k.den)}.`
+          : `❌ <b>Không.</b> ${esc(a.ten)} và ${esc(b.ten)} cách nhau khoảng <b>${dc.dinh_dang(k.trieu_nam)} triệu năm</b>, không bao giờ gặp nhau.`;
+    };
+    $("ct-a").addEventListener("change", so_sanh);
+    $("ct-b").addEventListener("change", so_sanh);
+    so_sanh();
     for (const b of $("tg").querySelectorAll(".tg-nhan")) b.addEventListener("click", () => mo(b.dataset.ma));
   };
 

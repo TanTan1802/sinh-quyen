@@ -138,6 +138,14 @@ pub fn cung_thoi(a: Loai, b: Loai) -> String {
       <> " → "
       <> dinh_dang(den)
       <> " triệu năm trước."
+    // Loài hiện đại chỉ được tính "từ hôm nay" vì dữ liệu không ghi hóa thạch
+    // của chúng; khi khoảng cách nhỏ hơn vài triệu năm thì không kết luận được.
+    CachNhau(trieu_nam:)
+      if trieu_nam <. 3.0 && { a.nien_dai == HienDai || b.nien_dai == HienDai }
+    ->
+      "❓ Chưa đủ dữ liệu: hai loài chỉ cách nhau khoảng "
+      <> dinh_dang(trieu_nam)
+      <> " triệu năm theo dữ liệu, nhưng dữ liệu không ghi niên đại hóa thạch của loài hiện đại (nhiều loài, như hổ, đã có từ vài triệu năm trước), nên có thể chúng từng gặp nhau."
     CachNhau(trieu_nam:) ->
       "❌ Không bao giờ gặp nhau. Hai loài cách nhau khoảng "
       <> dinh_dang(trieu_nam)

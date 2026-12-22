@@ -100,7 +100,8 @@ Trang tương tác có thẻ **📷 Các loài**: mở đầu bằng **loài hô
 ngày, kèm một điều thú vị từ bài viết), rồi lưới ảnh, lọc theo giới, Sách Đỏ, đặc
 hữu, tìm theo tên; bấm một loài để xem hồ sơ, bộ ảnh (phím ← →), bài viết và nguồn.
 Cuối thẻ là **dòng thời gian sự sống** 538,8 triệu năm (dùng `dia_chat.gleam`):
-mỗi loài tiền sử và dòng dõi “hoá thạch sống” một vạch, kèm năm lần đại tuyệt chủng.
+mỗi loài tiền sử và dòng dõi “hoá thạch sống” một vạch, kèm năm lần đại tuyệt chủng,
+và công cụ “hai loài có từng sống cùng thời?” (như lệnh `cung-thoi`).
 Trong hồ sơ, bấm tên loài ở mục "Ăn" / "Bị ăn bởi" để đi dọc chuỗi thức ăn; mỗi
 hồ sơ có đường dẫn riêng, ví dụ
 [#loai/sao-la](https://tantan1802.github.io/sinh-quyen/#loai/sao-la).
