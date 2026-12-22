@@ -88,7 +88,15 @@ gleam run -- xem ho        # hồ sơ, bài viết, rồi ảnh, tác giả, gi�
 ```
 
 Trang tương tác có thẻ **📷 Các loài**: lưới ảnh, lọc theo giới, Sách Đỏ, đặc
-hữu, tìm theo tên; bấm một loài để xem hồ sơ và nguồn.
+hữu, tìm theo tên; bấm một loài để xem hồ sơ, bộ ảnh (phím ← →), bài viết và nguồn.
+Trong hồ sơ, bấm tên loài ở mục "Ăn" / "Bị ăn bởi" để đi dọc chuỗi thức ăn; mỗi
+hồ sơ có đường dẫn riêng, ví dụ
+[#loai/sao-la](https://tantan1802.github.io/sinh-quyen/#loai/sao-la).
+
+Thẻ **🎯 Đố vui** hỏi mười câu một lượt: nhìn ảnh thật, chọn đúng loài trong bốn
+lựa chọn (các lựa chọn sai lấy từ cùng lớp nên không dễ), rồi đọc tóm tắt và mở
+bài viết. Chọn nhóm: mọi loài, động vật, thực vật và nấm, loài Việt Nam bị đe
+doạ, hay mẫu vật tiền sử. Kỷ lục lưu trên máy.
 
 <!-- anh:bat-dau -->
 <table>

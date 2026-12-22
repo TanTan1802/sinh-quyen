@@ -1,7 +1,7 @@
 // Chuyển thẻ: nút trong header, hash trong địa chỉ (#moi-san, #manh-song).
 // Mỗi thẻ nghe sự kiện "tab" để chỉ chạy mô phỏng khi được mở.
 {
-  const HASH = ["", "#moi-san", "#manh-song", "#luoi", "#loai"];
+  const HASH = ["", "#moi-san", "#manh-song", "#luoi", "#loai", "#do-vui"];
   const nut = [...document.querySelectorAll('.the-tab [role="tab"]')];
   const chon = (i, ghi = true) => {
     nut.forEach((b, j) => {
@@ -24,5 +24,7 @@
     });
   });
   // "#loai/ho" mở thẻ Các loài rồi hồ sơ loài (loai.js đọc phần sau dấu /).
-  chon(Math.max(0, HASH.indexOf(location.hash.split("/")[0])), false);
+  const theo_hash = () => chon(Math.max(0, HASH.indexOf(location.hash.split("/")[0])), false);
+  window.addEventListener("hashchange", theo_hash);
+  theo_hash();
 }

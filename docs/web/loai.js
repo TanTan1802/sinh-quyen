@@ -117,6 +117,12 @@ import { esc } from "./ve.js";
     if (b) mo(b.dataset.ma);
   });
   $("lo-dong").addEventListener("click", () => dlg.close());
+  // "#loai/<mã>" mở thẳng hồ sơ loài (từ đố vui hoặc đường dẫn chia sẻ).
+  const mo_theo_hash = () => {
+    const [goc, ma] = location.hash.split("/");
+    if (goc === "#loai" && ma && ds.some((l) => l.ma === decodeURIComponent(ma))) mo(decodeURIComponent(ma));
+  };
+  window.addEventListener("hashchange", () => da_mo && mo_theo_hash());
   dlg.addEventListener("close", () => history.replaceState(null, "", "#loai"));
   // Phím ← → đổi ảnh trong bộ ảnh.
   document.addEventListener("keydown", (e) => {
@@ -152,7 +158,6 @@ import { esc } from "./ve.js";
     if (e.detail !== 4 || da_mo) return;
     da_mo = true;
     ve();
-    const ma = decodeURIComponent(location.hash.split("/")[1] ?? "");
-    if (ma) mo(ma);
+    mo_theo_hash();
   });
 }
