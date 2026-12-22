@@ -10,6 +10,8 @@
       document.getElementById("trang-" + (j + 1)).hidden = i !== j;
       document.getElementById("dau-" + (j + 1)).hidden = i !== j;
     });
+    const h1 = document.querySelector(`#dau-${i + 1} h1`);
+    if (h1) document.title = `${h1.textContent} · Sinh Quyển`;
     if (ghi) history.replaceState(null, "", HASH[i] || location.pathname + location.search);
     window.dispatchEvent(new CustomEvent("tab", { detail: i }));
   };
