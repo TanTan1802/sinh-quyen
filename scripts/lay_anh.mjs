@@ -13,7 +13,7 @@
 import fs from "node:fs";
 import * as dl from "../build/dev/javascript/sinh_quyen/sinh_quyen/du_lieu.mjs";
 
-const UA = "EduSpeciesGallery/0.1 (educational, non-commercial)";
+const UA = "SinhQuyenBot/0.2 (https://github.com/TanTan1802/sinh-quyen; educational species gallery)";
 const THU_MUC = "docs/anh";
 const RONG = 480;
 const ngu = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -27,9 +27,10 @@ async function lay(url, kieu = "json", lan = 0) {
   if (cho > 0) await ngu(cho);
   lan_cuoi = Date.now();
   const r = await fetch(url, { headers: { "User-Agent": UA, "Api-User-Agent": UA } });
-  if (r.status === 429 && lan < 8) {
-    console.log(`  (429, chờ ${30 * (lan + 1)} giây)`);
-    await ngu(30000 * (lan + 1));
+  if (r.status === 429 && lan < 40) {
+    const giay = Math.min(300, 30 * (lan + 1));
+    console.log(`  (429, chờ ${giay} giây)`);
+    await ngu(giay * 1000);
     return lay(url, kieu, lan + 1);
   }
   if (!r.ok) throw new Error(`${r.status} ${url}`);

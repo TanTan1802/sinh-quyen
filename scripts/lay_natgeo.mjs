@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import * as dl from "../build/dev/javascript/sinh_quyen/sinh_quyen/du_lieu.mjs";
 
-const UA = "EduSpeciesGallery/0.1 (educational, non-commercial)";
+const UA = "SinhQuyenBot/0.2 (https://github.com/TanTan1802/sinh-quyen; educational species gallery)";
 const TEP = "docs/anh/nguon.json";
 const ngu = (ms) => new Promise((r) => setTimeout(r, ms));
 const nhom = {
