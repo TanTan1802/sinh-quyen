@@ -81,7 +81,8 @@ Lịch sử Tự nhiên Smithsonian (CC0). Kèm liên kết Wikipedia và Nation
   liên kết tới bài viết (19 loài), không sao chép ảnh.
 - Lấy lại: các bước trong `scripts/inat/` (`loc_obs.py` → `loc_anh.py` → `chon.py`
   → `gop.py`), `node scripts/lay_natgeo.mjs`, rồi `node scripts/tao_anh.mjs` (sinh
-  `src/sinh_quyen/du_lieu/anh.gleam` và bảng dưới đây).
+  `src/sinh_quyen/du_lieu/anh.gleam` và bảng dưới đây) và `python3 scripts/tao_anh_nho.py`
+  (ảnh thu nhỏ 360 px trong `docs/anh/nho/` cho lưới thẻ trên web, tải nhanh hơn).
 
 ```bash
 gleam run -- xem ho        # hồ sơ, bài viết, rồi ảnh, tác giả, giấy phép, liên kết
@@ -1370,6 +1371,6 @@ docs/hinh/                      Ảnh SVG / PNG do chính chương trình vẽ
 docs/web/                       Trang tương tác: index.html, app.js, moi_san.js, manh.js, luoi.js, loai.js, tabs.js, js/ (mã Gleam đã biên dịch)
 docs/anh/                       Ảnh thật của các loài + nguon.json (tác giả, giấy phép, trang gốc)
 docs/bai/                       Bài viết chi tiết từng loài (JSON, theo nhóm)
-scripts/                        xay_web.mjs (chép module cho trang), kiem_tra_web.mjs, tao_anh.mjs, tao_bai.mjs, lay_natgeo.mjs
+scripts/                        xay_web.mjs (chép module cho trang), kiem_tra_web.mjs, tao_anh.mjs, tao_anh_nho.py, tao_bai.mjs, lay_natgeo.mjs
 scripts/inat/                   Lọc dữ liệu mở iNaturalist, chọn và duyệt ảnh, gộp vào docs/anh
 ```

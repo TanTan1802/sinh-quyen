@@ -42,3 +42,10 @@ const rn = lnn.tien(cn, lnn.ban_dau(cn, new l2.GaySong())[0], 1000, ns.tach(ns.t
 const ln2 = lnn.loi_xoay(cn, rn[0]);
 if (ln2[0] + ln2[1] !== 47) throw new Error(`Lưới ngẫu nhiên: mong đợi 47 lõi, được ${ln2[0] + ln2[1]}`);
 console.log(`Trang web, lưới ngẫu nhiên: ${ln2[0] + ln2[1]} lõi xoáy ở năm 100, khớp dòng lệnh`);
+// Ảnh: mỗi ảnh trong nguon.json có tệp gốc và bản thu nhỏ (scripts/tao_anh_nho.py).
+import * as fs_anh from "node:fs";
+const nguon_anh = JSON.parse(fs_anh.readFileSync("docs/anh/nguon.json", "utf8"));
+const thieu = Object.values(nguon_anh).flatMap((v) => v.anh).map((t) => t.tep)
+  .filter((t) => !fs_anh.existsSync("docs/anh/" + t) || !fs_anh.existsSync("docs/anh/nho/" + t));
+if (thieu.length) throw new Error(`Thiếu ảnh hoặc ảnh thu nhỏ: ${thieu.slice(0, 5).join(", ")}`);
+console.log(`Trang web, ảnh: đủ tệp gốc và thu nhỏ cho ${Object.values(nguon_anh).flatMap((v) => v.anh).length} ảnh`);

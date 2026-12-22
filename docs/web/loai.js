@@ -51,7 +51,7 @@ import { esc } from "./ve.js";
     const [m] = MUC[tt(l)];
     const so = theo_anh[l.ma]?.anh.length ?? 0;
     const hinh = a
-      ? `<img src="${GOC}${esc(a.tep)}" alt="${esc(l.ten)}" loading="lazy" decoding="async">${so > 1 ? `<span class="so-anh" title="${so} ảnh">▦ ${so}</span>` : ""}`
+      ? `<img src="${GOC}nho/${esc(a.tep)}" alt="${esc(l.ten)}" loading="lazy" decoding="async">${so > 1 ? `<span class="so-anh" title="${so} ảnh">▦ ${so}</span>` : ""}`
       : `<span class="khong-anh" aria-hidden="true">${BIEU[gioi(l)]}</span>`;
     return `<button type="button" class="the-loai" data-ma="${esc(l.ma)}">
       <span class="khung-anh">${hinh}<span class="muc muc-${m === "?" ? "x" : m}" title="${esc(MUC[tt(l)][1])}">${m}</span></span>
@@ -90,7 +90,7 @@ import { esc } from "./ve.js";
       <div class="bo-anh">
         ${tam.length ? `<img class="anh-lon" id="lo-anh" src="${GOC}${esc(tam[0].tep)}" alt="${esc(l.ten)}">` : `<div class="anh-lon khong-anh">${BIEU[gioi(l)]}</div>`}
         ${tam.length > 1 ? `<div class="anh-nho" role="group" aria-label="Chọn ảnh">${tam.map((t, i) =>
-          `<button type="button" data-i="${i}" aria-pressed="${i === 0}" aria-label="Ảnh ${i + 1}"><img src="${GOC}${esc(t.tep)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+          `<button type="button" data-i="${i}" aria-pressed="${i === 0}" aria-label="Ảnh ${i + 1}"><img src="${GOC}nho/${esc(t.tep)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
         <p class="ghi-anh" id="lo-ghi-anh">${tam.length ? ghi_anh(tam[0]) : "Chưa tìm được ảnh có giấy phép mở cho loài này."}</p>
       </div>
       <div class="hs">
@@ -176,7 +176,7 @@ import { esc } from "./ve.js";
       const vi_tri = phai < 62 ? `left:calc(${phai}% + 4px)` : trai > 32 ? `right:calc(${100 - trai}% + 4px)` : `left:calc(${trai}% + 6px)`;
       const tren = phai >= 62 && trai <= 32;
       const nhan = `${esc(l.ten)} · ${den > 0 ? `${dc.dinh_dang(tu)}–${dc.dinh_dang(den)}` : `từ ${dc.dinh_dang(tu)}`} tr. năm trước`;
-      return `<div class="tg-dong"><span class="tg-thanh${song(l) ? " song" : ""}" style="left:${trai}%;width:${phai - trai}%"></span><button type="button" class="tg-nhan${tren ? " tren" : ""}" data-ma="${esc(l.ma)}" style="${vi_tri}">${a ? `<img src="${GOC}${esc(a.tep)}" alt="" loading="lazy">` : ""}${nhan}</button></div>`;
+      return `<div class="tg-dong"><span class="tg-thanh${song(l) ? " song" : ""}" style="left:${trai}%;width:${phai - trai}%"></span><button type="button" class="tg-nhan${tren ? " tren" : ""}" data-ma="${esc(l.ma)}" style="${vi_tri}">${a ? `<img src="${GOC}nho/${esc(a.tep)}" alt="" loading="lazy">` : ""}${nhan}</button></div>`;
     });
     const dtc = dc.dai_tuyet_chung().toArray();
     const chet = dtc.map((d) => `<div class="tg-chet" style="left:${x(d.thoi_diem)}%"></div>`);
