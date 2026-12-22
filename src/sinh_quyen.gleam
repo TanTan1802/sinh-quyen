@@ -8,6 +8,7 @@ import gleam/int
 import gleam/io
 import gleam/list
 import gleam/option.{None, Some}
+import gleam/result
 import gleam/string
 import sinh_quyen/cong_sinh
 import sinh_quyen/dia_chat
@@ -110,7 +111,7 @@ Cách dùng: gleam run -- <lệnh>
 TRA CỨU
   danh-sach [dong-vat|thuc-vat|nam|tien-su]  Liệt kê các loài
   xem <mã>                               Hồ sơ chi tiết một loài
-  tim <từ khóa>                          Tìm theo tên Việt, tên khoa học, họ
+  tim <từ khóa>                          Tìm theo tên, họ, và trong bài viết
 PHÂN LOẠI
   cay [dong-vat|thuc-vat|nam]            Cây phân loại (Giới → Loài, † = tuyệt chủng)
   ho-hang <mã1> <mã2>                    Hai loài gần nhau tới đâu?
@@ -183,7 +184,7 @@ fn voi_loai(ds: List(Loai), ma: String, f: fn(Loai) -> String) -> String {
 }
 
 fn tim(ds: List(Loai), tu: String) -> String {
-  let tu = string.lowercase(tu)
+  let tu = string.lowercase(string.trim(tu))
   let kq =
     list.filter(ds, fn(l) {
       string.contains(string.lowercase(l.ten), tu)
@@ -191,10 +192,71 @@ fn tim(ds: List(Loai), tu: String) -> String {
       || string.contains(l.ma, tu)
       || string.contains(string.lowercase(l.phan_loai.ho), tu)
     })
-  case kq {
-    [] -> "Không tìm thấy loài nào khớp '" <> tu <> "'."
-    _ -> danh_sach(kq)
+  // Tìm thêm trong nội dung bài viết: mỗi loài lấy mục đầu tiên có từ khóa.
+  let trong_bai =
+    list.filter_map(ds, fn(l) {
+      use b <- result.try(bai_viet.cua(l.ma))
+      use #(muc, doan) <- result.map(
+        list.find_map([#("Tóm tắt", b.tom_tat), ..b.muc], fn(m) {
+          trich(m.1, tu, 36) |> result.map(fn(t) { #(m.0, t) })
+        }),
+      )
+      "  ▸ " <> l.ten <> " (" <> l.ma <> ") · " <> muc <> "\n    " <> doan
+    })
+  case kq, trong_bai, tu {
+    _, _, "" -> "Cách dùng: gleam run -- tim <từ khóa>"
+    [], [], _ -> "Không tìm thấy loài nào khớp '" <> tu <> "'."
+    _, _, _ ->
+      [
+        case kq {
+          [] -> ""
+          _ -> danh_sach(kq)
+        },
+        case trong_bai {
+          [] -> ""
+          _ ->
+            "📖 TRONG BÀI VIẾT ("
+            <> int.to_string(list.length(trong_bai))
+            <> " loài)\n"
+            <> string.join(trong_bai, "\n")
+        },
+      ]
+      |> list.filter(fn(x) { x != "" })
+      |> string.join("\n\n")
   }
+}
+
+/// Đoạn trích quanh lần xuất hiện đầu tiên của `tu` (đã viết thường) trong
+/// `doan`, mỗi bên tối đa `rong` ký tự, có "…" khi bị cắt.
+pub fn trich(doan: String, tu: String, rong: Int) -> Result(String, Nil) {
+  use #(truoc, _) <- result.map(string.split_once(string.lowercase(doan), tu))
+  let vt = string.length(truoc)
+  let dai = string.length(doan)
+  let bd = int.max(0, vt - rong)
+  let kt = int.min(dai, vt + string.length(tu) + rong)
+  let dau = case bd > 0 {
+    True -> "…"
+    False -> ""
+  }
+  let cuoi = case kt < dai {
+    True -> "…"
+    False -> ""
+  }
+  let giua = string.slice(doan, bd, kt - bd)
+  // Bỏ nửa chữ ở hai đầu chỗ cắt.
+  let giua = case bd > 0, string.split_once(giua, " ") {
+    True, Ok(#(_, sau)) -> sau
+    _, _ -> giua
+  }
+  let giua = case kt < dai {
+    True ->
+      case list.reverse(string.split(giua, " ")) {
+        [_, ..con] if con != [] -> string.join(list.reverse(con), " ")
+        _ -> giua
+      }
+    False -> giua
+  }
+  dau <> string.trim(giua) <> cuoi
 }
 
 fn xem(

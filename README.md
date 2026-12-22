@@ -153,7 +153,7 @@ gleam test
 |---|---|---|
 | Tra cứu | `danh-sach [dong-vat\|thuc-vat\|nam\|tien-su]` | Liệt kê |
 | | `xem <mã>` | Hồ sơ: phân loại, IUCN, thức ăn, niên đại, mối đe dọa, nơi bảo tồn |
-| | `tim <từ khóa>` | Tìm theo tên Việt, tên khoa học, họ |
+| | `tim <từ khóa>` | Tìm theo tên Việt, tên khoa học, họ, và trong nội dung bài viết (kèm đoạn trích) |
 | Phân loại | `cay [dong-vat\|thuc-vat\|nam]` | Cây Giới → Loài (dấu † = tuyệt chủng) |
 | | `ho-hang <mã1> <mã2>` | Tổ tiên chung gần nhất |
 | Sinh thái | `chuoi <mã1> <mã2>` | Chuỗi thức ăn ngắn nhất (BFS) |

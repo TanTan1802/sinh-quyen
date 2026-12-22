@@ -67,6 +67,7 @@ jobs:
           gleam run -- quan-the chuot-dong ran-rao nguon-hut | grep "Phá 1 mảnh nguồn (ở rìa)         107 (−17%)"
           gleam run -- xem ho | grep "📷 ẢNH VÀ NGUỒN"
           gleam run -- xem sao-la | grep "▸ Phân bố và sinh cảnh"
+          gleam run -- tim đá vôi | grep "📖 TRONG BÀI VIẾT"
           node scripts/tao_bai.mjs && gleam format src/sinh_quyen/du_lieu/bai_viet.gleam && git diff --exit-code src/sinh_quyen/du_lieu/bai_viet.gleam
       - name: Trang web tương tác (docs/web)
         run: |

@@ -15,6 +15,11 @@ import { esc } from "./ve.js";
   const theo_anh = Object.fromEntries(anh.tat_ca().toArray().map((a) => [a.ma, { ...a, anh: a.anh.toArray() }]));
   const theo_bai = Object.fromEntries(bv.tat_ca().toArray().map((b) => [b.ma, b]));
   const dd = (ma) => theo_anh[ma]?.anh[0];
+  // Toàn văn bài viết (viết thường) để ô tìm khớp cả nội dung.
+  const chu_bai = (ma) => {
+    const b = theo_bai[ma];
+    return b ? (b.tom_tat + " " + b.muc.toArray().map((m) => m[0] + " " + m[1]).join(" ")).toLowerCase() : "";
+  };
   const ten = (ma) => ds.find((l) => l.ma === ma)?.ten ?? ma;
   const gioi = (l) => l.phan_loai.gioi.constructor.name; // DongVat | ThucVat | Nam
   const tt = (l) => l.tinh_trang.constructor.name;
@@ -37,7 +42,7 @@ import { esc } from "./ve.js";
     if (loc.muc === "dac-huu" && !l.dac_huu_vn) return false;
     if (loc.muc === "co-anh" && !dd(l.ma)) return false;
     const q = loc.tu.trim().toLowerCase();
-    if (q && !(`${l.ten} ${lo.ten_khoa_hoc(l)} ${l.ma} ${l.phan_loai.ho}`.toLowerCase().includes(q))) return false;
+    if (q && !(`${l.ten} ${lo.ten_khoa_hoc(l)} ${l.ma} ${l.phan_loai.ho}`.toLowerCase().includes(q) || chu_bai(l.ma).includes(q))) return false;
     return true;
   };
 

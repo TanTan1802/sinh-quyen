@@ -2004,3 +2004,19 @@ pub fn bai_viet_test() {
   assert sinh_quyen.ngat("một hai ba bốn năm", 7, "> ")
     == ["> một hai", "> ba bốn", "> năm"]
 }
+
+pub fn tim_trong_bai_test() {
+  // "đá vôi" không nằm trong tên loài nào, nhưng có trong nhiều bài viết.
+  let ra = sinh_quyen.chay(["tim", "đá", "vôi"])
+  assert string.contains(ra, "📖 TRONG BÀI VIẾT")
+  assert string.contains(ra, "(vuon-cao-vit)")
+  // Tìm theo tên vẫn chạy như cũ, kèm phần bài viết nếu có.
+  assert string.contains(sinh_quyen.chay(["tim", "sao la"]), "sao-la")
+  assert sinh_quyen.chay(["tim", "zzzz"])
+    == "Không tìm thấy loài nào khớp 'zzzz'."
+  // Đoạn trích cắt theo từ, có dấu … ở chỗ cắt.
+  assert sinh_quyen.trich("một hai ba bốn năm sáu", "ba", 5)
+    == Ok("…hai ba bốn…")
+  assert sinh_quyen.trich("Một hai", "một", 10) == Ok("Một hai")
+  assert sinh_quyen.trich("một hai", "bảy", 10) == Error(Nil)
+}
