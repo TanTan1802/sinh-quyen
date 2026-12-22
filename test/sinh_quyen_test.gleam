@@ -1,5 +1,6 @@
 import gleam/dict
 import gleam/float
+import gleam/int
 import gleam/list
 import gleam/option.{None, Some}
 import gleam/set
@@ -18,6 +19,7 @@ import sinh_quyen/ho_sinh as hs
 import sinh_quyen/lenh_luoi_dong
 import sinh_quyen/lenh_quan_the
 import sinh_quyen/loai
+import sinh_quyen/luoi_2d as l2
 import sinh_quyen/luoi_dong as ld
 import sinh_quyen/luoi_thuc_an as lta
 import sinh_quyen/ma_tran as mt
@@ -1738,5 +1740,90 @@ pub fn manh_song_cli_test() {
   assert string.contains(
     sinh_quyen.chay(["quan-the", "chuot-dong", "ran-rao", "manh-song", "manh=1"]),
     "'manh' phải trong khoảng",
+  )
+}
+
+// ── Lưới 2 chiều ─────────────────────────────────────────────────────
+
+fn luoi_cau_hinh(n: Int) -> l2.CauHinh {
+  l2.CauHinh(ThamSo(..lv_co_dien(), k: Some(300.0), h: 0.2), n, 0.1, 0.1, 0.1)
+}
+
+pub fn luoi_2d_xoan_oc_test() {
+  // Mặt sóng gãy cuộn thành đúng một cặp lõi xoáy ngược chiều.
+  let c = luoi_cau_hinh(40)
+  let assert Ok(l0) = l2.ban_dau(c, l2.GaySong)
+  let kq = l2.chay(c, l0, 60.0, 0.5, [60.0])
+  let assert [#(t, l)] = kq.khung
+  assert t == 60.0
+  assert l2.loi_xoay(l, kq.can_bang) == #(1, 1)
+  // Pha ngẫu nhiên: nhiều lõi, số lõi thuận và nghịch gần bằng nhau.
+  let assert Ok(l0) = l2.ban_dau(c, l2.NgauNhien(1))
+  let #(a, b) = l2.loi_xoay(l0, kq.can_bang)
+  assert a > 100
+  assert int.absolute_value(a - b) <= a / 10
+  // Một mảnh dao động mạnh hơn cả vùng nhiều lần.
+  let nua = list.drop(kq.chuoi, list.length(kq.chuoi) / 2)
+  let min_giua = list.fold(nua, 1.0e9, fn(m, d) { float.min(m, d.moi_giua) })
+  let min_vung = list.fold(nua, 1.0e9, fn(m, d) { float.min(m, d.moi) })
+  assert min_giua <. 5.0
+  assert min_vung >. 50.0
+}
+
+pub fn luoi_2d_doi_xung_test() {
+  let c = luoi_cau_hinh(20)
+  // Cân bằng đều khắp nơi thì đứng yên (di cư không đổi gì).
+  let assert Ok(cb) = quan_the.can_bang(c.p)
+  let deu = list.repeat(list.repeat(cb, 20), 20)
+  let kq = l2.chay(c, deu, 5.0, 1.0, [5.0])
+  let assert [#(_, l)] = kq.khung
+  assert list.all(list.flatten(l), fn(o) {
+    float.absolute_value(o.0 -. cb.0) <. 1.0e-6
+    && float.absolute_value(o.1 -. cb.1) <. 1.0e-6
+  })
+  // Xâm nhập ở giữa: đối xứng qua đường chéo (lưới = chuyển vị của nó).
+  let assert Ok(l0) = l2.ban_dau(c, l2.MotDiem)
+  let kq = l2.chay(c, l0, 20.0, 1.0, [20.0])
+  let assert [#(_, l)] = kq.khung
+  // (Thứ tự cộng bốn mảnh kề khác nhau nên chỉ bằng nhau tới sai số làm tròn.)
+  assert list.all(
+    list.zip(list.flatten(l), list.flatten(list.transpose(l))),
+    fn(c) {
+      float.absolute_value(c.0.0 -. c.1.0) <. 1.0e-9
+      && float.absolute_value(c.0.1 -. c.1.1) <. 1.0e-9
+    },
+  )
+  assert l2.o_tai(l, 0, 0).1 >. 0.0
+}
+
+pub fn luoi_2d_hinh_test() {
+  let b =
+    bd.BanLuoi(
+      "Thử",
+      "ghi chú",
+      [#("năm 0", [[0.0, 10.0], [5.0, 10.0]])],
+      10.0,
+      0,
+      "mồi",
+    )
+  let t = bd.luoi_terminal(b, 2, False) |> string.join("\n")
+  assert string.contains(t, "│▒█│")
+  let s = bd.svg("Thử", [bd.Luoi(b)])
+  assert string.contains(s, "viewBox=\"0 0 2 2\"")
+  assert string.contains(
+    s,
+    "<path d=\"M1 0h1v1h-1zM1 1h1v1h-1z\" fill-opacity=\"1.0\"/>",
+  )
+}
+
+pub fn luoi_2d_cli_test() {
+  let ra =
+    sinh_quyen.chay(["quan-the", "chuot-dong", "ran-rao", "luoi", "n=30"])
+  assert string.contains(ra, "LƯỚI 2 CHIỀU: Chuột đồng ← Rắn ráo")
+  assert string.contains(ra, "LÕI XOÁY")
+  assert string.contains(ra, "Trung bình vùng")
+  assert string.contains(
+    sinh_quyen.chay(["quan-the", "chuot-dong", "ran-rao", "luoi", "dau=xyz"]),
+    "'dau' phải là",
   )
 }

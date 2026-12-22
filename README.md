@@ -46,6 +46,7 @@ Megalodon).
 | Quần thể nhỏ | `gillespie.gleam` | 20 con vượn Cao vít, mỗi năm 5% có bão lớn: còn sống sau 100 năm không? |
 | Mồi – kẻ săn ngẫu nhiên | `gillespie_san_moi.gleam` | Chu kỳ chuột – rắn sống mãi trên giấy; thật ra bao lâu thì một loài mất? |
 | Nhiều mảnh sống | `manh_song.gleam` | Cùng 160 con chuột, 32 con rắn: một mảnh lớn hay 8 mảnh nhỏ nối nhau thì sống lâu hơn? |
+| Lưới 2 chiều | `luoi_2d.gleam` | Trên một cánh đồng 60 × 60 mảnh, dao động của chuột và rắn tự xếp thành sóng xoắn ốc |
 | Ổn định | `on_dinh_luoi.gleam` | Vì sao lưới thật ổn định dù lý thuyết ma trận ngẫu nhiên nói ngược lại? |
 
 <p align="center">
@@ -84,6 +85,7 @@ gleam test
 | | `quan-the <mồi> <kẻ săn> [tùy chọn]` | Lotka–Volterra cho một cặp (xem bên dưới) |
 | | `quan-the <mồi> <kẻ săn> ngau-nhien [quy-mo=] [lan=] [hat=] [svg=<tệp>]` | Bản ngẫu nhiên (Gillespie) của cặp đó: bao lâu thì mất một loài |
 | | `quan-the <mồi> <kẻ săn> manh-song [manh=] [di-cu=] [quet] [svg=<tệp>]` | Nhiều mảnh sống nối nhau bằng di cư (thí nghiệm Huffaker) |
+| | `quan-the <mồi> <kẻ săn> luoi [n=] [di-cu=] [dau=xoay\|ngau-nhien\|diem] [svg=<tệp>]` | Lưới 2 chiều: sóng tròn, sóng xoắn ốc, đếm lõi xoáy |
 | | `luoi-dong [bo=<mã>] [san=<mã>:<e>] [h=<số>] [xn=<số>] [c=<số>] [ag] [hs=<γ>] [hsh=<h>]` | Lotka–Volterra cho cả lưới thức ăn (xem bên dưới) |
 | | `on-dinh [tùy chọn luoi-dong] [quet] [svg=<tệp>]` | Ổn định của lưới: điểm cân bằng, trị riêng, May, định luật elip |
 | | `ngau-nhien [mã] [n=] [k=] [b=] [d=] [mt=] [th=] [thm=] [svg=<tệp>]` | Quần thể nhỏ & may rủi (Gillespie), quần thể tối thiểu (MVP) |
@@ -828,6 +830,53 @@ Quét tốc độ di cư (`quet`), P(cả hai còn sau 100 năm):
   bên cạnh tái định cư trước khi kẻ săn tìm tới. Đây là cơ sở của lý thuyết
   quần thể nhiều mảnh (Levins 1969) và của hành lang sinh thái trong bảo tồn.
 
+### 🌀 Lưới 2 chiều: sóng xoắn ốc (`quan-the ... luoi`)
+
+Đặt các mảnh lên một lưới N × N thay vì một vòng. Mỗi cá thể di cư với tốc
+độ m sang một trong bốn mảnh kề. Đây là bản tất định (quy mô lớn) của
+`manh-song`:
+
+```
+dxᵢ/dt = (phương trình của quan-the tại mảnh i) + (m/4)·Σⱼ (xⱼ − xᵢ)
+```
+
+j chạy qua các mảnh kề; biên kín (không ai rời khỏi cánh đồng).
+
+```bash
+gleam run -- quan-the chuot-dong ran-rao luoi                    # mặt sóng gãy → một cặp xoắn ốc
+gleam run -- quan-the chuot-dong ran-rao luoi dau=ngau-nhien     # pha ngẫu nhiên → nhiều xoắn ốc
+gleam run -- quan-the chuot-dong ran-rao luoi dau=diem           # kẻ săn xâm nhập ở giữa → sóng tròn
+```
+
+- **Tính:** tách toán tử. Phản ứng tại chỗ dùng RK4 (`qt.buoc_rk4`), di cư
+  dùng Euler hiện, tự chia nhỏ bước khi m·dt lớn. Bước 0,1 năm; đổi xuống
+  0,05 năm cho cùng kết quả. 60 × 60 mảnh, 100 năm chạy khoảng 2 giây.
+- **Mặc định K = 300, h = 0.2** như `manh-song`, để mỗi mảnh tự dao động.
+- **Lõi xoáy:** pha của một mảnh là góc của điểm (mồi, kẻ săn) quanh điểm cân
+  bằng. Ô 2 × 2 nào mà đi quanh bốn góc thấy pha quay trọn một vòng (±2π) là
+  một lõi. Lõi có dấu (quay thuận / nghịch), nên luôn sinh và mất theo cặp.
+
+<p align="center"><img src="docs/hinh/luoi-2d.svg" width="760" alt="Bốn ảnh chuột đồng trên lưới 60 × 60 mảnh ở năm 0, 33, 67, 100: một dải mồi bị cắt cuộn thành hai xoắn ốc ngược chiều. Bên dưới: chuột ở mảnh giữa dao động từ 0,5 đến 282, trung bình cả vùng chỉ từ 79 đến 172"></p>
+
+Kết quả (chuột đồng ← rắn ráo, 60 × 60, di cư 0,1, 100 năm):
+
+| Khởi đầu | Lõi xoáy ở năm 0 → 100 | Mảnh giữa (nửa sau) | Trung bình vùng |
+|---|---|---|---|
+| Mặt sóng gãy (`xoay`) | 2 → 2 (1 thuận, 1 nghịch) | 0,5 – 282 | 79 – 172 |
+| Pha ngẫu nhiên | 1130 → 45 | 1,2 – 243 | 46 – 158 |
+| Kẻ săn xâm nhập ở giữa | 0 → 8 | 1,4 – 237 | 194 – 269 |
+
+- **Sóng từ đâu ra:** mỗi mảnh tự dao động; di cư kéo mảnh bên cạnh theo sau,
+  chậm hơn một chút, nên pha lệch dần theo khoảng cách.
+- **Lõi gộp dần:** với pha ngẫu nhiên, các cặp lõi ngược chiều gặp nhau thì
+  triệt tiêu (1130 → 45 lõi).
+- **Cùng cơ chế với Huffaker:** từng mảnh vẫn suýt mất mồi mỗi chu kỳ, nhưng
+  lúc nào cũng có mảnh đang đông, nên cả vùng êm hơn nhiều.
+- **Ngoài thực địa:** sóng bùng phát sâu cuốn lá thông rụng lá lan qua dãy
+  Alps (Bjørnstad và cộng sự, 2002); sóng chu kỳ chuột đồng ở rừng Kielder,
+  Anh (Lambin và cộng sự, 1998). Mô hình vật chủ – ký sinh trên lưới:
+  Hassell, Comins và May (1991). Mặt sóng gãy: Sherratt và cộng sự (1997).
+
 ## 🖼 Giao diện và hình ảnh
 
 Mọi biểu đồ được mô tả **một lần** (`bieu_do.gleam`) rồi vẽ ra hai nơi.
@@ -1033,7 +1082,7 @@ Kết quả (Holling I, 300 năm):
 6. **Phép toán số thực có toán tử riêng:** `+.`, `/.`, `<.`. Gleam không tự đổi
    `Int` sang `Float`.
 7. **FFI:** `sinh_quyen_ffi.mjs` đọc `process.argv`, kiểm tra `isTTY` để quyết định tô màu, và ghi tệp SVG qua `@external`.
-8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 138 test,
+8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 142 test,
    một số test kiểm tra *toàn vẹn dữ liệu*: các kỷ phải liên tục, loài bị đe
    dọa phải ghi mối đe dọa, loài tuyệt chủng phải mang nhãn EX…
 
@@ -1074,7 +1123,8 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [x] Biểu đồ braille có màu trong terminal và ảnh SVG sáng / tối
 - [x] Gillespie cho cặp mồi – kẻ săn: chu kỳ Lotka–Volterra tất định sống mãi, bản ngẫu nhiên sớm muộn cũng mất một loài
 - [x] Mồi – kẻ săn ngẫu nhiên trên nhiều mảnh sống có di cư (metapopulation, như thí nghiệm Huffaker)
-- [ ] Nhiều mảnh trên lưới 2 chiều (sóng xoắn ốc) và mảnh có chất lượng khác nhau (nguồn – hút)
+- [x] Nhiều mảnh trên lưới 2 chiều (sóng xoắn ốc)
+- [ ] Mảnh có chất lượng khác nhau (nguồn – hút) và lưới 2 chiều ngẫu nhiên (Gillespie): nhiễu có phá vỡ xoắn ốc không
 - [ ] Suy thoái cận huyết (giảm b khi N nhỏ kéo dài) và vòng xoáy tuyệt chủng
 - [x] Trang HTML tương tác (kéo thanh trượt b, d, K, th rồi xem quỹ đạo ngay)
 - [ ] Tính ED thật từ cây phát sinh chủng loại có chiều dài nhánh
@@ -1114,8 +1164,10 @@ src/
     lenh_san_moi_ngau_nhien.gleam  quan-the ... ngau-nhien: quỹ đạo, mặt phẳng pha, quét quy mô
     manh_song.gleam             Nhiều mảnh sống: Gillespie trên vòng M mảnh có di cư
     lenh_manh_song.gleam        quan-the ... manh-song: so sánh cách chia, bản đồ nhiệt, quét di cư
+    luoi_2d.gleam               Lưới N × N mảnh tất định: RK4 + di cư, đếm lõi xoáy
+    lenh_luoi_2d.gleam          quan-the ... luoi: ảnh lưới, lõi xoáy, một mảnh so với cả vùng
     lenh_ngau_nhien.gleam       Lệnh CLI ngau-nhien: quỹ đạo, nguy cơ, MVP
-    bieu_do.gleam               Biểu đồ: braille + ANSI cho terminal, SVG sáng / tối, bản đồ nhiệt
+    bieu_do.gleam               Biểu đồ: braille + ANSI cho terminal, SVG sáng / tối, bản đồ nhiệt, ảnh lưới
     dia_chat.gleam              Các kỷ, đại tuyệt chủng, cùng thời, đồng hồ 24h
     bao_ton.gleam               Thống kê Sách Đỏ, mối đe dọa, EDGE
     hien_thi.gleam              Định dạng dùng chung
@@ -1124,7 +1176,7 @@ src/
     cong_sinh.gleam             Phân loại quan hệ, tuyệt chủng đồng hành, mạng thụ phấn, NODF
     ho_sinh.gleam               Mô hình hai loài hỗ sinh: RK4, cân bằng, ngưỡng Allee
     lenh_cong_sinh.gleam        Lệnh CLI cong-sinh, thu-phan, ho-sinh
-test/sinh_quyen_test.gleam      138 test (gleeunit)
+test/sinh_quyen_test.gleam      142 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 docs/hinh/                      Ảnh SVG / PNG do chính chương trình vẽ
 docs/web/                       Trang tương tác: index.html, app.js, moi_san.js, manh.js, tabs.js, js/ (mã Gleam đã biên dịch)

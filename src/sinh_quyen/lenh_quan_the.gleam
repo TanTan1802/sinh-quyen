@@ -7,6 +7,7 @@ import gleam/option.{None, Some}
 import gleam/result
 import gleam/string
 import sinh_quyen/hien_thi.{so_2}
+import sinh_quyen/lenh_luoi_2d
 import sinh_quyen/lenh_manh_song
 import sinh_quyen/lenh_san_moi_ngau_nhien
 import sinh_quyen/loai.{type Loai}
@@ -104,6 +105,9 @@ Tùy chọn (dạng khóa=giá-trị):
     manh=8         số mảnh (xếp thành vòng) · di-cu=0.1 tốc độ di cư / cá thể / năm
     quy-mo=0.5     quy mô MỖI mảnh · lan=20 · quet: quét tốc độ di cư (chậm)
     Không đặt k=, h= thì dùng K = 300, h = 0.2: mỗi mảnh dao động mạnh rồi sụp
+  luoi           lưới N × N mảnh (tất định): sóng tròn, sóng xoắn ốc, lõi xoáy
+    n=60           cạnh lưới [10, 120] · di-cu=0.1 · svg=<tệp>.svg
+    dau=xoay       khởi đầu: xoay (mặt sóng gãy), ngau-nhien (dùng hat=), diem
 
 Ví dụ:
   gleam run -- quan-the chuot-dong ran-rao
@@ -120,6 +124,10 @@ Nhiều mảnh sống: chia nhỏ và nối lại sống lâu hơn gộp chung:
   gleam run -- quan-the chuot-dong ran-rao manh-song
   gleam run -- quan-the chuot-dong ran-rao manh-song di-cu=0       (các mảnh tách biệt)
   gleam run -- quan-the chuot-dong ran-rao manh-song quet
+
+Lưới 2 chiều: sóng xoắn ốc:
+  gleam run -- quan-the chuot-dong ran-rao luoi
+  gleam run -- quan-the chuot-dong ran-rao luoi dau=ngau-nhien
 
 Nghịch lý làm giàu (Holling II + sức chứa K):
   gleam run -- quan-the chuot-dong ran-rao h=0.2 k=100 pha   (ổn định)
@@ -151,6 +159,10 @@ type TuyChon {
     quet_k: Bool,
     ngau_nhien: Bool,
     manh_song: Bool,
+    luoi: Bool,
+    /// Cạnh lưới (luoi) và cách khởi đầu.
+    n: Int,
+    dau: String,
     so_manh: Int,
     di_cu: Float,
     quet: Bool,
@@ -179,12 +191,18 @@ fn ap_tuy_chon(tc: TuyChon, arg: String) -> Result(TuyChon, String) {
         "quet-k" -> Ok(TuyChon(..tc, quet_k: True))
         "ngau-nhien" -> Ok(TuyChon(..tc, ngau_nhien: True))
         "manh-song" -> Ok(TuyChon(..tc, manh_song: True))
+        "luoi" -> Ok(TuyChon(..tc, luoi: True))
         "quet" -> Ok(TuyChon(..tc, quet: True))
         "ag" ->
           Ok(
             TuyChon(..tc, kb: KichBan(..kb, tham_so: ThamSo(..p, ty_le: True))),
           )
         _ -> Error("Không hiểu tùy chọn '" <> arg <> "'.")
+      }
+    Ok(#("dau", d)) ->
+      case lenh_luoi_2d.doc_khoi_dau(d, 1) {
+        Ok(_) -> Ok(TuyChon(..tc, dau: d))
+        Error(e) -> Error(e)
       }
     Ok(#("svg", tep)) ->
       case string.ends_with(tep, ".svg") {
@@ -217,6 +235,9 @@ fn ap_tuy_chon(tc: TuyChon, arg: String) -> Result(TuyChon, String) {
             "manh" if v >=. 2.0 && v <=. 30.0 ->
               Ok(TuyChon(..tc, so_manh: float.round(v)))
             "manh" -> Error("'manh' phải trong khoảng [2, 30].")
+            "n" if v >=. 10.0 && v <=. 120.0 ->
+              Ok(TuyChon(..tc, n: float.round(v)))
+            "n" -> Error("'n' phải trong khoảng [10, 120].")
             "di-cu" if v <=. 10.0 -> Ok(TuyChon(..tc, di_cu: v))
             "di-cu" -> Error("'di-cu' phải trong khoảng [0, 10].")
             "x0" -> Ok(TuyChon(..tc, kb: KichBan(..kb, x0: v)))
@@ -291,6 +312,9 @@ pub fn chay(
             False,
             False,
             False,
+            False,
+            lenh_luoi_2d.n_mac_dinh,
+            "xoay",
             8,
             0.1,
             False,
@@ -304,18 +328,27 @@ pub fn chay(
         |> result.try(kiem_ag)
       {
         Error(loi) -> "❌ " <> loi <> "\nXem các tùy chọn: gleam run -- quan-the"
+        Ok(TuyChon(luoi: True, ..) as tc) -> {
+          let #(p, mac_dinh) = kh_mac_dinh(tc.kb.tham_so)
+          let assert Ok(kd) = lenh_luoi_2d.doc_khoi_dau(tc.dau, tc.hat)
+          ghi_chu
+          <> lenh_luoi_2d.bao_cao(
+            lenh_luoi_2d.CaiDat(
+              ten_moi: moi.ten,
+              ten_san: san.ten,
+              p: p,
+              mac_dinh_kh: mac_dinh,
+              n: tc.n,
+              di_cu: tc.di_cu,
+              khoi_dau: kd,
+              nam: tc.kb.nam *. 2.5,
+              svg: tc.svg,
+            ),
+            hien_thi.co_mau(),
+          )
+        }
         Ok(TuyChon(manh_song: True, ..) as tc) -> {
-          let p = tc.kb.tham_so
-          let mac_dinh = p.k == None && p.h == 0.0
-          let p = case mac_dinh {
-            True ->
-              ThamSo(
-                ..p,
-                k: Some(lenh_manh_song.k_mac_dinh),
-                h: lenh_manh_song.h_mac_dinh,
-              )
-            False -> p
-          }
+          let #(p, mac_dinh) = kh_mac_dinh(tc.kb.tham_so)
           ghi_chu
           <> lenh_manh_song.bao_cao(
             lenh_manh_song.CaiDat(
@@ -359,6 +392,21 @@ pub fn chay(
         Ok(tc) -> ghi_chu <> bao_cao(moi, san, tc)
       }
     }
+  }
+}
+
+/// Không đặt k=, h= thì dùng K, h làm mỗi mảnh dao động mạnh.
+fn kh_mac_dinh(p: ThamSo) -> #(ThamSo, Bool) {
+  case p.k == None && p.h == 0.0 {
+    True -> #(
+      ThamSo(
+        ..p,
+        k: Some(lenh_manh_song.k_mac_dinh),
+        h: lenh_manh_song.h_mac_dinh,
+      ),
+      True,
+    )
+    False -> #(p, False)
   }
 }
 
