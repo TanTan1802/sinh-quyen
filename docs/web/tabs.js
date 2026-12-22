@@ -1,7 +1,7 @@
 // Chuyển thẻ: nút trong header, hash trong địa chỉ (#moi-san, #manh-song).
 // Mỗi thẻ nghe sự kiện "tab" để chỉ chạy mô phỏng khi được mở.
 {
-  const HASH = ["", "#moi-san", "#manh-song", "#luoi"];
+  const HASH = ["", "#moi-san", "#manh-song", "#luoi", "#loai"];
   const nut = [...document.querySelectorAll('.the-tab [role="tab"]')];
   const chon = (i, ghi = true) => {
     nut.forEach((b, j) => {

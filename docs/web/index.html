@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quần thể nhỏ và may rủi</title>
-<meta name="claude:search" content="Trình mô phỏng tương tác quần thể động vật nhỏ bằng thuật toán Gillespie: kéo thanh trượt số cá thể, tốc độ sinh, tốc độ chết, biến động môi trường và thảm họa để xem các quỹ đạo ngẫu nhiên, xác suất tuyệt chủng và quần thể tối thiểu để tồn tại (MVP). Nền xanh rừng thẫm, biểu đồ đường và cột có chú thích khi rê chuột. Thẻ thứ tư: hoạt hình sóng xoắn ốc của chuột và rắn trên lưới 2 chiều, bấm để thả kẻ săn, đếm lõi xoáy, bật nhiễu nhân khẩu học (tau-leap) để xem nhiễu phá vỡ và sinh ra xoắn ốc. Thẻ thứ ba: nhiều mảnh sống nối nhau bằng di cư (thí nghiệm ve trên quả cam của Huffaker), bản đồ nhiệt từng mảnh, so sánh một mảnh lớn với nhiều mảnh nhỏ, quét tốc độ di cư. Thẻ thứ hai: cặp mồi – kẻ săn Lotka–Volterra ngẫu nhiên (chuột đồng và rắn ráo, hươu sao và hổ), mặt phẳng pha, năm mất loài, quét quy mô quần thể có và không có sức chứa. Còn gọi là phân tích khả năng tồn tại của quần thể (PVA), mô hình sinh – tử ngẫu nhiên.">
+<meta name="claude:search" content="Trình mô phỏng tương tác quần thể động vật nhỏ bằng thuật toán Gillespie: kéo thanh trượt số cá thể, tốc độ sinh, tốc độ chết, biến động môi trường và thảm họa để xem các quỹ đạo ngẫu nhiên, xác suất tuyệt chủng và quần thể tối thiểu để tồn tại (MVP). Nền xanh rừng thẫm, biểu đồ đường và cột có chú thích khi rê chuột. Thẻ thứ năm: thư viện ảnh thật của từng loài (Wikimedia Commons, có tác giả và giấy phép), lọc theo động vật, thực vật, nấm, tiền sử, Sách Đỏ, đặc hữu Việt Nam, bấm để xem hồ sơ và liên kết Wikipedia, National Geographic. Thẻ thứ tư: hoạt hình sóng xoắn ốc của chuột và rắn trên lưới 2 chiều, bấm để thả kẻ săn, đếm lõi xoáy, bật nhiễu nhân khẩu học (tau-leap) để xem nhiễu phá vỡ và sinh ra xoắn ốc. Thẻ thứ ba: nhiều mảnh sống nối nhau bằng di cư (thí nghiệm ve trên quả cam của Huffaker), bản đồ nhiệt từng mảnh, so sánh một mảnh lớn với nhiều mảnh nhỏ, quét tốc độ di cư. Thẻ thứ hai: cặp mồi – kẻ săn Lotka–Volterra ngẫu nhiên (chuột đồng và rắn ráo, hươu sao và hổ), mặt phẳng pha, năm mất loài, quét quy mô quần thể có và không có sức chứa. Còn gọi là phân tích khả năng tồn tại của quần thể (PVA), mô hình sinh – tử ngẫu nhiên.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -94,6 +94,35 @@ svg.bd text{fill:var(--ink2);font-size:12px;font-family:inherit}
 .duoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px;margin-top:24px}
 .rong{grid-column:1/-1}
 .ghi-nho{font-size:13px;color:var(--ink2);margin:-8px 0 14px}
+.lo-loc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px}
+.lo-loc .chon-loai{margin-left:0;flex-wrap:wrap}
+.lo-loc select,.lo-loc input{font:inherit;font-size:15px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--vien);background:var(--bg);color:var(--ink)}
+.lo-loc select{width:auto;flex:0 0 auto}
+.lo-loc input{flex:1 1 220px;width:auto}
+.lo-loc .ghi-nho{margin:0}
+.lo-luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.the-loai{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;overflow:hidden;border-radius:14px;background:var(--panel);min-height:0}
+.the-loai:hover{border-color:var(--s0)}
+.the-loai:focus-visible{outline:3px solid var(--s0);outline-offset:2px}
+.khung-anh{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:var(--luoi)}
+.khung-anh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.khong-anh{display:grid;place-items:center;width:100%;height:100%;font-size:48px;opacity:.55}
+.ten-loai{display:block;font-weight:600;padding:8px 12px 0;line-height:1.3}
+.the-loai i{display:block;font-size:13px;color:var(--ink2);padding:2px 12px 10px}
+.dh{color:var(--nhan)}
+.muc{display:inline-block;font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px;color:#fff;background:#6b7a71;font-style:normal}
+.khung-anh .muc{position:absolute;top:8px;right:8px}
+.muc-EX{background:#111}.muc-CR{background:#c8102e}.muc-EN{background:#e4572e}.muc-VU{background:#c9a000;color:#111}.muc-NT{background:#7da13a}.muc-LC{background:#3b8b5a}.muc-DD{background:#7d8a82}
+.ghi-anh{font-size:13px;color:var(--ink2)}
+#lo-hop{max-width:min(920px,94vw);width:100%;padding:0;border:1px solid var(--vien);border-radius:16px;background:var(--bg);color:var(--ink)}
+#lo-hop::backdrop{background:rgb(0 0 0 / .55)}
+#lo-noi-dung{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#lo-noi-dung .anh-lon{width:100%;height:100%;max-height:80vh;object-fit:cover;display:block;min-height:260px;background:var(--luoi)}
+#lo-noi-dung .hs{padding:22px 24px}
+#lo-noi-dung h2{margin:0 0 4px;font-size:28px}
+#lo-noi-dung .kh{color:var(--ink2);margin:0 0 10px}
+#lo-dong{position:absolute;top:10px;right:10px;min-height:40px;width:40px;padding:0;border-radius:50%;z-index:1}
+@media (max-width:680px){#lo-noi-dung{grid-template-columns:1fr}#lo-noi-dung .anh-lon{max-height:45vh}}
 .the-tab{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
 .the-tab button{background:transparent;color:#d4e6da;border-color:#2c5a45}
 .the-tab button[aria-selected=true]{background:#f1f6f2;color:var(--rung);border-color:#f1f6f2;font-weight:600}
@@ -128,6 +157,7 @@ footer p{margin:0 0 6px;max-width:80ch}
       <button type="button" role="tab" id="tab-2" aria-controls="trang-2" aria-selected="false">🐇🐍 Mồi – kẻ săn</button>
       <button type="button" role="tab" id="tab-3" aria-controls="trang-3" aria-selected="false">🍊 Nhiều mảnh</button>
       <button type="button" role="tab" id="tab-4" aria-controls="trang-4" aria-selected="false">🌀 Lưới 2 chiều</button>
+      <button type="button" role="tab" id="tab-5" aria-controls="trang-5" aria-selected="false">📷 Các loài</button>
     </nav>
     <div id="dau-1">
     <h1 id="tieu-de">Quần thể nhỏ và may rủi</h1>
@@ -167,6 +197,16 @@ footer p{margin:0 0 6px;max-width:80ch}
         <div><b id="l-loi">—</b><span>lõi xoáy</span><small id="l-loi-ghi">&nbsp;</small></div>
         <div><b id="l-giua">—</b><span id="l-giua-nhan">chuột ở ô giữa</span><small id="l-giua-ghi">&nbsp;</small></div>
         <div><b id="l-vung">—</b><span id="l-vung-nhan">chuột trung bình cả vùng</span><small id="l-vung-ghi">&nbsp;</small></div>
+      </div>
+    </div>
+    <div id="dau-5" hidden>
+      <h1>Gương mặt của sinh quyển</h1>
+      <p class="lede">Sau những con số là những sinh vật thật. Mỗi loài trong dự án kèm một ảnh chụp từ Wikimedia Commons, kho ảnh tự do mà Wikipedia dùng, với tên tác giả và giấy phép. Bấm vào một loài để xem hồ sơ và đọc thêm trên Wikipedia, National Geographic.</p>
+      <div class="so" aria-live="polite">
+        <div><b class="nong" id="lo-so-anh">—</b><span>loài có ảnh thật</span><small id="lo-so-anh-ghi">&nbsp;</small></div>
+        <div><b id="lo-so-cr">—</b><span>loài cực kỳ nguy cấp</span><small>IUCN CR, đang sống</small></div>
+        <div><b id="lo-so-dh">—</b><span>loài đặc hữu Việt Nam</span><small>không sống tự nhiên ở nơi khác</small></div>
+        <div><b id="lo-so-ts">—</b><span>loài đã tuyệt chủng</span><small>từ kỷ Cambri tới gần đây</small></div>
       </div>
     </div>
   </div>
@@ -547,6 +587,32 @@ footer p{margin:0 0 6px;max-width:80ch}
 </section>
 </div>
 
+<div id="trang-5" role="tabpanel" aria-labelledby="tab-5" hidden>
+<section class="band">
+  <div class="wrap">
+    <div class="lo-loc">
+      <span class="chon-loai" id="lo-gioi" role="group" aria-label="Lọc theo giới">
+        <button type="button" data-gioi="tat-ca" aria-pressed="true">Tất cả</button><button type="button" data-gioi="DongVat" aria-pressed="false">🐾 Động vật</button><button type="button" data-gioi="ThucVat" aria-pressed="false">🌿 Thực vật</button><button type="button" data-gioi="Nam" aria-pressed="false">🍄 Nấm</button><button type="button" data-gioi="tien-su" aria-pressed="false">🦴 Tiền sử</button>
+      </span>
+      <select id="lo-muc" aria-label="Lọc thêm">
+        <option value="">Mọi mức đe dọa</option>
+        <option value="de-doa">Bị đe dọa (CR, EN, VU)</option>
+        <option value="dac-huu">Đặc hữu Việt Nam</option>
+        <option value="co-anh">Chỉ loài có ảnh</option>
+      </select>
+      <input type="search" id="lo-tim" placeholder="Tìm tên, tên khoa học, họ…" aria-label="Tìm loài">
+      <span class="ghi-nho" id="lo-dem" aria-live="polite"></span>
+    </div>
+    <div class="lo-luoi" id="lo-luoi"></div>
+    <p class="ghi-anh">Ảnh từ <a href="https://commons.wikimedia.org">Wikimedia Commons</a>, chỉ những ảnh có giấy phép tự do (CC0, phạm vi công cộng, CC BY, CC BY-SA); tác giả và giấy phép ghi trong hồ sơ từng loài. Ảnh của National Geographic có bản quyền nên trang chỉ dẫn liên kết tới bài viết.</p>
+  </div>
+</section>
+<dialog id="lo-hop" aria-labelledby="lo-tieu-de">
+  <button type="button" id="lo-dong" aria-label="Đóng">✕</button>
+  <div id="lo-noi-dung"></div>
+</dialog>
+</div>
+
 <footer class="band">
   <div class="wrap">
     <p>Tham số sinh – tử dùng chung cho mọi loài, chỉ để minh họa, không phải số đo của loài thật. N₀ theo loài là ngưỡng phân hạng tiêu chí D của IUCN (CR &lt; 50, EN &lt; 250, VU &lt; 1000 cá thể trưởng thành), không phải số đếm thực tế.</p>
@@ -559,6 +625,7 @@ footer p{margin:0 0 6px;max-width:80ch}
 <script type="module" src="moi_san.js"></script>
 <script type="module" src="manh.js"></script>
 <script type="module" src="luoi.js"></script>
+<script type="module" src="loai.js"></script>
 <script type="module" src="tabs.js"></script>
 </body>
 </html>

@@ -48,7 +48,42 @@ Megalodon).
 | Nhiều mảnh sống | `manh_song.gleam` | Cùng 160 con chuột, 32 con rắn: một mảnh lớn hay 8 mảnh nhỏ nối nhau thì sống lâu hơn? |
 | Lưới 2 chiều | `luoi_2d.gleam` | Trên một cánh đồng 60 × 60 mảnh, dao động của chuột và rắn tự xếp thành sóng xoắn ốc |
 | Lưới ngẫu nhiên | `luoi_ngau_nhien.gleam` | Thêm may rủi sinh – tử: nhiễu phá vỡ xoắn ốc, hay sinh ra chúng? |
+| Nguồn – hút | `nguon_hut.gleam` | Mảnh đông chuột chưa chắc quan trọng: phá mảnh nào thì cả vùng mất nhiều nhất? |
 | Ổn định | `on_dinh_luoi.gleam` | Vì sao lưới thật ổn định dù lý thuyết ma trận ngẫu nhiên nói ngược lại? |
+
+## 📷 Gương mặt các loài
+
+Mỗi loài có một **ảnh thật từ [Wikimedia Commons](https://commons.wikimedia.org)**,
+kho ảnh tự do mà Wikipedia dùng, kèm liên kết Wikipedia và National Geographic.
+
+- Chỉ nhận ảnh có **giấy phép tự do** (CC0, phạm vi công cộng, CC BY, CC BY-SA);
+  tác giả và giấy phép của từng ảnh ghi trong `docs/anh/nguon.json`, trong
+  lệnh `xem` và trên trang web. Dùng lại ảnh thì phải giữ ghi công đó.
+- Ưu tiên ảnh được cộng đồng Commons bình chọn (Featured, Quality, Valued).
+- **National Geographic** giữ bản quyền ảnh của họ, nên dự án chỉ dẫn đường
+  liên kết tới bài viết, không sao chép ảnh.
+- Lấy lại hoặc bổ sung: `node scripts/lay_anh.mjs`, `node scripts/lay_natgeo.mjs`,
+  rồi `node scripts/tao_anh.mjs` (sinh `src/sinh_quyen/du_lieu/anh.gleam` và
+  bảng dưới đây). Wikimedia giới hạn tần suất nên script chạy chậm, có chờ.
+
+```bash
+gleam run -- xem ho        # hồ sơ, cuối cùng là ảnh, tác giả, giấy phép, liên kết
+```
+
+Trang tương tác có thẻ **📷 Các loài**: lưới ảnh, lọc theo giới, Sách Đỏ, đặc
+hữu, tìm theo tên; bấm một loài để xem hồ sơ và nguồn.
+
+<!-- anh:bat-dau -->
+<table>
+<tr><td align="center" width="16%"><img src="docs/anh/ho.jpg" width="120" alt="Hổ"><br><b>Hổ</b><br><i>Panthera tigris</i></td><td align="center" width="16%"><img src="docs/anh/bao-hoa-mai.jpg" width="120" alt="Báo hoa mai"><br><b>Báo hoa mai</b><br><i>Panthera pardus</i></td><td align="center" width="16%"><img src="docs/anh/gau-ngua.jpg" width="120" alt="Gấu ngựa"><br><b>Gấu ngựa</b><br><i>Ursus thibetanus</i></td></tr>
+</table>
+
+<details><summary>Tác giả và giấy phép của 3 ảnh</summary>
+
+Hổ: Himel140, [CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:HML_8946_(final).jpg) · Báo hoa mai: Atul.rewild, [CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Melanistic_leopard_at_Tadoba.jpg) · Gấu ngựa: Dev Jadiya, [CC0](https://commons.wikimedia.org/wiki/File:Demo_of_white_lioness_and_black_beer.jpg)
+
+</details>
+<!-- anh:het -->
 
 <p align="center">
   <img src="docs/hinh/terminal-ngau-nhien.png" width="760" alt="Ảnh chụp terminal: lệnh ngau-nhien vẽ 12 quỹ đạo Gillespie bằng chữ braille có màu, rồi biểu đồ cột năm tuyệt chủng và bảng quần thể tối thiểu">
@@ -88,6 +123,7 @@ gleam test
 | | `quan-the <mồi> <kẻ săn> manh-song [manh=] [di-cu=] [quet] [svg=<tệp>]` | Nhiều mảnh sống nối nhau bằng di cư (thí nghiệm Huffaker) |
 | | `quan-the <mồi> <kẻ săn> luoi [n=] [di-cu=] [dau=xoay\|ngau-nhien\|diem\|dong] [svg=<tệp>]` | Lưới 2 chiều: sóng tròn, sóng xoắn ốc, đếm lõi xoáy |
 | | `quan-the <mồi> <kẻ săn> luoi ngau-nhien [quy-mo=] [dau=] [hat=] [quet] [svg=<tệp>]` | Lưới 2 chiều có nhiễu nhân khẩu học (tau-leap) |
+| | `quan-the <mồi> <kẻ săn> nguon-hut [manh=] [nguon=] [hut=] [di-cu=] [svg=<tệp>]` | Mảnh nguồn – mảnh hút: phá / phục hồi mảnh, quét di cư |
 | | `luoi-dong [bo=<mã>] [san=<mã>:<e>] [h=<số>] [xn=<số>] [c=<số>] [ag] [hs=<γ>] [hsh=<h>]` | Lotka–Volterra cho cả lưới thức ăn (xem bên dưới) |
 | | `on-dinh [tùy chọn luoi-dong] [quet] [svg=<tệp>]` | Ổn định của lưới: điểm cân bằng, trị riêng, May, định luật elip |
 | | `ngau-nhien [mã] [n=] [k=] [b=] [d=] [mt=] [th=] [thm=] [svg=<tệp>]` | Quần thể nhỏ & may rủi (Gillespie), quần thể tối thiểu (MVP) |
@@ -929,6 +965,43 @@ Quét Ω (`quet`), lõi xoáy ở năm 100 và độ dao động của cả vùn
 - Trong 100 năm không lần nào mất hẳn một loài: từng ô vẫn thường mất hết
   mồi hoặc kẻ săn, ô bên cạnh tái định cư (Huffaker trên lưới 2 chiều).
 
+### 🏞 Mảnh nguồn – mảnh hút (`quan-the ... nguon-hut`)
+
+Các mảnh sống không như nhau. Ở **mảnh nguồn**, chuột sinh nhiều hơn chết;
+ở **mảnh hút**, chết nhiều hơn sinh, không ai đến thì trống (Pulliam 1988).
+
+```bash
+gleam run -- quan-the chuot-dong ran-rao nguon-hut                 # 10 mảnh vòng, 3 nguồn, 7 hút
+gleam run -- quan-the chuot-dong ran-rao nguon-hut hut=1 nguon=2   # hút mạnh hơn, ít nguồn hơn
+```
+
+- Mô hình tất định, 10 mảnh xếp vòng, RK4 bước 0,05 năm. Chuột tự tăng
+  +1 / năm ở nguồn, −0,5 / năm ở mảnh hút (`hut=`); chen chúc K = 300 và
+  rắn như nhau ở mọi mảnh. Di cư 1 / cá thể / năm chia đều hai bên.
+- Bảng từng mảnh: mật độ trung bình và dòng di cư (nguồn xuất, hút nhập).
+- Thí nghiệm phá / phục hồi mảnh, và quét tốc độ di cư từ 0,01 tới 100.
+
+<p align="center"><img src="docs/hinh/nguon-hut.svg" width="760" alt="Hai biểu đồ. Trên: mật độ chuột theo mảnh; không di cư thì 3 mảnh nguồn có 25 con, 7 mảnh hút trống; di cư 1 thì nguồn có 32 – 36 con và mảnh hút sát nguồn có 10 con. Dưới: tổng chuột theo tốc độ di cư, tăng từ 75 lên 244 ở di cư 10 rồi rơi về 0 ở di cư 100; rắn giảm dần về 0 từ di cư 30"></p>
+
+Kết quả (chuột đồng ← rắn ráo, mặc định):
+
+| Thiết kế (di cư 1) | Chuột cả vùng | Rắn cả vùng |
+|---|---|---|
+| Như hiện tại | 130 | 29 |
+| Phá hết 7 mảnh hút | 115 (−12%) | 16 (−44%) |
+| Phá 1 mảnh nguồn | 107 (−17%) | 13 (−57%) |
+| Phục hồi 1 mảnh hút sát nguồn | 149 (+15%) | 38 (+31%) |
+
+- **Mảnh hút giữ 24% số chuột** dù ở đó chết nhiều hơn sinh. Phá cả 7 mảnh
+  hút mất ít hơn phá **một** mảnh nguồn. Với `hut=1 nguon=2` khoảng cách
+  còn lớn hơn: phá 8 mảnh hút mất 3%, phá 1 nguồn mất 56% và mất hẳn rắn.
+  Bảo tồn: đếm cá thể không cho biết mảnh nào sinh ra chúng.
+- **Di cư vừa phải có lợi:** 75 chuột khi không di cư, 244 ở di cư 10. Rắn
+  theo di cư vào mảnh hút, nơi ít mồi, rồi chết đói.
+- **Di cư quá nhiều có hại:** cả vùng hòa thành một mảnh trung bình, nơi
+  chuột tự tăng −0,05 / năm. Rắn mất ở di cư 30, chuột mất ở di cư 100:
+  mảnh hút hút cạn nguồn.
+
 ## 🖼 Giao diện và hình ảnh
 
 Mọi biểu đồ được mô tả **một lần** (`bieu_do.gleam`) rồi vẽ ra hai nơi.
@@ -1143,7 +1216,7 @@ Kết quả (Holling I, 300 năm):
 6. **Phép toán số thực có toán tử riêng:** `+.`, `/.`, `<.`. Gleam không tự đổi
    `Int` sang `Float`.
 7. **FFI:** `sinh_quyen_ffi.mjs` đọc `process.argv`, kiểm tra `isTTY` để quyết định tô màu, và ghi tệp SVG qua `@external`.
-8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 146 test,
+8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 149 test,
    một số test kiểm tra *toàn vẹn dữ liệu*: các kỷ phải liên tục, loài bị đe
    dọa phải ghi mối đe dọa, loài tuyệt chủng phải mang nhãn EX…
 
@@ -1186,7 +1259,8 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [x] Mồi – kẻ săn ngẫu nhiên trên nhiều mảnh sống có di cư (metapopulation, như thí nghiệm Huffaker)
 - [x] Nhiều mảnh trên lưới 2 chiều (sóng xoắn ốc)
 - [x] Lưới 2 chiều ngẫu nhiên (tau-leap): nhiễu phá vỡ và sinh ra xoắn ốc
-- [ ] Mảnh có chất lượng khác nhau (nguồn – hút)
+- [x] Mảnh có chất lượng khác nhau (nguồn – hút)
+- [x] Ảnh thật cho từng loài (Wikimedia Commons, giấy phép tự do)
 - [ ] Suy thoái cận huyết (giảm b khi N nhỏ kéo dài) và vòng xoáy tuyệt chủng
 - [x] Trang HTML tương tác (kéo thanh trượt b, d, K, th rồi xem quỹ đạo ngay)
 - [ ] Tính ED thật từ cây phát sinh chủng loại có chiều dài nhánh
@@ -1230,6 +1304,9 @@ src/
     lenh_luoi_2d.gleam          quan-the ... luoi: ảnh lưới, lõi xoáy, một mảnh so với cả vùng
     luoi_ngau_nhien.gleam       Lưới N × N có nhiễu: tau-leap, số cá thể nguyên mỗi ô
     lenh_luoi_ngau_nhien.gleam  quan-the ... luoi ngau-nhien: có nhiễu so với tất định, quét Ω
+    nguon_hut.gleam             Mảnh nguồn – mảnh hút: vòng M mảnh chất lượng khác nhau
+    lenh_nguon_hut.gleam        quan-the ... nguon-hut: từng mảnh, phá / phục hồi, quét di cư
+    du_lieu/anh.gleam           Ảnh và nguồn của từng loài (sinh bởi scripts/tao_anh.mjs)
     lenh_ngau_nhien.gleam       Lệnh CLI ngau-nhien: quỹ đạo, nguy cơ, MVP
     bieu_do.gleam               Biểu đồ: braille + ANSI cho terminal, SVG sáng / tối, bản đồ nhiệt, ảnh lưới
     dia_chat.gleam              Các kỷ, đại tuyệt chủng, cùng thời, đồng hồ 24h
@@ -1240,7 +1317,7 @@ src/
     cong_sinh.gleam             Phân loại quan hệ, tuyệt chủng đồng hành, mạng thụ phấn, NODF
     ho_sinh.gleam               Mô hình hai loài hỗ sinh: RK4, cân bằng, ngưỡng Allee
     lenh_cong_sinh.gleam        Lệnh CLI cong-sinh, thu-phan, ho-sinh
-test/sinh_quyen_test.gleam      146 test (gleeunit)
+test/sinh_quyen_test.gleam      149 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 docs/hinh/                      Ảnh SVG / PNG do chính chương trình vẽ
 docs/web/                       Trang tương tác: index.html, app.js, moi_san.js, manh.js, luoi.js, tabs.js, js/ (mã Gleam đã biên dịch)

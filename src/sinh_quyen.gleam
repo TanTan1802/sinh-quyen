@@ -12,6 +12,7 @@ import gleam/string
 import sinh_quyen/cong_sinh
 import sinh_quyen/dia_chat
 import sinh_quyen/du_lieu
+import sinh_quyen/du_lieu/anh
 import sinh_quyen/hien_thi.{danh_sach, danh_ten, nhan, ten}
 import sinh_quyen/lenh_bao_ton
 import sinh_quyen/lenh_cong_sinh
@@ -122,6 +123,7 @@ SINH THÁI
   quan-the <mồi> <kẻ săn> manh-song      Nhiều mảnh sống nối nhau bằng di cư (Huffaker)
   quan-the <mồi> <kẻ săn> luoi           Lưới 2 chiều: sóng xoắn ốc của mồi và kẻ săn
   quan-the <mồi> <kẻ săn> luoi ngau-nhien  Lưới 2 chiều có nhiễu: nhiễu phá vỡ hay sinh ra xoắn ốc
+  quan-the <mồi> <kẻ săn> nguon-hut      Mảnh nguồn – mảnh hút: phá mảnh nào thì mất nhiều nhất
   luoi-dong [bo=<mã>] [san=<mã>:<e>]     Lotka–Volterra cho CẢ lưới thức ăn
   on-dinh [hs=<γ>] [quet]                Ổn định của lưới: trị riêng, May, định luật elip
   ngau-nhien [mã] [n=] [th=] [svg=]     Quần thể nhỏ & may rủi (Gillespie), MVP, ảnh SVG
@@ -297,7 +299,44 @@ fn xem(
     Some(g) -> ["", "💡 " <> g]
     None -> []
   }
-  list.flatten([dong, thoi_gian, sinh_thai, bao_ton, ghi]) |> string.join("\n")
+  list.flatten([dong, thoi_gian, sinh_thai, bao_ton, ghi, anh_nguon(l)])
+  |> string.join("\n")
+}
+
+/// Ảnh thật (Wikimedia Commons) và nơi đọc thêm.
+fn anh_nguon(l: Loai) -> List(String) {
+  case anh.cua(l.ma) {
+    Error(Nil) -> []
+    Ok(a) -> {
+      let co = fn(s, dong) {
+        case s {
+          "" -> []
+          _ -> [dong]
+        }
+      }
+      list.flatten([
+        ["", "📷 ẢNH VÀ NGUỒN"],
+        co(
+          a.tep,
+          nhan("Ảnh")
+            <> "docs/anh/"
+            <> a.tep
+            <> " · "
+            <> a.tac_gia
+            <> " · "
+            <> a.giay_phep,
+        ),
+        co(a.trang_anh, nhan("Trang ảnh") <> a.trang_anh),
+        co(a.wiki, nhan("Wikipedia") <> a.wiki),
+        co(a.wiki_vi, nhan("Wikipedia VN") <> a.wiki_vi),
+        co(a.natgeo, nhan("Nat Geo") <> a.natgeo),
+        case a.tep {
+          "" -> [nhan("Ảnh") <> "chưa tìm được ảnh có giấy phép tự do"]
+          _ -> []
+        },
+      ])
+    }
+  }
 }
 
 fn ve_chuoi(ds: List(Loai), mas: List(String)) -> String {

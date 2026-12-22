@@ -12,6 +12,7 @@ import sinh_quyen/bieu_do as bd
 import sinh_quyen/cong_sinh as cs
 import sinh_quyen/dia_chat
 import sinh_quyen/du_lieu
+import sinh_quyen/du_lieu/anh
 import sinh_quyen/gillespie as gil
 import sinh_quyen/gillespie_san_moi as gsm
 import sinh_quyen/hien_thi
@@ -26,6 +27,7 @@ import sinh_quyen/luoi_thuc_an as lta
 import sinh_quyen/ma_tran as mt
 import sinh_quyen/manh_song as msg
 import sinh_quyen/ngau_so
+import sinh_quyen/nguon_hut as nh
 import sinh_quyen/on_dinh_luoi as od
 import sinh_quyen/phan_loai
 import sinh_quyen/quan_the.{ThamSo}
@@ -1894,4 +1896,75 @@ pub fn luoi_ngau_nhien_cli_test() {
   assert string.contains(ra, "LƯỚI 2 CHIỀU NGẪU NHIÊN: Chuột đồng ← Rắn ráo")
   assert string.contains(ra, "Có nhiễu   Tất định")
   assert string.contains(ra, "tau-leap")
+}
+
+// ── Mảnh nguồn – mảnh hút ────────────────────────────────────────────
+
+pub fn nguon_hut_test() {
+  let p = ThamSo(..lv_co_dien(), k: Some(300.0))
+  let manh = nh.vong(10, 3, -0.5)
+  let chay = fn(m) {
+    let c = nh.CauHinh(p, manh, m, m, 0.05)
+    nh.chay(c, nh.ban_dau(c), 200.0, 1.0)
+  }
+  // Không di cư: mảnh hút trống, mảnh nguồn ở cân bằng (x* = γ/δ = 25).
+  let k0 = chay(0.0)
+  let assert [#(x1, _), _, _, #(x4, y4), ..] = k0.trung_binh
+  assert float.absolute_value(x1 -. 25.0) <. 0.1
+  assert x4 <. 1.0e-6
+  assert y4 <. 1.0e-6
+  // Có di cư: mảnh hút có mồi, tổng mồi tăng, dòng di cư cân bằng.
+  let k1 = chay(1.0)
+  let assert [_, _, _, #(x4, _), ..] = k1.trung_binh
+  assert x4 >. 5.0
+  assert nh.tong(k1.trung_binh).0 >. nh.tong(k0.trung_binh).0
+  let #(dx, dy) = nh.tong(k1.dong)
+  assert float.absolute_value(dx) <. 1.0e-6
+  assert float.absolute_value(dy) <. 1.0e-6
+  // Nguồn xuất, hút nhập.
+  let assert [#(d1, _), _, _, #(d4, _), ..] = k1.dong
+  assert d1 >. 0.0
+  assert d4 <. 0.0
+  // Di cư rất mạnh: cả vùng như một mảnh trung bình (tự tăng âm), mồi cạn dần.
+  assert nh.tong(chay(100.0).trung_binh).0 <. 1.0
+}
+
+pub fn nguon_hut_cli_test() {
+  let ra = sinh_quyen.chay(["quan-the", "chuot-dong", "ran-rao", "nguon-hut"])
+  assert string.contains(ra, "MẢNH NGUỒN – MẢNH HÚT: Chuột đồng ← Rắn ráo")
+  assert string.contains(ra, "Phá hết 7 mảnh hút               115 (−12%)")
+  assert string.contains(ra, "Phá 1 mảnh nguồn (ở rìa)         107 (−17%)")
+  assert string.contains(ra, "cả hai mất (nguồn bị hút cạn)")
+  assert string.contains(
+    sinh_quyen.chay([
+      "quan-the", "chuot-dong", "ran-rao", "nguon-hut", "nguon=10",
+    ]),
+    "Cần ít nhất một mảnh hút",
+  )
+}
+
+// ── Ảnh thật và nguồn ────────────────────────────────────────────────
+
+pub fn anh_nguon_test() {
+  let ds = du_lieu.tat_ca()
+  // Mỗi mục ảnh ứng với một loài có thật, và ảnh nào cũng có tác giả, giấy
+  // phép tự do, trang gốc (điều kiện của CC BY / CC BY-SA).
+  list.each(anh.tat_ca(), fn(a) {
+    assert list.any(ds, fn(l) { l.ma == a.ma })
+    case a.tep {
+      "" -> Nil
+      tep -> {
+        assert tep == a.ma <> ".jpg"
+        assert a.tac_gia != ""
+        assert string.starts_with(a.trang_anh, "https://commons.wikimedia.org/")
+        let gp = string.lowercase(a.giay_phep)
+        assert string.starts_with(gp, "cc")
+          || string.contains(gp, "public domain")
+          || string.starts_with(gp, "pd")
+      }
+    }
+  })
+  let ra = sinh_quyen.chay(["xem", "ho"])
+  assert string.contains(ra, "📷 ẢNH VÀ NGUỒN")
+  assert string.contains(ra, "docs/anh/ho.jpg")
 }

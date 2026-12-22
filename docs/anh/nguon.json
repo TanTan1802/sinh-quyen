@@ -1,0 +1,29 @@
+{
+ "ho": {
+  "tep": "HML 8946 (final).jpg",
+  "anh": "ho.jpg",
+  "trang": "https://commons.wikimedia.org/wiki/File:HML_8946_(final).jpg",
+  "tac_gia": "Himel140",
+  "giay_phep": "CC BY-SA 4.0",
+  "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0",
+  "wiki": "https://en.wikipedia.org/wiki/Panthera_tigris"
+ },
+ "bao-hoa-mai": {
+  "tep": "Melanistic leopard at Tadoba.jpg",
+  "anh": "bao-hoa-mai.jpg",
+  "trang": "https://commons.wikimedia.org/wiki/File:Melanistic_leopard_at_Tadoba.jpg",
+  "tac_gia": "Atul.rewild",
+  "giay_phep": "CC BY-SA 4.0",
+  "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0",
+  "wiki": "https://en.wikipedia.org/wiki/Panthera_pardus"
+ },
+ "gau-ngua": {
+  "tep": "Demo of white lioness and black beer.jpg",
+  "anh": "gau-ngua.jpg",
+  "trang": "https://commons.wikimedia.org/wiki/File:Demo_of_white_lioness_and_black_beer.jpg",
+  "tac_gia": "Dev Jadiya",
+  "giay_phep": "CC0",
+  "link_giay_phep": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "wiki": "https://en.wikipedia.org/wiki/Ursus_thibetanus"
+ }
+}

@@ -10,6 +10,7 @@ import sinh_quyen/hien_thi.{so_2}
 import sinh_quyen/lenh_luoi_2d
 import sinh_quyen/lenh_luoi_ngau_nhien
 import sinh_quyen/lenh_manh_song
+import sinh_quyen/lenh_nguon_hut
 import sinh_quyen/lenh_san_moi_ngau_nhien
 import sinh_quyen/loai.{type Loai}
 import sinh_quyen/luoi_thuc_an as lta
@@ -110,6 +111,9 @@ Tùy chọn (dạng khóa=giá-trị):
     n=60           cạnh lưới [10, 120] · di-cu=0.1 · svg=<tệp>.svg
     dau=xoay       khởi đầu: xoay (mặt sóng gãy), ngau-nhien (dùng hat=), diem, dong
     ngau-nhien     thêm nhiễu (tau-leap): n=40, quy-mo=1 mỗi ô · quet: quét Ω (~1 phút)
+  nguon-hut      mảnh nguồn và mảnh hút (Pulliam 1988): phá mảnh nào thì mất nhiều nhất
+    manh=10        số mảnh (vòng) · nguon=3 số mảnh nguồn · di-cu=1
+    hut=0.5        ở mảnh hút, mồi tự giảm hut·α mỗi năm · không đặt k= thì K = 300
 
 Ví dụ:
   gleam run -- quan-the chuot-dong ran-rao
@@ -132,6 +136,10 @@ Lưới 2 chiều: sóng xoắn ốc:
   gleam run -- quan-the chuot-dong ran-rao luoi dau=ngau-nhien
   gleam run -- quan-the chuot-dong ran-rao luoi ngau-nhien         (nhiễu phá vỡ xoắn ốc)
   gleam run -- quan-the chuot-dong ran-rao luoi ngau-nhien dau=dong (nhiễu sinh ra xoắn ốc)
+
+Mảnh nguồn – mảnh hút: đông chưa chắc đã quan trọng:
+  gleam run -- quan-the chuot-dong ran-rao nguon-hut
+  gleam run -- quan-the chuot-dong ran-rao nguon-hut hut=1 nguon=2
 
 Nghịch lý làm giàu (Holling II + sức chứa K):
   gleam run -- quan-the chuot-dong ran-rao h=0.2 k=100 pha   (ổn định)
@@ -164,6 +172,10 @@ type TuyChon {
     ngau_nhien: Bool,
     manh_song: Bool,
     luoi: Bool,
+    nguon_hut: Bool,
+    /// Số mảnh nguồn và độ "hút" của mảnh hút (nguon-hut); âm: mặc định.
+    so_nguon: Int,
+    hut: Float,
     /// Cạnh lưới (luoi) và cách khởi đầu.
     n: Int,
     dau: String,
@@ -196,6 +208,7 @@ fn ap_tuy_chon(tc: TuyChon, arg: String) -> Result(TuyChon, String) {
         "ngau-nhien" -> Ok(TuyChon(..tc, ngau_nhien: True))
         "manh-song" -> Ok(TuyChon(..tc, manh_song: True))
         "luoi" -> Ok(TuyChon(..tc, luoi: True))
+        "nguon-hut" -> Ok(TuyChon(..tc, nguon_hut: True))
         "quet" -> Ok(TuyChon(..tc, quet: True))
         "ag" ->
           Ok(
@@ -239,6 +252,11 @@ fn ap_tuy_chon(tc: TuyChon, arg: String) -> Result(TuyChon, String) {
             "manh" if v >=. 2.0 && v <=. 30.0 ->
               Ok(TuyChon(..tc, so_manh: float.round(v)))
             "manh" -> Error("'manh' phải trong khoảng [2, 30].")
+            "nguon" if v >=. 1.0 && v <=. 29.0 ->
+              Ok(TuyChon(..tc, so_nguon: float.round(v)))
+            "nguon" -> Error("'nguon' phải trong khoảng [1, 29].")
+            "hut" if v <=. 5.0 -> Ok(TuyChon(..tc, hut: v))
+            "hut" -> Error("'hut' phải trong khoảng [0, 5].")
             "n" if v >=. 10.0 && v <=. 120.0 ->
               Ok(TuyChon(..tc, n: float.round(v)))
             "n" -> Error("'n' phải trong khoảng [10, 120].")
@@ -317,10 +335,13 @@ pub fn chay(
             False,
             False,
             False,
+            False,
+            -1,
+            -1.0,
             -1,
             "",
-            8,
-            0.1,
+            -1,
+            -1.0,
             False,
             -1.0,
             -1,
@@ -332,6 +353,33 @@ pub fn chay(
         |> result.try(kiem_ag)
       {
         Error(loi) -> "❌ " <> loi <> "\nXem các tùy chọn: gleam run -- quan-the"
+        Ok(TuyChon(nguon_hut: True, ..) as tc) -> {
+          let #(p, mac_dinh) = lenh_nguon_hut.mac_dinh_k(tc.kb.tham_so)
+          let so_manh = so_mac_dinh(tc.so_manh, lenh_nguon_hut.so_manh_mac_dinh)
+          case so_mac_dinh(tc.so_nguon, lenh_nguon_hut.so_nguon_mac_dinh) {
+            sn if sn >= so_manh ->
+              "❌ Cần ít nhất một mảnh hút: 'nguon' phải nhỏ hơn số mảnh ("
+              <> int.to_string(so_manh)
+              <> ")."
+            sn ->
+              ghi_chu
+              <> lenh_nguon_hut.bao_cao(
+                lenh_nguon_hut.CaiDat(
+                  ten_moi: moi.ten,
+                  ten_san: san.ten,
+                  p: p,
+                  mac_dinh_k: mac_dinh,
+                  so_manh: so_manh,
+                  so_nguon: sn,
+                  hut: mac_dinh_so(tc.hut, lenh_nguon_hut.hut_mac_dinh),
+                  di_cu: mac_dinh_so(tc.di_cu, lenh_nguon_hut.di_cu_mac_dinh),
+                  nam: tc.kb.nam *. 10.0,
+                  svg: tc.svg,
+                ),
+                hien_thi.co_mau(),
+              )
+          }
+        }
         Ok(TuyChon(luoi: True, ngau_nhien: True, ..) as tc) -> {
           let #(p, mac_dinh) = kh_mac_dinh(tc.kb.tham_so)
           let assert Ok(kd) =
@@ -344,7 +392,7 @@ pub fn chay(
               p: p,
               mac_dinh_kh: mac_dinh,
               n: so_mac_dinh(tc.n, lenh_luoi_ngau_nhien.n_mac_dinh),
-              di_cu: tc.di_cu,
+              di_cu: mac_dinh_so(tc.di_cu, 0.1),
               khoi_dau: kd,
               nam: tc.kb.nam *. 2.5,
               quy_mo: mac_dinh_so(
@@ -370,7 +418,7 @@ pub fn chay(
               p: p,
               mac_dinh_kh: mac_dinh,
               n: so_mac_dinh(tc.n, lenh_luoi_2d.n_mac_dinh),
-              di_cu: tc.di_cu,
+              di_cu: mac_dinh_so(tc.di_cu, 0.1),
               khoi_dau: kd,
               nam: tc.kb.nam *. 2.5,
               svg: tc.svg,
@@ -391,8 +439,8 @@ pub fn chay(
               y0: tc.kb.y0,
               nam: tc.kb.nam *. 2.5,
               quy_mo: mac_dinh_so(tc.quy_mo, 0.5),
-              so_manh: tc.so_manh,
-              di_cu: tc.di_cu,
+              so_manh: so_mac_dinh(tc.so_manh, 8),
+              di_cu: mac_dinh_so(tc.di_cu, 0.1),
               lan: float.round(mac_dinh_so(int.to_float(tc.lan), 20.0)),
               hat: tc.hat,
               quet: tc.quet,

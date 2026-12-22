@@ -64,6 +64,8 @@ jobs:
           gleam run -- quan-the chuot-dong ran-rao luoi dau=ngau-nhien | grep "năm 100      45 lõi"
           gleam run -- quan-the chuot-dong ran-rao luoi ngau-nhien | grep "   100           47          2"
           gleam run -- quan-the chuot-dong ran-rao luoi ngau-nhien dau=dong | grep "Nhiễu SINH RA xoắn ốc"
+          gleam run -- quan-the chuot-dong ran-rao nguon-hut | grep "Phá 1 mảnh nguồn (ở rìa)         107 (−17%)"
+          gleam run -- xem ho | grep "📷 ẢNH VÀ NGUỒN"
       - name: Trang web tương tác (docs/web)
         run: |
           node scripts/xay_web.mjs
