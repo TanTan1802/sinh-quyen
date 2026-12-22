@@ -7,9 +7,11 @@ import gleam/string
 import gleeunit
 import sinh_quyen
 import sinh_quyen/bao_ton
+import sinh_quyen/bieu_do as bd
 import sinh_quyen/cong_sinh as cs
 import sinh_quyen/dia_chat
 import sinh_quyen/du_lieu
+import sinh_quyen/gillespie as gil
 import sinh_quyen/hien_thi
 import sinh_quyen/ho_sinh as hs
 import sinh_quyen/lenh_luoi_dong
@@ -18,6 +20,7 @@ import sinh_quyen/loai
 import sinh_quyen/luoi_dong as ld
 import sinh_quyen/luoi_thuc_an as lta
 import sinh_quyen/ma_tran as mt
+import sinh_quyen/ngau_so
 import sinh_quyen/on_dinh_luoi as od
 import sinh_quyen/phan_loai
 import sinh_quyen/quan_the.{ThamSo}
@@ -548,6 +551,179 @@ pub fn on_dinh_cli_test() {
   assert string.contains(ra, "ỔN ĐỊNH cục bộ")
   assert string.contains(ra, "dự đoán KHÔNG ổn định")
   assert string.contains(sinh_quyen.chay(["on-dinh", "x=1"]), "❌")
+}
+
+// ── Ngẫu nhiên: Gillespie ────────────────────────────────────────────
+
+fn tham_so_gil(k: Float) -> gil.ThamSo {
+  gil.ThamSo(
+    b: 0.2,
+    d: 0.12,
+    k: k,
+    moi_truong: 0.0,
+    tham_hoa: 0.0,
+    muc_tham_hoa: 0.5,
+  )
+}
+
+pub fn ngau_so_lap_lai_duoc_test() {
+  let #(a, h) = ngau_so.deu(ngau_so.tao(42))
+  let #(b, _) = ngau_so.deu(h)
+  let #(a2, _) = ngau_so.deu(ngau_so.tao(42))
+  assert a == a2
+  assert a != b
+  assert a >. 0.0
+  assert a <. 1.0
+  // Trung bình của 2000 số đều ≈ 0.5.
+  let #(tong, _) =
+    list.fold(list.repeat(0, 2000), #(0.0, ngau_so.tao(7)), fn(acc, _) {
+      let #(u, h) = ngau_so.deu(acc.1)
+      #(acc.0 +. u, h)
+    })
+  assert gan_tuyet_doi(tong /. 2000.0, 0.5, 0.03)
+}
+
+pub fn gillespie_khop_cong_thuc_chinh_xac_test() {
+  // K = 10: tuyệt chủng đủ nhanh để đo. Thời gian trung bình từ chuỗi
+  // sinh – tử phải khớp mô phỏng (sai số chuẩn ≈ T/√400 ≈ 5%).
+  let p = tham_so_gil(10.0)
+  let t = gil.thoi_gian_trung_binh(p, 10)
+  let st = gil.nhieu_lan(p, 10, 1.0e9, 400, ngau_so.tao(1))
+  assert st.so_tuyet_chung == 400
+  let tb = float.sum(st.thoi_diem) /. 400.0
+  assert float.absolute_value(tb -. t) <. 0.15 *. t
+  // T tăng theo hàm mũ của K.
+  let t50 = gil.thoi_gian_trung_binh(tham_so_gil(50.0), 50)
+  let t100 = gil.thoi_gian_trung_binh(tham_so_gil(100.0), 100)
+  assert t50 >. 1000.0 *. t
+  assert t100 >. 1.0e4 *. t50
+}
+
+pub fn gillespie_tham_hoa_test() {
+  // Thảm họa chắc chắn mỗi năm, giết hết: tuyệt chủng đúng năm 1.
+  let p = gil.ThamSo(..tham_so_gil(50.0), tham_hoa: 1.0, muc_tham_hoa: 1.0)
+  let q = gil.quy_dao(p, 50, 10.0, 0.5, ngau_so.tao(3))
+  assert q.tuyet_chung == Some(1.0)
+  // Thảm họa 5%/năm làm tuyệt chủng thường xuyên hơn hẳn.
+  let it = gil.nhieu_lan(tham_so_gil(20.0), 20, 100.0, 200, ngau_so.tao(5))
+  let nhieu =
+    gil.nhieu_lan(
+      gil.ThamSo(..tham_so_gil(20.0), tham_hoa: 0.05),
+      20,
+      100.0,
+      200,
+      ngau_so.tao(5),
+    )
+  assert gil.ty_le(nhieu) >. gil.ty_le(it) +. 0.2
+}
+
+pub fn gillespie_quy_dao_test() {
+  let q = gil.quy_dao(tham_so_gil(30.0), 30, 50.0, 1.0, ngau_so.tao(9))
+  let assert [dau, ..] = q.diem
+  assert dau == #(0.0, 30)
+  let assert Ok(cuoi) = list.last(q.diem)
+  let dung = case q.tuyet_chung {
+    Some(t) -> cuoi == #(t, 0)
+    None -> cuoi.0 == 50.0
+  }
+  assert dung
+  // Khoảng tin cậy Wilson chứa tỉ lệ đo được.
+  let st = gil.ThongKe(100, 30, [])
+  let #(a, b) = gil.wilson(st)
+  assert a <. 0.3
+  assert b >. 0.3
+}
+
+// ── Biểu đồ ──────────────────────────────────────────────────────────
+
+fn bd_mau() -> bd.BieuDo {
+  bd.BieuDo(
+    tieu_de: "Thử",
+    ghi_chu: "",
+    x: bd.Truc("x", 0.0, 10.0, False),
+    y: bd.Truc("y", 0.0, 100.0, False),
+    chuoi: [
+      bd.Chuoi("a", 0, bd.Dam, True, [#(0.0, 0.0), #(10.0, 100.0)]),
+      bd.Chuoi("b", 1, bd.NetDut, False, [#(0.0, 50.0), #(10.0, 50.0)]),
+    ],
+    moc: [#(95.0, "ngưỡng")],
+  )
+}
+
+pub fn bieu_do_so_gon_test() {
+  assert list.map(
+      [0.95, 0.0012, -0.0025, 12.5, 1234.0, 25_000.0, 2.5e7],
+      bd.so_gon,
+    )
+    == ["0.95", "0.0012", "−0.0025", "12.5", "1234", "25 000", "2.5e7"]
+  assert list.map(bd.vach(bd.Truc("", 0.0, 1.0, False)), bd.so_gon)
+    == ["0", "0.2", "0.4", "0.6", "0.8", "1"]
+  assert bd.vach(bd.Truc("", 10.0, 500.0, True))
+    == [10.0, 20.0, 50.0, 100.0, 200.0, 500.0]
+  assert bd.tran_dep(94.5) == 100.0
+}
+
+pub fn bieu_do_terminal_test() {
+  let dong = bd.ve_terminal(bd_mau(), 30, 8, False)
+  // Tiêu đề + 8 hàng + trục + nhãn x + tên trục + chú giải.
+  assert list.length(dong) == 1 + 8 + 4
+  // Đường chéo từ góc dưới trái lên góc trên phải: có chấm braille ở hai đầu.
+  let assert [_, tren, ..] = dong
+  assert string.contains(tren, "100 ┤")
+  assert !string.contains(string.concat(dong), "\u{1b}")
+  assert string.contains(string.concat(dong), "━━ a")
+  // Có màu thì mới có mã ANSI.
+  assert string.contains(
+    string.concat(bd.ve_terminal(bd_mau(), 30, 8, True)),
+    "\u{1b}[",
+  )
+}
+
+pub fn bieu_do_svg_test() {
+  let c =
+    bd.Cot(
+      "Cột",
+      "",
+      "x",
+      "y",
+      bd.chia_khoang([1.0, 2.0, 2.5, 9.9], 0.0, 10.0, 5),
+      1,
+    )
+  // 2.0 thuộc khoảng [2, 4).
+  assert list.map(c.khoang, fn(k) { k.2 }) == [1, 2, 0, 0, 1]
+  let s = bd.svg("Thử", [bd.Duong(bd_mau()), bd.Thanh(c)])
+  assert string.starts_with(s, "<svg xmlns=\"http://www.w3.org/2000/svg\"")
+  assert string.contains(s, "prefers-color-scheme: dark")
+  assert string.contains(s, "<polyline class=\"dam c0\"")
+  assert string.contains(s, "<polyline class=\"dut cx\"")
+  // Ba cột khác 0, mỗi cột có chú thích khi rê chuột.
+  assert list.length(string.split(s, "<path class=\"f1\"")) == 4
+  assert string.contains(s, "<title>2–4: 2</title>")
+}
+
+pub fn ngau_nhien_cli_test() {
+  let ra =
+    sinh_quyen.chay(["ngau-nhien", "vuon-cao-vit", "n=20", "th=0.05", "lan=100"])
+  assert string.contains(ra, "QUẦN THỂ NHỎ VÀ MAY RỦI · Vượn Cao vít")
+  assert string.contains(ra, "NGUY CƠ TUYỆT CHỦNG")
+  assert string.contains(ra, "MVP")
+  assert string.contains(ra, "⣿")
+    || string.contains(ra, "⡇")
+    || string.contains(ra, "⠁")
+  // Loài CR không có số liệu: N₀ = ngưỡng IUCN D.
+  assert string.contains(
+    sinh_quyen.chay(["ngau-nhien", "sao-la", "lan=20"]),
+    "ngưỡng IUCN D",
+  )
+  assert string.contains(sinh_quyen.chay(["ngau-nhien", "d=0.3"]), "Cần d < b")
+  assert string.contains(sinh_quyen.chay(["ngau-nhien", "khong-co"]), "❌")
+  assert string.contains(sinh_quyen.chay(["ngau-nhien", "svg=a.png"]), "❌")
+}
+
+pub fn luu_svg_cli_test() {
+  let ra =
+    sinh_quyen.chay(["luoi-dong", "nam=50", "svg=build/kiem-thu/luoi.svg"])
+  assert string.contains(ra, "Đã lưu ảnh: build/kiem-thu/luoi.svg")
 }
 
 // ── Bảo tồn & CLI ────────────────────────────────────────────────────

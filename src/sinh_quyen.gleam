@@ -16,6 +16,7 @@ import sinh_quyen/hien_thi.{danh_sach, danh_ten, nhan, ten}
 import sinh_quyen/lenh_bao_ton
 import sinh_quyen/lenh_cong_sinh
 import sinh_quyen/lenh_luoi_dong
+import sinh_quyen/lenh_ngau_nhien
 import sinh_quyen/lenh_on_dinh
 import sinh_quyen/lenh_quan_the
 import sinh_quyen/lenh_tien_su
@@ -76,6 +77,9 @@ pub fn chay(args: List(String)) -> String {
       hai(a, b, fn(moi, san) {
         lenh_quan_the.chay(ds, luoi, moi, san, tuy_chon)
       })
+    ["ngau-nhien", "tro-giup"] -> lenh_ngau_nhien.huong_dan()
+    ["ngau-nhien", ..tuy_chon] ->
+      lenh_ngau_nhien.chay(du_lieu.tat_ca(), tuy_chon)
     ["on-dinh", "tro-giup"] -> lenh_on_dinh.huong_dan()
     ["on-dinh", ..tuy_chon] -> lenh_on_dinh.chay(ds, luoi, qs, tuy_chon)
     ["luoi-dong", "tro-giup"] -> lenh_luoi_dong.huong_dan()
@@ -116,6 +120,7 @@ SINH THÁI
   quan-the <mồi> <kẻ săn> [tùy chọn]     Lotka–Volterra cho một cặp mồi – kẻ săn
   luoi-dong [bo=<mã>] [san=<mã>:<e>]     Lotka–Volterra cho CẢ lưới thức ăn
   on-dinh [hs=<γ>] [quet]                Ổn định của lưới: trị riêng, May, định luật elip
+  ngau-nhien [mã] [n=] [th=] [svg=]     Quần thể nhỏ & may rủi (Gillespie), MVP, ảnh SVG
 CỘNG SINH & THỤ PHẤN
   cong-sinh [mã]                         Cộng sinh, hợp tác, hội sinh; tuyệt chủng đồng hành
   thu-phan                               Mạng thụ phấn: độ lồng NODF, sức chịu đựng

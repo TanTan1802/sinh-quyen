@@ -43,6 +43,12 @@ Megalodon).
 | Lưới thức ăn động | `luoi_dong.gleam` | Săn hổ thì cỏ tranh thay đổi ra sao? Bỏ diều hâu thì ai được lợi? |
 | Tiền sử | `dia_chat.gleam` | T. rex có từng gặp tổ tiên cá sấu không? Kỷ Than Đá có những ai? |
 | Bảo tồn | `bao_ton.gleam` | Mối đe dọa nào lớn nhất? Loài nào cần ưu tiên theo chỉ số EDGE? |
+| Quần thể nhỏ | `gillespie.gleam` | 20 con vượn Cao vít, mỗi năm 5% có bão lớn: còn sống sau 100 năm không? |
+| Ổn định | `on_dinh_luoi.gleam` | Vì sao lưới thật ổn định dù lý thuyết ma trận ngẫu nhiên nói ngược lại? |
+
+<p align="center">
+  <img src="docs/hinh/terminal-ngau-nhien.png" width="760" alt="Ảnh chụp terminal: lệnh ngau-nhien vẽ 12 quỹ đạo Gillespie bằng chữ braille có màu, rồi biểu đồ cột năm tuyệt chủng và bảng quần thể tối thiểu">
+</p>
 
 ## Chạy thử
 
@@ -75,7 +81,8 @@ gleam test
 | | `ho-sinh <mã1> <mã2> [h=] [b=] [x0=] [y0=] [nam=]` | Động lực hai loài hỗ trợ nhau (xem bên dưới) |
 | | `quan-the <mồi> <kẻ săn> [tùy chọn]` | Lotka–Volterra cho một cặp (xem bên dưới) |
 | | `luoi-dong [bo=<mã>] [san=<mã>:<e>] [h=<số>] [xn=<số>] [c=<số>] [ag] [hs=<γ>] [hsh=<h>]` | Lotka–Volterra cho cả lưới thức ăn (xem bên dưới) |
-| | `on-dinh [tùy chọn luoi-dong] [quet]` | Ổn định của lưới: điểm cân bằng, trị riêng, May, định luật elip |
+| | `on-dinh [tùy chọn luoi-dong] [quet] [svg=<tệp>]` | Ổn định của lưới: điểm cân bằng, trị riêng, May, định luật elip |
+| | `ngau-nhien [mã] [n=] [k=] [b=] [d=] [mt=] [th=] [thm=] [svg=<tệp>]` | Quần thể nhỏ & may rủi (Gillespie), quần thể tối thiểu (MVP) |
 | Tiền sử | `dong-thoi-gian` | 538 triệu năm sự sống, 5 lần đại tuyệt chủng, "đồng hồ 24 giờ" |
 | | `ky <mã-kỷ>` | Các loài sống trong một kỷ (`cambri`, `devon`, `than-da`, `jura`, `phan-trang`, `de-tu`…) |
 | | `cung-thoi <mã1> <mã2>` | Hai loài có từng cùng thời? |
@@ -654,6 +661,106 @@ Kết quả (Holling I, 300 năm, γ = 1, h_m = 1):
   (năm 381,7, sớm hơn 495,9 khi không hỗ sinh), tê tê (822,1, muộn hơn 564,4)
   và rắn hổ mang chúa (1246,5).
 
+## 🎲 Quần thể nhỏ và may rủi (`ngau-nhien`)
+
+Mô hình tất định nói 20 con vượn ở sức chứa K = 20 sẽ sống mãi. Nhưng mỗi lần
+sinh, mỗi cái chết là một sự kiện rời rạc. Một chuỗi xui đủ dài đưa quần thể
+về 0, và 0 là trạng thái không quay lại được.
+
+```bash
+gleam run -- ngau-nhien vuon-cao-vit n=20 th=0.05 svg=docs/hinh/ngau-nhien.svg
+```
+
+<p align="center"><img src="docs/hinh/ngau-nhien.svg" width="760" alt="Ba biểu đồ: 12 quỹ đạo Gillespie quanh đường logistic phẳng ở 20 cá thể, một quỹ đạo tuyệt chủng năm 26; biểu đồ cột năm tuyệt chủng của 228 trong 500 lần; xác suất còn sống sau 100 năm theo số cá thể cho ba kịch bản"></p>
+
+**Mô hình.** Chuỗi sinh – tử logistic: tốc độ sinh λₙ = b·n, tốc độ chết
+μₙ = (d + (b − d)·n/K)·n. Trung bình đúng là dn/dt = rn(1 − n/K). Thuật toán
+**Gillespie (1977)** mô phỏng chính xác chuỗi này: thời gian chờ tới sự kiện kế
+tiếp ~ Mũ(λₙ + μₙ), và sự kiện là sinh với xác suất λₙ/(λₙ + μₙ).
+
+Ba loại may rủi:
+
+| Loại | Trong mô hình | Tùy chọn |
+|---|---|---|
+| Nhân khẩu | Mỗi lần sinh / chết là ngẫu nhiên | (luôn có) |
+| Môi trường | Mỗi năm một hệ số sinh b·exp(σZ − σ²/2), Z ~ N(0, 1) | `mt=σ` |
+| Thảm họa | Mỗi năm xác suất q, mỗi cá thể chết với xác suất f | `th=q thm=f` |
+
+Quá trình không có trí nhớ, nên có thể cắt bước chờ tại ranh giới năm rồi rút
+lại mà vẫn chính xác.
+
+**Kiểm chứng bằng công thức chính xác.** Với chỉ nhân khẩu, thời gian trung
+bình tới tuyệt chủng có lời giải đóng. Đặt Dₙ = Tₙ − Tₙ₋₁, ta có
+μₙDₙ = 1 + λₙDₙ₊₁. Tính lùi từ một trạng thái đủ xa (Dₘ ≈ 0) rồi cộng dồn.
+
+| K = N₀ | 10 | 20 | 50 | 100 | 250 |
+|---|---|---|---|---|---|
+| T trung bình (năm) | 182 | 1 269 | 7,3·10⁵ | 5,7·10¹⁰ | 5,9·10²⁵ |
+
+Với K = 10, công thức cho 182 năm và 400 lần Gillespie cho 195 ± 10 năm (có
+test). T tăng **theo hàm mũ** của K. Chỉ riêng nhân khẩu thì một quần thể vài
+chục cá thể đã gần như an toàn.
+
+**Quần thể tối thiểu để tồn tại (MVP)**, tức xác suất còn sống sau 100 năm
+≥ 95%. Mỗi ô là 100 lần mô phỏng, b = 0,2, d = 0,12:
+
+| Kịch bản | N = 10 | 20 | 50 | 100 | 200 | 500 | MVP |
+|---|---|---|---|---|---|---|---|
+| Chỉ nhân khẩu | 59% | 88% | 100% | 100% | 100% | 100% | ≈ 50 |
+| + môi trường σ = 0,5 | 57% | 92% | 100% | 100% | 100% | 100% | ≈ 50 |
+| + thảm họa 5%/năm, chết 50% | 21% | 48% | 83% | 95% | 99% | 100% | ≈ 100 |
+
+- Ngẫu nhiên môi trường đặt lên hệ số sinh **yếu hơn ta tưởng**. Với r = 0,08,
+  σ = 0,5 trên b chỉ làm r dao động khoảng ±0,1 mỗi năm, và quần thể ở K tự
+  kéo lại. Còn **thảm họa** thì gấp đôi MVP. Điều này khớp với Mangel & Tier
+  (1994): thảm họa thường là yếu tố quyết định.
+- Với loài CR / EN / VU, N₀ mặc định là ngưỡng tiêu chí D của IUCN (50 / 250
+  / 1000 cá thể trưởng thành). Đây là ngưỡng phân hạng, không phải số đếm
+  thật của loài.
+- Tham số sinh – tử dùng chung, chỉ để minh họa. Tổng hợp của Traill và cộng
+  sự (2007) cho MVP thực tế trung vị cỡ vài nghìn cá thể.
+
+## 🖼 Giao diện và hình ảnh
+
+Mọi biểu đồ được mô tả **một lần** (`bieu_do.gleam`) rồi vẽ ra hai nơi.
+
+**Terminal: chữ braille.** Mỗi ô chữ chứa một ký tự braille 2×4 chấm
+(U+2800 + 8 bit), nên độ phân giải gấp 8 lần biểu đồ khối thông thường. Đường
+nối giữa các điểm được rải chấm theo thuật toán DDA. Nhãn trục đặt đúng vị trí
+vạch chia "đẹp" (1, 2, 5 × 10ᵏ, hoặc lũy thừa của 10 trên thang log).
+
+- **Có màu ANSI 24 bit** chỉ khi in ra terminal thật. Khi bị pipe, khi chạy
+  test hay CI thì không có màu. Tuân theo `NO_COLOR` và `FORCE_COLOR`.
+- **Biểu đồ cột** dùng 8 mức ▏▎▍▌▋▊▉█ để chiều dài chính xác tới 1/8 ô.
+
+**SVG: `svg=<tệp>.svg`** (với `ngau-nhien`, `luoi-dong`, `on-dinh`):
+
+- **Tự đổi màu sáng / tối** theo người xem (`prefers-color-scheme` trong
+  `<style>` của SVG), kể cả khi nhúng làm `<img>` như ở README này.
+- **Bảng màu:** 3 ô đầu của một bảng màu phân loại đã kiểm định (xanh
+  `#257de0`, cam `#f47230`, ngọc `#00b894`, mỗi màu có bản riêng cho nền
+  tối). Cả 3 cặp phân biệt được với người mù màu (ΔE ≥ 12). Biểu đồ không
+  bao giờ dùng quá 3 màu: loài thứ 4 trở đi gộp thành "các loài khác", vẽ
+  mờ. Xám chỉ dành cho đường tham chiếu (tất định, ngưỡng, λ₁ = 0).
+- **Chữ:** luôn dùng màu chữ, không dùng màu của số liệu. Có chú giải khi từ
+  2 chuỗi trở lên.
+- **Nét:** nét chính 2 px, quỹ đạo phụ 1 px mờ 35%, điểm có viền màu nền 2 px.
+  Đầu cột bo 4 px, chân vuông, khe 2 px giữa các cột.
+- **Chú thích khi rê chuột:** mỗi điểm, mỗi cột có `<title>`.
+- **Một trục đứng:** hai đại lượng khác thang đo thì vẽ hai biểu đồ.
+
+<p align="center"><img src="docs/hinh/luoi-dong-ong-sung.svg" width="760" alt="Hai biểu đồ: sinh khối ba bậc dinh dưỡng ổn định suốt 300 năm; và đường sinh khối của sung, chà vá chân nâu, voọc Cát Bà giảm theo hàm mũ tới ngưỡng biến mất sau khi bỏ ong sung"></p>
+
+<p align="center"><img src="docs/hinh/on-dinh.svg" width="760" alt="Hai biểu đồ: trị riêng phải nhất của ma trận ngẫu nhiên tăng theo tỉ lệ hỗ sinh, khớp định luật elip; và trị riêng của lưới thật theo cường độ hỗ sinh, thấp nhất ở γ = 0,5"></p>
+
+```bash
+gleam run -- luoi-dong hs=1 bo=ong-sung svg=docs/hinh/luoi-dong-ong-sung.svg
+gleam run -- on-dinh hs=1 quet svg=docs/hinh/on-dinh.svg
+```
+
+Ảnh terminal ở đầu README được chụp từ đầu ra `FORCE_COLOR=1` của chính chương
+trình.
+
 ## ⚖ Ổn định của cả lưới (`on-dinh`)
 
 Mô phỏng chỉ cho biết lưới *có vẻ* đứng yên. `on-dinh` trả lời bằng toán:
@@ -771,8 +878,8 @@ Kết quả (Holling I, 300 năm):
    để lấy dữ liệu ra (`let assert HoaThachSong(dong_doi:, ..) = l.nien_dai`).
 6. **Phép toán số thực có toán tử riêng:** `+.`, `/.`, `<.`. Gleam không tự đổi
    `Int` sang `Float`.
-7. **FFI:** `sinh_quyen_ffi.mjs` đọc `process.argv` của Node qua `@external`.
-8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 120 test,
+7. **FFI:** `sinh_quyen_ffi.mjs` đọc `process.argv`, kiểm tra `isTTY` để quyết định tô màu, và ghi tệp SVG qua `@external`.
+8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 129 test,
    một số test kiểm tra *toàn vẹn dữ liệu*: các kỷ phải liên tục, loài bị đe
    dọa phải ghi mối đe dọa, loài tuyệt chủng phải mang nhãn EX…
 
@@ -809,7 +916,11 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [x] Phản ứng phụ thuộc kẻ săn Beddington–DeAngelis: cân bằng bằng chia đôi, ổn định qua ma trận Jacobi, K_c bằng chia đôi
 - [x] Phản ứng tỉ lệ Arditi–Ginzburg: bất biến theo K, tuyệt chủng tất định, tốc độ tăng trưởng khi hiếm
 - [ ] Ước lượng tham số phản ứng chức năng từ dữ liệu thí nghiệm cho ăn (hồi quy phi tuyến) và chọn mô hình bằng AIC
-- [ ] Thêm yếu tố ngẫu nhiên (mô hình ngẫu nhiên Gillespie) để thấy quần thể nhỏ dễ tuyệt chủng
+- [x] Thêm yếu tố ngẫu nhiên (Gillespie): nhân khẩu, môi trường, thảm họa; MVP; công thức chính xác thời gian tới tuyệt chủng
+- [x] Biểu đồ braille có màu trong terminal và ảnh SVG sáng / tối
+- [ ] Gillespie cho cặp mồi – kẻ săn: chu kỳ Lotka–Volterra tất định sống mãi, bản ngẫu nhiên sớm muộn cũng mất một loài
+- [ ] Suy thoái cận huyết (giảm b khi N nhỏ kéo dài) và vòng xoáy tuyệt chủng
+- [ ] Trang HTML tương tác (kéo thanh trượt b, d, K, th rồi xem quỹ đạo ngay)
 - [ ] Tính ED thật từ cây phát sinh chủng loại có chiều dài nhánh
 - [ ] Chạy trên Erlang/BEAM (cần OTP ≥ 27) và so sánh với target JavaScript
 
@@ -818,7 +929,7 @@ Bộ dữ liệu chỉ phục vụ việc học:
 ```
 src/
   sinh_quyen.gleam              CLI: phân tích tham số → chuỗi kết quả
-  sinh_quyen_ffi.mjs            Cầu nối JavaScript (đọc argv)
+  sinh_quyen_ffi.mjs            Cầu nối JavaScript (argv, isTTY, ghi tệp)
   sinh_quyen/
     loai.gleam                  Kiểu dữ liệu: Loai, PhanLoai, TinhTrang, NienDai, MoiDeDoa
     du_lieu.gleam               Gộp toàn bộ dữ liệu
@@ -840,6 +951,10 @@ src/
     ma_tran.gleam               Đại số tuyến tính: khử Gauss, exp(J·T), trị riêng phải nhất
     on_dinh_luoi.gleam          Cân bằng Newton, Jacobi, May, định luật elip, xáo trộn
     lenh_on_dinh.gleam          Lệnh CLI on-dinh
+    ngau_so.gleam               Số giả ngẫu nhiên có hạt giống (Park–Miller), Box–Muller
+    gillespie.gleam             Chuỗi sinh – tử: Gillespie, thảm họa, thời gian tuyệt chủng chính xác
+    lenh_ngau_nhien.gleam       Lệnh CLI ngau-nhien: quỹ đạo, nguy cơ, MVP
+    bieu_do.gleam               Biểu đồ: braille + ANSI cho terminal, SVG sáng / tối
     dia_chat.gleam              Các kỷ, đại tuyệt chủng, cùng thời, đồng hồ 24h
     bao_ton.gleam               Thống kê Sách Đỏ, mối đe dọa, EDGE
     hien_thi.gleam              Định dạng dùng chung
@@ -848,6 +963,7 @@ src/
     cong_sinh.gleam             Phân loại quan hệ, tuyệt chủng đồng hành, mạng thụ phấn, NODF
     ho_sinh.gleam               Mô hình hai loài hỗ sinh: RK4, cân bằng, ngưỡng Allee
     lenh_cong_sinh.gleam        Lệnh CLI cong-sinh, thu-phan, ho-sinh
-test/sinh_quyen_test.gleam      120 test (gleeunit)
+test/sinh_quyen_test.gleam      129 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
+docs/hinh/                      Ảnh SVG / PNG do chính chương trình vẽ
 ```

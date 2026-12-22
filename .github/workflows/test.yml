@@ -51,3 +51,8 @@ jobs:
           gleam run -- on-dinh | grep "61 loài cùng tồn tại"
           gleam run -- on-dinh | grep "λ₁ = −0.0022  → ✅ ỔN ĐỊNH cục bộ"
           gleam run -- on-dinh | grep "σ√(SC) − d = 0.5412 → dự đoán KHÔNG ổn định"
+          gleam run -- ngau-nhien vuon-cao-vit n=20 th=0.05 | grep "228/500 lần = 45.6%"
+          gleam run -- ngau-nhien n=10 | grep "Thời gian trung bình tới tuyệt chủng"
+          gleam run -- ngau-nhien vuon-cao-vit n=20 th=0.05 svg=build/ci/ngau-nhien.svg | grep "Đã lưu ảnh"
+          grep -q "prefers-color-scheme" build/ci/ngau-nhien.svg
+          gleam run -- luoi-dong hs=1 bo=ong-sung svg=build/ci/luoi.svg | grep "Đã lưu ảnh"

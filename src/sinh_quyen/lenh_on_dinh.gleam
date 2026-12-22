@@ -5,6 +5,7 @@ import gleam/float
 import gleam/int
 import gleam/list
 import gleam/string
+import sinh_quyen/bieu_do.{type Hinh, BieuDo, Chuoi, Dam, Duong, Truc}
 import sinh_quyen/cong_sinh.{type QuanHe}
 import sinh_quyen/hien_thi
 import sinh_quyen/lenh_luoi_dong
@@ -51,12 +52,33 @@ pub fn chay(
     Ok(#(tn, ch)) -> {
       let he = ld.dung_ho_sinh(luoi, ch, tn.san, tn.quan_he)
       let kq = ld.mo_phong(he, ld.khoi_dau(he, tn.bo), tn.nam, 0.1, 30)
-      let phan_quet = case quet {
+      let mau = hien_thi.co_mau()
+      let #(phan_quet, hinh_quet) = case quet {
         True -> quet_ho_sinh(luoi, qs, ch, tn.nam)
-        False -> [
+        False -> #(
+          [
+            "",
+            "💡 Thêm 'quet' để xem ổn định thay đổi thế nào khi tăng cường độ hỗ sinh.",
+          ],
+          [],
+        )
+      }
+      let #(phan_nn, hinh_nn) = ngau_nhien(mau)
+      let luu = case tn.svg {
+        "" -> [
           "",
-          "💡 Thêm 'quet' để xem ổn định thay đổi thế nào khi tăng cường độ hỗ sinh.",
+          "🖼  Thêm svg=<tệp>.svg để lưu biểu đồ thành ảnh.",
         ]
+        tep ->
+          case
+            hien_thi.ghi_tep(
+              tep,
+              bieu_do.svg("Ổn định của lưới thức ăn", [hinh_nn, ..hinh_quet]),
+            )
+          {
+            Ok(Nil) -> ["", "🖼  Đã lưu ảnh: " <> tep]
+            Error(e) -> ["", "❌ Không lưu được ảnh: " <> e]
+          }
       }
       list.flatten([
         [
@@ -77,8 +99,9 @@ pub fn chay(
           ]
           Ok(p) -> bao_cao(ds, he, p)
         },
-        ngau_nhien(),
+        phan_nn,
         phan_quet,
+        luu,
         [
           "",
           "⚠ Tham số chung cho mọi loài, chỉ để minh họa, không phải số đo thực địa.",
@@ -216,12 +239,12 @@ fn xao_tron(he: List(ld.Nut), p: od.PhanTich) -> List(Float) {
 
 // ── Tổ hợp ngẫu nhiên ────────────────────────────────────────────────
 
-fn ngau_nhien() -> List(String) {
+fn ngau_nhien(mau: Bool) -> #(List(String), Hinh) {
   let s = 50
   let c = 0.2
   let sigma = 0.5
   let d = 1.0
-  let hang =
+  let du =
     [0.0, 0.25, 0.5, 0.75, 1.0]
     |> list.map(fn(pm) {
       let do_ =
@@ -229,15 +252,47 @@ fn ngau_nhien() -> List(String) {
         |> list.map(fn(h) {
           { mt.phai_nhat(od.ngau_nhien(s, c, sigma, d, pm, h)) }.phan_thuc
         })
-      let tb = float.sum(do_) /. 3.0
+      #(pm, float.sum(do_) /. 3.0, od.du_doan_ngau_nhien(s, c, sigma, d, pm))
+    })
+  let lon = list.fold(du, 0.0, fn(m, c) { float.max(m, float.max(c.1, c.2)) })
+  let nho = list.fold(du, 0.0, fn(m, c) { float.min(m, float.min(c.1, c.2)) })
+  let bd =
+    BieuDo(
+      tieu_de: "Ma trận ngẫu nhiên: càng nhiều hỗ sinh càng bất ổn",
+      ghi_chu: "S = 50 · C = 0.2 · σ = 0.5 · d = 1 · trung bình 3 ma trận ngẫu nhiên mỗi điểm",
+      x: Truc("tỉ lệ cặp tương tác là hỗ sinh (%)", 0.0, 100.0, False),
+      y: Truc(
+        "λ₁ (trị riêng phải nhất)",
+        0.0 -. bieu_do.tran_dep(0.0 -. nho),
+        bieu_do.tran_dep(lon),
+        False,
+      ),
+      chuoi: [
+        Chuoi(
+          "Đo: trị riêng của ma trận",
+          0,
+          Dam,
+          True,
+          list.map(du, fn(c) { #(c.0 *. 100.0, c.1) }),
+        ),
+        Chuoi(
+          "Định luật elip (lý thuyết)",
+          1,
+          Dam,
+          True,
+          list.map(du, fn(c) { #(c.0 *. 100.0, c.2) }),
+        ),
+      ],
+      moc: [#(0.0, "λ₁ = 0: trên là bất ổn, dưới là ổn định")],
+    )
+  let hang =
+    du
+    |> list.map(fn(c) {
+      let #(pm, tb, lt) = c
       "   "
       <> string.pad_end(int.to_string(float.round(pm *. 100.0)) <> "%", 9, " ")
       <> string.pad_start(so_4(tb), 9, " ")
-      <> string.pad_start(
-        so_4(od.du_doan_ngau_nhien(s, c, sigma, d, pm)),
-        12,
-        " ",
-      )
+      <> string.pad_start(so_4(lt), 12, " ")
       <> "   "
       <> case tb <. 0.0 {
         True -> "✅"
@@ -251,6 +306,7 @@ fn ngau_nhien() -> List(String) {
       "   Tỉ lệ hỗ sinh   λ₁ đo   λ₁ lý thuyết",
     ],
     hang,
+    ["", ..bieu_do.ve_terminal(bd, 50, 10, mau)],
     [
       "   💡 Săn mồi (+/−) cho ρ < 0 nên ép elip trị riêng thành hình dẹt theo trục",
       "      thực: ổn định hơn ngẫu nhiên. Hỗ sinh (+/+) cho ρ > 0 và trung bình",
@@ -260,6 +316,7 @@ fn ngau_nhien() -> List(String) {
       "      ngẫu nhiên thuần (xem 'quet' trên lưới thật).",
     ],
   ])
+  |> fn(dong) { #(dong, Duong(bd)) }
 }
 
 // ── Quét cường độ hỗ sinh ────────────────────────────────────────────
@@ -269,7 +326,7 @@ fn quet_ho_sinh(
   qs: List(QuanHe),
   ch: ld.CauHinh,
   nam: Float,
-) -> List(String) {
+) -> #(List(String), List(Hinh)) {
   let ket_qua =
     [0.0, 0.5, 1.0, 2.0]
     |> list.map(fn(g) {
@@ -323,6 +380,31 @@ fn quet_ho_sinh(
       "      không phá ổn định; chính hỗ sinh rải ngẫu nhiên mới phá.",
     ],
   ])
+  |> fn(dong) {
+    let diem =
+      list.filter_map(ket_qua, fn(c) {
+        case c.2 {
+          Ok(p) -> Ok(#(c.0, p.noi.phan_thuc))
+          Error(Nil) -> Error(Nil)
+        }
+      })
+    let nho = list.fold(diem, 0.0, fn(m, c) { float.min(m, c.1) })
+    let bd =
+      BieuDo(
+        tieu_de: "Lưới thật: độ đàn hồi cao nhất ở hỗ sinh vừa phải",
+        ghi_chu: "Mô phỏng 300 năm rồi giải Newton · λ₁ càng âm càng hồi phục nhanh",
+        x: Truc("cường độ hỗ sinh γ", 0.0, 2.0, False),
+        y: Truc(
+          "λ₁ (trị riêng phải nhất)",
+          0.0 -. bieu_do.tran_dep(0.0 -. nho),
+          0.0,
+          False,
+        ),
+        chuoi: [Chuoi("λ₁ của lưới thật", 2, Dam, True, diem)],
+        moc: [],
+      )
+    #(dong, [Duong(bd)])
+  }
 }
 
 fn tot_nhat(

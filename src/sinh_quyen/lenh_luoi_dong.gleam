@@ -9,6 +9,7 @@ import gleam/option.{None, Some}
 import gleam/result
 import gleam/set
 import gleam/string
+import sinh_quyen/bieu_do
 import sinh_quyen/cong_sinh.{type QuanHe} as cs
 import sinh_quyen/hien_thi.{so_2}
 import sinh_quyen/loai.{type Loai}
@@ -34,6 +35,8 @@ pub type ThiNghiem {
     hsh: Float,
     /// Các quan hệ hỗ sinh đang dùng ([] khi hs = 0).
     quan_he: List(QuanHe),
+    /// Tệp ảnh SVG để lưu biểu đồ ("" = không lưu).
+    svg: String,
   )
 }
 
@@ -102,7 +105,7 @@ fn doc_tuy_chon(
   }
   list.try_fold(
     args,
-    ThiNghiem(300.0, [], [], 0.0, 0.0, 0.0, False, 0.0, 1.0, []),
+    ThiNghiem(300.0, [], [], 0.0, 0.0, 0.0, False, 0.0, 1.0, [], ""),
     fn(tn, arg) {
       case string.split_once(arg, "=") {
         Ok(#("nam", v)) ->
@@ -151,6 +154,11 @@ fn doc_tuy_chon(
             }
             Error(Nil) ->
               Error("Viết 'san=<mã>:<cường độ>', ví dụ san=ho:0.05.")
+          }
+        Ok(#("svg", v)) ->
+          case string.ends_with(v, ".svg") {
+            True -> Ok(ThiNghiem(..tn, svg: v))
+            False -> Error("Tên tệp ảnh phải kết thúc bằng .svg")
           }
         Error(Nil) if arg == "ag" -> Ok(ThiNghiem(..tn, ag: True))
         _ -> Error("Không hiểu tùy chọn '" <> arg <> "'.")
@@ -219,11 +227,14 @@ pub fn chay(
       let goc_he = ld.dung_ho_sinh(luoi, ch, [], tn.quan_he)
       let goc = ld.mo_phong(goc_he, ld.khoi_dau(goc_he, []), tn.nam, dt, 400)
       case tn.bo, tn.san {
-        [], [] -> bao_cao_goc(ds, luoi, goc_he, goc, tn)
+        [], [] ->
+          bao_cao_goc(ds, luoi, goc_he, goc, tn)
+          <> luu_hinh(ds, goc_he, goc, goc, tn)
         _, _ -> {
           let he = ld.dung_ho_sinh(luoi, ch, tn.san, tn.quan_he)
           let kq = ld.mo_phong(he, ld.khoi_dau(he, tn.bo), tn.nam, dt, 400)
           bao_cao_so_sanh(ds, luoi, he, goc, kq, tn)
+          <> luu_hinh(ds, he, goc, kq, tn)
         }
       }
     }
@@ -1178,4 +1189,215 @@ fn idx(he: List(Nut), ma: String) -> Int {
   |> list.index_map(fn(n, i) { #(n.ma, i) })
   |> list.key_find(ma)
   |> result.unwrap(-1)
+}
+
+// ── Ảnh SVG ──────────────────────────────────────────────────────────
+
+fn luu_hinh(
+  ds: List(Loai),
+  he: List(Nut),
+  goc: KetQua,
+  kq: KetQua,
+  tn: ThiNghiem,
+) -> String {
+  case tn.svg {
+    "" -> ""
+    tep -> {
+      let thi_nghiem = tn.bo != [] || tn.san != []
+      let hinh = hinh_luoi(ds, he, goc, kq, tn, thi_nghiem)
+      case hien_thi.ghi_tep(tep, bieu_do.svg("Lưới thức ăn động", hinh)) {
+        Ok(Nil) -> "\n\n🖼  Đã lưu ảnh: " <> tep
+        Error(e) -> "\n\n❌ Không lưu được ảnh: " <> e
+      }
+    }
+  }
+}
+
+fn thoi_gian(kq: KetQua, tn: ThiNghiem) -> List(Float) {
+  let buoc = int.to_float(int.max(1, float.round(tn.nam /. dt) / 400)) *. dt
+  list.index_map(kq.mau, fn(_, i) { int.to_float(i) *. buoc })
+}
+
+fn hinh_luoi(
+  ds: List(Loai),
+  he: List(Nut),
+  goc: KetQua,
+  kq: KetQua,
+  tn: ThiNghiem,
+  thi_nghiem: Bool,
+) -> List(bieu_do.Hinh) {
+  let t = thoi_gian(kq, tn)
+  // Tổng sinh khối mỗi nhóm bậc dinh dưỡng theo thời gian (thang log).
+  let nhom = [
+    #("Sinh vật sản xuất (bậc 1)", fn(b) { b == 1 }),
+    #("Động vật ăn thực vật (bậc 2)", fn(b) { b == 2 }),
+    #("Động vật ăn thịt (bậc ≥ 3)", fn(b) { b >= 3 }),
+  ]
+  let chuoi_bac =
+    list.index_map(nhom, fn(nh, j) {
+      let #(ten, loc) = nh
+      let diem =
+        list.zip(t, kq.mau)
+        |> list.map(fn(c) {
+          let tong =
+            list.zip(he, c.1)
+            |> list.filter(fn(p) { loc({ p.0 }.bac) })
+            |> list.fold(0.0, fn(s, p) { s +. p.1 })
+          #(c.0, float.max(tong, 1.0e-3))
+        })
+      bieu_do.Chuoi(ten, j, bieu_do.Dam, False, diem)
+    })
+  let lon =
+    list.fold(chuoi_bac, 1.0, fn(m, c) {
+      list.fold(c.diem, m, fn(m2, p) { float.max(m2, p.1) })
+    })
+  let nho =
+    list.fold(chuoi_bac, lon, fn(m, c) {
+      list.fold(c.diem, m, fn(m2, p) { float.min(m2, p.1) })
+    })
+  let truc_log = fn(nho, lon) {
+    let #(a, b) = bieu_do.khoang_log(float.max(1.0e-3, nho), lon)
+    bieu_do.Truc("sinh khối (thang log)", a, b, True)
+  }
+  let hinh1 =
+    bieu_do.BieuDo(
+      tieu_de: "Sinh khối theo bậc dinh dưỡng",
+      ghi_chu: "Mô phỏng Lotka–Volterra tổng quát · "
+        <> int.to_string(list.length(he))
+        <> " loài · "
+        <> mo_ta_ngan(tn),
+      x: bieu_do.Truc("năm", 0.0, tn.nam, False),
+      y: truc_log(nho, lon),
+      chuoi: chuoi_bac,
+      moc: [],
+    )
+  // Các loài mất thêm so với kịch bản gốc (hoặc mất trong kịch bản gốc).
+  let mat =
+    dict.keys(kq.mat)
+    |> list.filter(fn(i) { !thi_nghiem || !dict.has_key(goc.mat, i) })
+    |> list.sort(fn(a, b) {
+      float.compare(
+        dict.get(kq.mat, a) |> result.unwrap(0.0),
+        dict.get(kq.mat, b) |> result.unwrap(0.0),
+      )
+    })
+  let hinh2 = case mat {
+    [] -> []
+    _ -> {
+      // Đường dừng tại điểm đầu tiên dưới ngưỡng biến mất.
+      let duong = fn(i: Int) {
+        list.zip(t, kq.mau)
+        |> list.map(fn(c) {
+          #(c.0, list.drop(c.1, i) |> list.first |> result.unwrap(0.0))
+        })
+        |> cat_khi_mat
+      }
+      let ten_i = fn(i: Int) {
+        list.drop(he, i)
+        |> list.first
+        |> result.map(fn(n) { hien_thi.ten(ds, n.ma) })
+        |> result.unwrap("?")
+      }
+      let chinh =
+        list.take(mat, 3)
+        |> list.index_map(fn(i, j) {
+          bieu_do.Chuoi(
+            ten_i(i)
+              <> " (☠ năm "
+              <> bieu_do.so_gon(
+              int.to_float(float.round(
+                dict.get(kq.mat, i) |> result.unwrap(0.0),
+              )),
+            )
+              <> ")",
+            j,
+            bieu_do.Dam,
+            False,
+            duong(i),
+          )
+        })
+      let khac =
+        list.drop(mat, 3)
+        |> list.index_map(fn(i, j) {
+          bieu_do.Chuoi(
+            case j {
+              0 -> int.to_string(list.length(mat) - 3) <> " loài mất khác"
+              _ -> ""
+            },
+            0,
+            bieu_do.Mo,
+            False,
+            duong(i),
+          )
+        })
+      let tat_ca = list.append(khac, chinh)
+      let lon2 =
+        list.fold(tat_ca, 1.0e-3, fn(m, c) {
+          list.fold(c.diem, m, fn(m2, p) { float.max(m2, p.1) })
+        })
+      [
+        bieu_do.Duong(
+          bieu_do.BieuDo(
+            tieu_de: case thi_nghiem {
+              True ->
+                "Loài mất thêm so với kịch bản gốc: "
+                <> int.to_string(list.length(mat))
+              False ->
+                "Loài bị loại ngay cả khi không có tác động: "
+                <> int.to_string(list.length(mat))
+            },
+            ghi_chu: case thi_nghiem {
+              True ->
+                "Thí nghiệm: "
+                <> string.join(
+                  list.append(
+                    list.map(tn.bo, fn(m) { "bỏ " <> hien_thi.ten(ds, m) }),
+                    list.map(tn.san, fn(c) {
+                      "săn "
+                      <> hien_thi.ten(ds, c.0)
+                      <> " "
+                      <> bieu_do.so_gon(c.1)
+                    }),
+                  ),
+                  ", ",
+                )
+                <> " · ngưỡng biến mất "
+                <> bieu_do.so_gon(ld.nguong)
+              False -> "Ngưỡng biến mất " <> bieu_do.so_gon(ld.nguong)
+            },
+            x: bieu_do.Truc("năm", 0.0, tn.nam, False),
+            y: truc_log(1.0e-3, lon2),
+            chuoi: tat_ca,
+            moc: [#(ld.nguong, "ngưỡng biến mất")],
+          ),
+        ),
+      ]
+    }
+  }
+  [bieu_do.Duong(hinh1), ..hinh2]
+}
+
+fn cat_khi_mat(diem: List(#(Float, Float))) -> List(#(Float, Float)) {
+  case diem {
+    [] -> []
+    [#(t, x), ..con] ->
+      case x <=. ld.nguong {
+        True -> [#(t, ld.nguong)]
+        False -> [#(t, x), ..cat_khi_mat(con)]
+      }
+  }
+}
+
+fn mo_ta_ngan(tn: ThiNghiem) -> String {
+  case tn.xn >. 0.0, tn.ag, tn.c >. 0.0, tn.h >. 0.0 {
+    True, _, _, _ -> "Holling III"
+    _, True, _, _ -> "Arditi–Ginzburg"
+    _, _, True, _ -> "Beddington–DeAngelis"
+    _, _, _, True -> "Holling II"
+    _, _, _, _ -> "Holling I"
+  }
+  <> case tn.hs >. 0.0 {
+    True -> " · hỗ sinh γ = " <> bieu_do.so_gon(tn.hs)
+    False -> ""
+  }
 }
