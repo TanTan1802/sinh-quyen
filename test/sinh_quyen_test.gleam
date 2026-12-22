@@ -1963,6 +1963,7 @@ pub fn anh_nguon_test() {
       assert t.tac_gia != ""
       assert string.starts_with(t.trang, "https://www.inaturalist.org/photos/")
         || string.starts_with(t.trang, "https://commons.wikimedia.org/")
+        || string.starts_with(t.trang, "https://n2t.net/ark:/65665/")
       assert list.contains(
         [
           "CC0", "CC BY", "CC BY-SA", "CC BY-NC", "CC BY-NC-SA", "CC BY 4.0",

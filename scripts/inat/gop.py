@@ -1,6 +1,6 @@
 """Bước cuối: chép ảnh đã chọn vào docs/anh và ghi docs/anh/nguon.json.
 
-    python3 scripts/inat/gop.py <thư mục ảnh tải về> <chon.json> <ds.json>
+    python3 scripts/inat/gop.py <thư mục ảnh tải về> <chon.json> <ds.json> [<thư mục ảnh Smithsonian> <chon_si.json>]
 
 ds.json là danh sách loài [{ma, ten, kh}], xuất bằng:
     node -e 'import("./build/dev/javascript/sinh_quyen/sinh_quyen/du_lieu.mjs").then(async d => {
@@ -14,6 +14,9 @@ import json, os, sys
 from PIL import Image
 
 goc, chon = sys.argv[1], json.load(open(sys.argv[2]))
+# Tuỳ chọn: ảnh mẫu vật Smithsonian (CC0), xem smithsonian.py và chon_si.json.
+si_goc = sys.argv[4] if len(sys.argv) > 5 else None
+si = json.load(open(sys.argv[5])) if si_goc else {}
 ds = json.load(open(sys.argv[3]))
 cu = json.load(open('docs/anh/nguon.json')) if os.path.exists('docs/anh/nguon.json') else {}
 GIU_COMMONS = {'ho'}  # ảnh Commons còn dùng; các ảnh Commons khác bị thay (sai đối tượng)
@@ -34,12 +37,15 @@ for l in ds:
     ma, kh = l['ma'], l['kh']
     tam = []
     c = cu.get(ma, {})
-    for p in giu.get(ma, []) + [dict(p, nguon='iNaturalist') for p in chon.get(ma, [])]:
+    inat = [dict(p, nguon='iNaturalist') for p in chon.get(ma, [])]
+    s_truoc = [dict(p, _goc=si_goc) for p in si.get(ma, []) if p.get('truoc')]
+    s_sau = [dict(p, _goc=si_goc) for p in si.get(ma, []) if not p.get('truoc')]
+    for p in (giu.get(ma, []) + s_truoc + inat + s_sau)[:6]:
         tep = f"{ma}.jpg" if not tam else f"{ma}-{len(tam) + 1}.jpg"
         if '_anh' in p:
             a = p['_anh']
         else:
-            nguon_tep = os.path.join(goc, p['tep'])
+            nguon_tep = os.path.join(p.get('_goc') or goc, p['tep'])
             if not os.path.exists(nguon_tep):
                 continue
             a = Image.open(nguon_tep).convert('RGB')

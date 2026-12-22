@@ -67,6 +67,8 @@ import { esc } from "./ve.js";
     const p = l.phan_loai;
     const [m, muc] = MUC[tt(l)];
     const an = l.thuc_an.toArray();
+    const bi_an = ds.filter((x) => x.thuc_an.toArray().includes(ma)).map((x) => x.ma);
+    const nut_loai = (ms) => ms.map((x) => `<button type="button" class="lk-loai" data-ma="${esc(x)}">${esc(ten(x))}</button>`).join(", ");
     const ghi = nho(l.ghi_chu);
     const lien = [
       a.wiki && `<a href="${esc(a.wiki)}" target="_blank" rel="noopener">Wikipedia</a>`,
@@ -90,7 +92,8 @@ import { esc } from "./ve.js";
         <p class="kh"><i>${esc(lo.ten_khoa_hoc(l))}</i> · ${esc(p.lop)} · họ ${esc(p.ho)}</p>
         <p><span class="muc muc-${m === "?" ? "x" : m}">${m}</span> ${esc(muc)}${l.dac_huu_vn ? " · ★ đặc hữu Việt Nam" : ""}</p>
         ${b ? `<p class="tom">${esc(b.tom_tat)}</p>` : ""}
-        ${an.length ? `<p><b>Ăn:</b> ${an.map((x) => esc(ten(x))).join(", ")}</p>` : ""}
+        ${an.length ? `<p><b>Ăn:</b> ${nut_loai(an)}</p>` : ""}
+        ${bi_an.length ? `<p><b>Bị ăn bởi:</b> ${nut_loai(bi_an)}</p>` : ""}
         ${ghi ? `<p>💡 ${esc(ghi)}</p>` : ""}
         ${b ? `<div class="bai">${b.muc.toArray().map(([t, n]) => `<h3>${esc(t)}</h3><p>${esc(n)}</p>`).join("")}</div>` : ""}
         ${lien ? `<p><b>Đọc thêm:</b> ${lien}</p>` : ""}
@@ -104,14 +107,26 @@ import { esc } from "./ve.js";
         for (const c of $("lo-noi-dung").querySelectorAll(".anh-nho button")) c.setAttribute("aria-pressed", String(c === nut));
       });
     }
-    dlg.showModal();
+    for (const nut of $("lo-noi-dung").querySelectorAll(".lk-loai")) nut.addEventListener("click", () => mo(nut.dataset.ma));
+    if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
+    history.replaceState(null, "", "#loai/" + ma);
   }
   $("lo-luoi").addEventListener("click", (e) => {
     const b = e.target.closest(".the-loai");
     if (b) mo(b.dataset.ma);
   });
   $("lo-dong").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("close", () => history.replaceState(null, "", "#loai"));
+  // Phím ← → đổi ảnh trong bộ ảnh.
+  document.addEventListener("keydown", (e) => {
+    if (!dlg.open || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+    const nut = [...$("lo-noi-dung").querySelectorAll(".anh-nho button")];
+    if (!nut.length) return;
+    const i = nut.findIndex((b) => b.getAttribute("aria-pressed") === "true");
+    nut[(i + (e.key === "ArrowRight" ? 1 : -1) + nut.length) % nut.length].click();
+    e.preventDefault();
+  });
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 
   for (const b of document.querySelectorAll("#lo-gioi button")) {
@@ -137,5 +152,7 @@ import { esc } from "./ve.js";
     if (e.detail !== 4 || da_mo) return;
     da_mo = true;
     ve();
+    const ma = decodeURIComponent(location.hash.split("/")[1] ?? "");
+    if (ma) mo(ma);
   });
 }

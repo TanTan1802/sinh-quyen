@@ -23,5 +23,6 @@
       nut[j].focus();
     });
   });
-  chon(Math.max(0, HASH.indexOf(location.hash)), false);
+  // "#loai/ho" mở thẻ Các loài rồi hồ sơ loài (loai.js đọc phần sau dấu /).
+  chon(Math.max(0, HASH.indexOf(location.hash.split("/")[0])), false);
 }

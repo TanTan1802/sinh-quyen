@@ -129,6 +129,8 @@ svg.bd text{fill:var(--ink2);font-size:12px;font-family:inherit}
 #lo-noi-dung h2{margin:0 0 4px;font-size:28px}
 #lo-noi-dung .kh{color:var(--ink2);margin:0 0 10px}
 #lo-noi-dung .tom{font-size:17px;line-height:1.55;font-style:italic;margin:12px 0}
+.lk-loai{all:unset;cursor:pointer;color:var(--s0);text-decoration:underline;text-underline-offset:2px}
+.lk-loai:focus-visible{outline:2px solid var(--s0)}
 .bai h3{font-size:16px;margin:18px 0 4px;color:var(--s0)}
 .bai p{margin:0;line-height:1.65}
 .so-anh{position:absolute;left:8px;bottom:8px;font-size:12px;font-weight:600;padding:2px 7px;border-radius:6px;background:rgb(0 0 0 / .6);color:#fff}
@@ -212,7 +214,7 @@ footer p{margin:0 0 6px;max-width:80ch}
     </div>
     <div id="dau-5" hidden>
       <h1>Gương mặt của sinh quyển</h1>
-      <p class="lede">Sau những con số là những sinh vật thật. Mỗi loài có một bài viết riêng và tới năm ảnh thật, phần lớn do người quan sát ngoài thiên nhiên chia sẻ trên iNaturalist, kèm tên tác giả và giấy phép. Bấm vào một loài để xem bộ ảnh, đọc bài và tìm hiểu thêm trên Wikipedia, National Geographic.</p>
+      <p class="lede">Sau những con số là những sinh vật thật. Mỗi loài có một bài viết riêng và tới sáu ảnh thật, phần lớn do người quan sát ngoài thiên nhiên chia sẻ trên iNaturalist, kèm tên tác giả và giấy phép. Bấm vào một loài để xem bộ ảnh, đọc bài và tìm hiểu thêm trên Wikipedia, National Geographic.</p>
       <div class="so" aria-live="polite">
         <div><b class="nong" id="lo-so-anh">—</b><span>loài có ảnh thật</span><small id="lo-so-anh-ghi">&nbsp;</small></div>
         <div><b id="lo-so-cr">—</b><span>loài cực kỳ nguy cấp</span><small>IUCN CR, đang sống</small></div>
@@ -615,7 +617,7 @@ footer p{margin:0 0 6px;max-width:80ch}
       <span class="ghi-nho" id="lo-dem" aria-live="polite"></span>
     </div>
     <div class="lo-luoi" id="lo-luoi"></div>
-    <p class="ghi-anh">Ảnh do người quan sát chia sẻ trên <a href="https://www.inaturalist.org">iNaturalist</a> (lấy từ bộ dữ liệu mở của iNaturalist) và <a href="https://commons.wikimedia.org">Wikimedia Commons</a>, giấy phép Creative Commons (CC0, CC BY, CC BY-SA, CC BY-NC); ảnh có “NC” chỉ dùng phi thương mại. Tác giả và giấy phép ghi dưới từng ảnh. Ảnh của National Geographic có bản quyền nên trang chỉ dẫn liên kết tới bài viết.</p>
+    <p class="ghi-anh">Ảnh do người quan sát chia sẻ trên <a href="https://www.inaturalist.org">iNaturalist</a> (lấy từ bộ dữ liệu mở của iNaturalist) mẫu vật của <a href="https://www.si.edu/openaccess">Smithsonian</a> (CC0) và <a href="https://commons.wikimedia.org">Wikimedia Commons</a>, giấy phép Creative Commons (CC0, CC BY, CC BY-SA, CC BY-NC); ảnh có “NC” chỉ dùng phi thương mại. Tác giả và giấy phép ghi dưới từng ảnh. Ảnh của National Geographic có bản quyền nên trang chỉ dẫn liên kết tới bài viết.</p>
   </div>
 </section>
 <dialog id="lo-hop" aria-labelledby="lo-tieu-de">
