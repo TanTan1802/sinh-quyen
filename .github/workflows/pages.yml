@@ -1,0 +1,44 @@
+# Đưa trang tương tác (docs/web) và ảnh các loài (docs/anh) lên GitHub Pages.
+# Cần bật một lần: Settings → Pages → Source: GitHub Actions.
+name: Trang web
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/web/**", "docs/anh/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.trien_khai.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gom trang và ảnh vào _site
+        run: |
+          mkdir -p _site
+          cp -r docs/web/. _site/
+          cp -r docs/anh _site/anh
+          # Trong repo ảnh nằm ở ../anh so với docs/web; trên trang thì ở anh/.
+          sed -i 's#const GOC = "../anh/";#const GOC = "anh/";#' _site/loai.js
+          grep -q 'const GOC = "anh/";' _site/loai.js
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: trien_khai
+        uses: actions/deploy-pages@v4
