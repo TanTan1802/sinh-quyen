@@ -340,3 +340,15 @@ fn lech(a: Float, b: Float) -> Float {
     _, _ -> d
   }
 }
+
+// ── Cho trang web: chạy từng đoạn để làm hoạt hình ───────────────────
+
+/// Tiến `so_buoc` bước (mỗi bước `c.dt` năm). Giống hệt các bước của `chay`.
+pub fn tien(c: CauHinh, l: Luoi, so_buoc: Int) -> Luoi {
+  int.range(0, so_buoc, l, fn(l, _) { buoc(c, l) })
+}
+
+/// Trung bình cả lưới và mảnh giữa tại năm `t`.
+pub fn do_tai(c: CauHinh, l: Luoi, t: Float) -> Diem {
+  do_diem(c, l, t)
+}

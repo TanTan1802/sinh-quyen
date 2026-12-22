@@ -28,3 +28,10 @@ const ch = new ms.CauHinh(pm, 0.5, 8, 0.1, 0.1);
 const mm = ms.nhieu_lan(ch, ms.ban_dau(ch, 40, 8, true), 100, 20, ns.tach(ns.tao(1), 4));
 if (mm.moi_truoc !== 1 || mm.san_truoc !== 2) throw new Error(`Nhiều mảnh: mong đợi 1/2, được ${mm.moi_truoc}/${mm.san_truoc}`);
 console.log(`Trang web, nhiều mảnh: ${mm.moi_truoc + mm.san_truoc}/20 lần mất một loài, khớp dòng lệnh`);
+// Lưới 2 chiều: như `quan-the chuot-dong ran-rao luoi` (năm 100: 1 lõi thuận, 1 lõi nghịch).
+import * as l2 from "../docs/web/js/sinh_quyen/sinh_quyen/luoi_2d.mjs";
+const cl = new l2.CauHinh(pm, 60, 0.1, 0.1, 0.1);
+const ll = l2.tien(cl, l2.ban_dau(cl, new l2.GaySong())[0], 1000);
+const lx = l2.loi_xoay(ll, qt.can_bang(pm)[0]);
+if (lx[0] !== 1 || lx[1] !== 1) throw new Error(`Lưới 2 chiều: mong đợi 1/1 lõi, được ${lx[0]}/${lx[1]}`);
+console.log(`Trang web, lưới 2 chiều: ${lx[0] + lx[1]} lõi xoáy ở năm 100, khớp dòng lệnh`);

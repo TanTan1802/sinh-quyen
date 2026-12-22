@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quần thể nhỏ và may rủi</title>
-<meta name="claude:search" content="Trình mô phỏng tương tác quần thể động vật nhỏ bằng thuật toán Gillespie: kéo thanh trượt số cá thể, tốc độ sinh, tốc độ chết, biến động môi trường và thảm họa để xem các quỹ đạo ngẫu nhiên, xác suất tuyệt chủng và quần thể tối thiểu để tồn tại (MVP). Nền xanh rừng thẫm, biểu đồ đường và cột có chú thích khi rê chuột. Thẻ thứ ba: nhiều mảnh sống nối nhau bằng di cư (thí nghiệm ve trên quả cam của Huffaker), bản đồ nhiệt từng mảnh, so sánh một mảnh lớn với nhiều mảnh nhỏ, quét tốc độ di cư. Thẻ thứ hai: cặp mồi – kẻ săn Lotka–Volterra ngẫu nhiên (chuột đồng và rắn ráo, hươu sao và hổ), mặt phẳng pha, năm mất loài, quét quy mô quần thể có và không có sức chứa. Còn gọi là phân tích khả năng tồn tại của quần thể (PVA), mô hình sinh – tử ngẫu nhiên.">
+<meta name="claude:search" content="Trình mô phỏng tương tác quần thể động vật nhỏ bằng thuật toán Gillespie: kéo thanh trượt số cá thể, tốc độ sinh, tốc độ chết, biến động môi trường và thảm họa để xem các quỹ đạo ngẫu nhiên, xác suất tuyệt chủng và quần thể tối thiểu để tồn tại (MVP). Nền xanh rừng thẫm, biểu đồ đường và cột có chú thích khi rê chuột. Thẻ thứ tư: hoạt hình sóng xoắn ốc của chuột và rắn trên lưới 2 chiều, bấm để thả kẻ săn, đếm lõi xoáy. Thẻ thứ ba: nhiều mảnh sống nối nhau bằng di cư (thí nghiệm ve trên quả cam của Huffaker), bản đồ nhiệt từng mảnh, so sánh một mảnh lớn với nhiều mảnh nhỏ, quét tốc độ di cư. Thẻ thứ hai: cặp mồi – kẻ săn Lotka–Volterra ngẫu nhiên (chuột đồng và rắn ráo, hươu sao và hổ), mặt phẳng pha, năm mất loài, quét quy mô quần thể có và không có sức chứa. Còn gọi là phân tích khả năng tồn tại của quần thể (PVA), mô hình sinh – tử ngẫu nhiên.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -64,6 +64,15 @@ button.chon{background:var(--rung);color:#fff;border-color:var(--rung)}
 :focus-visible{outline:3px solid #5fbf8c;outline-offset:2px}
 .gop{display:flex;gap:8px;align-items:center}
 .gop input{flex:1}
+.dieu-khien-luoi{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
+.dieu-khien-luoi select{width:auto;min-height:44px}
+.chon-loai{display:inline-flex;margin-left:auto}
+.chon-loai button{border-radius:0}
+.chon-loai button:first-child{border-radius:10px 0 0 10px}
+.chon-loai button:last-child{border-radius:0 10px 10px 0;margin-left:-1px}
+.chon-loai button[aria-pressed="true"]{background:var(--rung);color:#fff;border-color:var(--rung2)}
+.canh-dong{position:relative;max-width:560px;margin:0 auto}
+#l-canvas{display:block;width:100%;aspect-ratio:1;border-radius:6px;cursor:crosshair;touch-action:manipulation}
 .hop{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2);min-height:32px}
 .hop input{width:20px;height:20px;accent-color:var(--rung2)}
 .the{background:var(--nen-bieu-do);border:1px solid var(--vien);border-radius:14px;padding:16px 16px 8px;position:relative}
@@ -115,6 +124,7 @@ footer p{margin:0 0 6px;max-width:80ch}
       <button type="button" role="tab" id="tab-1" aria-controls="trang-1" aria-selected="true">🎲 Một quần thể</button>
       <button type="button" role="tab" id="tab-2" aria-controls="trang-2" aria-selected="false">🐇🐍 Mồi – kẻ săn</button>
       <button type="button" role="tab" id="tab-3" aria-controls="trang-3" aria-selected="false">🍊 Nhiều mảnh</button>
+      <button type="button" role="tab" id="tab-4" aria-controls="trang-4" aria-selected="false">🌀 Lưới 2 chiều</button>
     </nav>
     <div id="dau-1">
     <h1 id="tieu-de">Quần thể nhỏ và may rủi</h1>
@@ -144,6 +154,16 @@ footer p{margin:0 0 6px;max-width:80ch}
         <div><b id="n-lon">—</b><span>một mảnh lớn cùng tổng số</span><small id="n-lon-ghi">&nbsp;</small></div>
         <div><b id="n-tach">—</b><span>các mảnh tách biệt</span><small>không di cư</small></div>
         <div><b id="n-mot">—</b><span>một mảnh nhỏ</span><small id="n-mot-ghi">&nbsp;</small></div>
+      </div>
+    </div>
+    <div id="dau-4" hidden>
+      <h1>Sóng trên cánh đồng</h1>
+      <p class="lede">Đặt chuột và rắn lên một cánh đồng nhiều ô. Mỗi ô tự dao động; di cư kéo ô bên cạnh theo sau, chậm hơn một chút. Không ai điều khiển, vậy mà cả cánh đồng tự xếp thành sóng xoắn ốc. Bấm vào cánh đồng để thả rắn và tạo sóng mới.</p>
+      <div class="so" aria-live="polite">
+        <div><b class="nong" id="l-nam">—</b><span>năm</span><small id="l-nam-ghi">&nbsp;</small></div>
+        <div><b id="l-loi">—</b><span>lõi xoáy</span><small id="l-loi-ghi">&nbsp;</small></div>
+        <div><b id="l-giua">—</b><span id="l-giua-nhan">chuột ở ô giữa</span><small id="l-giua-ghi">&nbsp;</small></div>
+        <div><b id="l-vung">—</b><span id="l-vung-nhan">chuột trung bình cả vùng</span><small id="l-vung-ghi">&nbsp;</small></div>
       </div>
     </div>
   </div>
@@ -422,17 +442,107 @@ footer p{margin:0 0 6px;max-width:80ch}
 </section>
 </div>
 
+<div id="trang-4" role="tabpanel" aria-labelledby="tab-4" hidden>
+<main class="band">
+  <div class="wrap">
+    <div class="luoi-chinh">
+      <aside aria-label="Thiết lập lưới 2 chiều">
+        <h2>Thiết lập</h2>
+        <div class="dk">
+          <label for="l-cap">Cặp mồi – kẻ săn</label>
+          <select id="l-cap"></select>
+        </div>
+        <div class="dk">
+          <label for="l-dau">Khởi đầu</label>
+          <select id="l-dau">
+            <option value="xoay">Mặt sóng bị cắt</option>
+            <option value="ngau-nhien">Pha ngẫu nhiên</option>
+            <option value="diem">Kẻ săn xâm nhập ở giữa</option>
+          </select>
+        </div>
+        <div class="dk"><div class="hang"><label for="l-n">Số ô mỗi cạnh</label><output id="l-n-ra"></output></div><input type="range" id="l-n" min="20" max="100" step="10"></div>
+        <div class="dk"><div class="hang"><label for="l-dc">Di cư (mỗi cá thể / năm)</label><output id="l-dc-ra"></output></div><input type="range" id="l-dc" min="0" max="6" step="1"></div>
+        <div class="dk"><div class="hang"><label for="l-k">Sức chứa K của mỗi ô</label><output id="l-k-ra"></output></div><input type="range" id="l-k" min="0" max="100" step="1"></div>
+        <div class="dk"><div class="hang"><label for="l-h">Thời gian xử lý h (Holling II)</label><output id="l-h-ra"></output></div><input type="range" id="l-h" min="0" max="0.5" step="0.01"></div>
+        <p class="ghi-nho">h = 0 hoặc K nhỏ: mỗi ô hội tụ về cân bằng và sóng tắt dần. K lớn, h &gt; 0: mỗi ô tự dao động.</p>
+        <div class="dk" id="l-hat-dk">
+          <label for="l-hat">Hạt giống (pha ngẫu nhiên)</label>
+          <div class="gop"><input type="number" id="l-hat" min="0" max="999999999" step="1"><button type="button" id="l-hat-moi">Hạt mới</button></div>
+        </div>
+        <div class="nut"><button type="button" id="l-hoan-tac" disabled>Hoàn tác</button><button type="button" id="l-dat-lai">Đặt lại</button></div>
+      </aside>
+
+      <div class="cot-phai">
+        <section class="the" aria-labelledby="lt1">
+          <h2 id="lt1">Cánh đồng</h2>
+          <p class="ghi" id="lg1">&nbsp;</p>
+          <div class="dieu-khien-luoi">
+            <button type="button" id="l-chay" aria-pressed="true">⏸ Dừng</button>
+            <button type="button" id="l-lai">↺ Chạy lại từ đầu</button>
+            <label for="l-tocdo">Tốc độ</label>
+            <select id="l-tocdo">
+              <option value="2">2 năm / giây</option>
+              <option value="5">5 năm / giây</option>
+              <option value="10" selected>10 năm / giây</option>
+              <option value="25">25 năm / giây</option>
+            </select>
+            <span class="chon-loai" role="group" aria-label="Hiển thị">
+              <button type="button" id="l-xem-moi" aria-pressed="true">Chuột</button><button type="button" id="l-xem-san" aria-pressed="false">Rắn</button>
+            </span>
+          </div>
+          <div class="canh-dong">
+            <canvas id="l-canvas" role="img" aria-label="Mật độ trên cánh đồng"></canvas>
+            <div class="tip" id="ltip1"></div>
+          </div>
+          <div class="chu-giai" id="lcg1"></div>
+        </section>
+        <section class="the" aria-labelledby="lt2" style="margin-top:24px">
+          <h2 id="lt2">Một ô dao động mạnh, cả vùng thì êm hơn</h2>
+          <p class="ghi" id="lg2">100 năm gần nhất · trục đứng thang log</p>
+          <div class="chu-giai" id="lcg2"></div>
+          <svg class="bd" id="lbd2" role="img" aria-labelledby="lt2"></svg>
+          <div class="tip" id="ltip2"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<section class="band giai" aria-labelledby="lt5">
+  <div class="wrap">
+    <h2 id="lt5" style="font-size:24px;margin:0 0 18px">Sóng từ đâu ra</h2>
+    <div class="ba">
+      <div><span class="muc" style="width:40%"></span><h3>Mỗi ô một nhịp</h3><p>Trong mỗi ô, chuột tăng, rắn ăn theo, chuột sụp, rắn đói theo: một chu kỳ khoảng chục năm. Di cư làm ô bên cạnh chạy theo, trễ một chút. Pha lệch dần theo khoảng cách: đó là sóng.</p></div>
+      <div><span class="muc" style="width:100%"></span><h3>Lõi xoáy</h3><p>Có những điểm mà mọi pha của chu kỳ gặp nhau. Đi một vòng quanh điểm đó, pha quay trọn một vòng, nên sóng quay quanh nó như cánh quạt. Lõi luôn sinh và mất theo cặp, một thuận một nghịch.</p></div>
+      <div><span class="muc" style="width:70%"></span><h3>Cả vùng êm hơn</h3><p>Từng ô vẫn suýt mất chuột mỗi chu kỳ, nhưng lúc nào cũng có ô đang đông. Cùng cơ chế với thí nghiệm Huffaker ở thẻ Nhiều mảnh, nhưng ở đây lệch pha tự sinh ra.</p></div>
+    </div>
+    <div class="ba" style="margin-top:28px">
+      <div>
+        <h3>Ngoài thực địa</h3>
+        <p style="color:var(--ink2);margin:0">Sóng bùng phát sâu cuốn lá thông rụng lá lan qua dãy Alps (Bjørnstad và cộng sự, 2002); sóng chu kỳ chuột đồng ở rừng Kielder, Anh (Lambin và cộng sự, 1998). Mô hình vật chủ – ký sinh trên lưới: Hassell, Comins và May (1991).</p>
+      </div>
+      <div>
+        <h3>Chạy đúng mô phỏng này trên dòng lệnh</h3>
+        <p style="color:var(--ink2);margin:0">Trang gọi thẳng <code>luoi_2d.gleam</code> đã biên dịch. Đến năm 100 (khi chưa bấm thả rắn), ảnh và số lõi trùng với lệnh:</p>
+        <div class="lenh"><pre><code id="l-lenh"></code></pre><button type="button" id="l-sao-chep">Sao chép</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
 <footer class="band">
   <div class="wrap">
     <p>Tham số sinh – tử dùng chung cho mọi loài, chỉ để minh họa, không phải số đo của loài thật. N₀ theo loài là ngưỡng phân hạng tiêu chí D của IUCN (CR &lt; 50, EN &lt; 250, VU &lt; 1000 cá thể trưởng thành), không phải số đếm thực tế.</p>
     <p>Tham số mồi – kẻ săn là các kịch bản minh họa của lệnh <code>quan-the</code>, chọn để thấy rõ dao động, không phải số đo thực địa.</p>
-    <p>Mã nguồn: <a href="https://github.com/TanTan1802/sinh-quyen">github.com/TanTan1802/sinh-quyen</a> (<code>src/sinh_quyen/gillespie.gleam</code>, <code>gillespie_san_moi.gleam</code>, <code>manh_song.gleam</code>, <code>docs/web</code>).</p>
+    <p>Mã nguồn: <a href="https://github.com/TanTan1802/sinh-quyen">github.com/TanTan1802/sinh-quyen</a> (<code>src/sinh_quyen/gillespie.gleam</code>, <code>gillespie_san_moi.gleam</code>, <code>manh_song.gleam</code>, <code>luoi_2d.gleam</code>, <code>docs/web</code>).</p>
   </div>
 </footer>
 
 <script type="module" src="app.js"></script>
 <script type="module" src="moi_san.js"></script>
 <script type="module" src="manh.js"></script>
+<script type="module" src="luoi.js"></script>
 <script type="module" src="tabs.js"></script>
 </body>
 </html>

@@ -953,6 +953,13 @@ quả với dòng lệnh** (trang hiện sẵn lệnh tương ứng, có nút sa
   25 giây, các con số hiện dần.
 
   <p align="center"><img src="docs/hinh/web-manh-song.jpg" width="760" alt="Thẻ nhiều mảnh: 8 mảnh nối nhau còn đủ hai loài 17/20 lần, một mảnh lớn cùng tổng số 0/20; tổng số chuột và rắn theo thời gian, bản đồ nhiệt chuột trên 8 mảnh, thanh so sánh bốn cách chia và đường quét di cư hình cái bướu"></p>
+- **Thẻ thứ tư, "Lưới 2 chiều"** (`#luoi`): hoạt hình sóng xoắn ốc trên
+  cánh đồng 20 × 20 tới 100 × 100 ô, xem chuột hoặc rắn, chỉnh tốc độ, dừng,
+  chạy lại. Bấm vào cánh đồng để thả rắn và tạo sóng mới. Đếm lõi xoáy, so
+  một ô với cả vùng. Gọi thẳng `luoi_2d.gleam`, nên tới năm 100 cho đúng 2 lõi
+  như dòng lệnh.
+
+  <p align="center"><img src="docs/hinh/web-luoi.jpg" width="760" alt="Thẻ lưới 2 chiều ở năm 100: hai xoắn ốc chuột đồng ngược chiều trên cánh đồng 60 × 60 ô, 2 lõi xoáy, chuột ở ô giữa dao động từ 0,5 đến 282 còn trung bình cả vùng chỉ từ 79 đến 172"></p>
 - Sáng / tối theo hệ thống, dùng được trên điện thoại.
 
 ```bash
@@ -1179,6 +1186,6 @@ src/
 test/sinh_quyen_test.gleam      142 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 docs/hinh/                      Ảnh SVG / PNG do chính chương trình vẽ
-docs/web/                       Trang tương tác: index.html, app.js, moi_san.js, manh.js, tabs.js, js/ (mã Gleam đã biên dịch)
+docs/web/                       Trang tương tác: index.html, app.js, moi_san.js, manh.js, luoi.js, tabs.js, js/ (mã Gleam đã biên dịch)
 scripts/                        xay_web.mjs (chép module cho trang), kiem_tra_web.mjs
 ```
