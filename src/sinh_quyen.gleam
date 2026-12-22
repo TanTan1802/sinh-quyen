@@ -13,6 +13,7 @@ import sinh_quyen/cong_sinh
 import sinh_quyen/dia_chat
 import sinh_quyen/du_lieu
 import sinh_quyen/du_lieu/anh
+import sinh_quyen/du_lieu/bai_viet
 import sinh_quyen/hien_thi.{danh_sach, danh_ten, nhan, ten}
 import sinh_quyen/lenh_bao_ton
 import sinh_quyen/lenh_cong_sinh
@@ -299,11 +300,48 @@ fn xem(
     Some(g) -> ["", "💡 " <> g]
     None -> []
   }
-  list.flatten([dong, thoi_gian, sinh_thai, bao_ton, ghi, anh_nguon(l)])
+  list.flatten([dong, thoi_gian, sinh_thai, bao_ton, ghi, bai(l), anh_nguon(l)])
   |> string.join("\n")
 }
 
-/// Ảnh thật (Wikimedia Commons) và nơi đọc thêm.
+/// Bài viết chi tiết (docs/bai), ngắt dòng cho vừa màn hình.
+fn bai(l: Loai) -> List(String) {
+  case bai_viet.cua(l.ma) {
+    Error(Nil) -> []
+    Ok(b) ->
+      list.flatten([
+        ["", "📖 BÀI VIẾT", ..ngat(b.tom_tat, 76, "  ")],
+        list.flat_map(b.muc, fn(m) {
+          ["", "  ▸ " <> m.0, ..ngat(m.1, 76, "    ")]
+        }),
+      ])
+  }
+}
+
+/// Ngắt một đoạn văn thành các dòng không quá `rong` ký tự, mỗi dòng có lề.
+pub fn ngat(doan: String, rong: Int, le: String) -> List(String) {
+  let #(dong, hien) =
+    string.split(doan, " ")
+    |> list.filter(fn(t) { t != "" })
+    |> list.fold(#([], ""), fn(acc, tu) {
+      let #(xong, dang) = acc
+      case dang {
+        "" -> #(xong, tu)
+        _ ->
+          case string.length(dang) + 1 + string.length(tu) > rong {
+            True -> #([dang, ..xong], tu)
+            False -> #(xong, dang <> " " <> tu)
+          }
+      }
+    })
+  let tat = case hien {
+    "" -> dong
+    _ -> [hien, ..dong]
+  }
+  tat |> list.reverse |> list.map(fn(d) { le <> d })
+}
+
+/// Ảnh thật (iNaturalist, Wikimedia Commons) và nơi đọc thêm.
 fn anh_nguon(l: Loai) -> List(String) {
   case anh.cua(l.ma) {
     Error(Nil) -> []
@@ -314,26 +352,27 @@ fn anh_nguon(l: Loai) -> List(String) {
           _ -> [dong]
         }
       }
+      let tam =
+        list.map(a.anh, fn(t) {
+          nhan("Ảnh")
+          <> "docs/anh/"
+          <> t.tep
+          <> " · "
+          <> t.tac_gia
+          <> " · "
+          <> t.giay_phep
+          <> " · "
+          <> t.trang
+        })
       list.flatten([
         ["", "📷 ẢNH VÀ NGUỒN"],
-        co(
-          a.tep,
-          nhan("Ảnh")
-            <> "docs/anh/"
-            <> a.tep
-            <> " · "
-            <> a.tac_gia
-            <> " · "
-            <> a.giay_phep,
-        ),
-        co(a.trang_anh, nhan("Trang ảnh") <> a.trang_anh),
+        case tam {
+          [] -> [nhan("Ảnh") <> "chưa tìm được ảnh có giấy phép mở"]
+          _ -> tam
+        },
         co(a.wiki, nhan("Wikipedia") <> a.wiki),
         co(a.wiki_vi, nhan("Wikipedia VN") <> a.wiki_vi),
         co(a.natgeo, nhan("Nat Geo") <> a.natgeo),
-        case a.tep {
-          "" -> [nhan("Ảnh") <> "chưa tìm được ảnh có giấy phép tự do"]
-          _ -> []
-        },
       ])
     }
   }

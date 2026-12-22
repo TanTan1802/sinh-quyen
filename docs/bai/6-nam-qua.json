@@ -1,0 +1,263 @@
+{
+ "linh-chi": {
+  "tom_tat": "Nấm gỗ có mũ bóng như sơn mài, nổi tiếng trong y học cổ truyền phương Đông.",
+  "muc": [
+   [
+    "Nhận dạng",
+    "Mũ hình quạt hoặc thận, mặt trên đỏ nâu bóng loáng có vân đồng tâm, mặt dưới trắng có lỗ nhỏ; cuống bên."
+   ],
+   [
+    "Phân bố và sinh cảnh",
+    "Mọc trên gỗ mục, gốc cây lá rộng ở nhiều vùng ôn đới và nhiệt đới."
+   ],
+   [
+    "Đặc điểm sinh học",
+    "Là nấm phân huỷ gỗ gây mục trắng: phân giải được lignin, chất khó phân huỷ nhất của gỗ."
+   ],
+   [
+    "Vai trò sinh thái",
+    "Trả lại dinh dưỡng từ thân cây chết cho đất rừng."
+   ],
+   [
+    "Bảo tồn",
+    "Phổ biến; nấm bán trên thị trường phần lớn là nấm trồng."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Nghiên cứu ADN cho thấy ‘linh chi’ ở châu Á phần lớn là loài Ganoderma lingzhi, khác với Ganoderma lucidum ở châu Âu."
+   ]
+  ]
+ },
+ "nam-huong": {
+  "tom_tat": "Nấm shiitake, loài nấm ăn được trồng nhiều thứ hai thế giới.",
+  "muc": [
+   [
+    "Nhận dạng",
+    "Mũ nâu có vảy trắng nhỏ, phiến trắng, cuống chắc; mùi thơm đặc trưng khi phơi khô."
+   ],
+   [
+    "Phân bố và sinh cảnh",
+    "Gỗ mục của cây sồi, dẻ ở Đông Á; được trồng trên khúc gỗ hoặc mùn cưa."
+   ],
+   [
+    "Đặc điểm sinh học",
+    "Phân huỷ gỗ, ra quả thể khi trời lạnh, ẩm."
+   ],
+   [
+    "Vai trò sinh thái",
+    "Là nấm hoại sinh, phân giải gỗ chết."
+   ],
+   [
+    "Bảo tồn",
+    "Phổ biến; gần như toàn bộ nấm hương trên thị trường là nấm trồng, nhiều nhất ở Trung Quốc, Nhật Bản, Hàn Quốc."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Nghề trồng nấm hương trên khúc gỗ đã có ở Trung Quốc từ khoảng một nghìn năm trước."
+   ]
+  ]
+ },
+ "nam-moi": {
+  "tom_tat": "Loài nấm ngon nổi tiếng chỉ mọc ra từ tổ mối dưới đất, sau những cơn mưa đầu mùa.",
+  "muc": [
+   [
+    "Nhận dạng",
+    "Mũ màu xám nâu, đỉnh có núm nhọn; chân dài cắm sâu xuống đất tới tận tổ mối."
+   ],
+   [
+    "Phân bố và sinh cảnh",
+    "Châu Phi và châu Á nhiệt đới, nơi có tổ mối trồng nấm."
+   ],
+   [
+    "Đặc điểm sinh học",
+    "Sống cộng sinh bắt buộc với mối: mối nuôi nấm trên ‘vườn’ bằng mảnh gỗ, lá đã nhai; nấm giúp mối tiêu hoá cellulose."
+   ],
+   [
+    "Vai trò sinh thái",
+    "Là một ví dụ ‘nông nghiệp’ ngoài loài người: côn trùng chủ động trồng một loài nấm."
+   ],
+   [
+    "Bảo tồn",
+    "Chưa được đánh giá; chưa trồng được ngoài tổ mối."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Nấm mối chỉ mọc vào vài ngày đầu mùa mưa, nên rất đắt ở chợ quê."
+   ]
+  ]
+ },
+ "dong-trung-ha-thao": {
+  "tom_tat": "Loài nấm ký sinh nhộng côn trùng, cho quả thể màu cam; dạng trồng phổ biến của ‘đông trùng hạ thảo’.",
+  "muc": [
+   [
+    "Nhận dạng",
+    "Quả thể hình chày, màu cam, mọc lên từ nhộng bướm trong đất hoặc từ môi trường nuôi cấy."
+   ],
+   [
+    "Phân bố và sinh cảnh",
+    "Rừng ôn đới và cận nhiệt đới bắc bán cầu."
+   ],
+   [
+    "Đặc điểm sinh học",
+    "Bào tử bám vào sâu non hoặc nhộng, sợi nấm phát triển bên trong rồi mọc thành quả thể lên khỏi xác côn trùng."
+   ],
+   [
+    "Vai trò sinh thái",
+    "Kiểm soát quần thể côn trùng như một ký sinh tự nhiên."
+   ],
+   [
+    "Bảo tồn",
+    "Phổ biến; dễ trồng nên giá thấp hơn nhiều loài Ophiocordyceps sinensis ở Tây Tạng."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Loại ‘đông trùng hạ thảo’ quý ở cao nguyên Tây Tạng là một loài khác, đang bị khai thác quá mức."
+   ]
+  ]
+ },
+ "nam-doc-tan-trang": {
+  "tom_tat": "Một trong những loài nấm độc nhất, trắng tinh trông hiền lành nhưng có thể gây chết người.",
+  "muc": [
+   [
+    "Nhận dạng",
+    "Mũ, phiến và cuống đều trắng; có vòng trên cuống và bao gốc hình chén ở dưới chân (phải đào lên mới thấy)."
+   ],
+   [
+    "Phân bố và sinh cảnh",
+    "Rừng lá rộng ở châu Âu, Bắc Phi; các loài giống nó mọc ở cả rừng Việt Nam."
+   ],
+   [
+    "Đặc điểm sinh học",
+    "Chứa amatoxin, phá huỷ gan và thận; triệu chứng xuất hiện muộn sau 6–24 giờ khiến người bệnh tưởng đã khỏi."
+   ],
+   [
+    "Vai trò sinh thái",
+    "Là nấm rễ cộng sinh với cây rừng, trao đổi dinh dưỡng qua rễ."
+   ],
+   [
+    "Bảo tồn",
+    "Phổ biến, không bị đe doạ. Ở Việt Nam, các ca ngộ độc nấm tán trắng xảy ra gần như mỗi năm, nhất là ở miền núi phía Bắc."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Đun nấu không phá được độc tố; cách an toàn duy nhất là không ăn nấm hoang lạ."
+   ]
+  ]
+ },
+ "nam-re-lan": {
+  "tom_tat": "Nấm cộng sinh trong rễ lan, giúp hạt lan nhỏ như bụi nảy mầm.",
+  "muc": [
+   [
+    "Nhận dạng",
+    "Sống trong mô rễ lan dưới dạng sợi nấm cuộn thành búi (peloton); quả thể là lớp màng mỏng khó thấy."
+   ],
+   [
+    "Phân bố và sinh cảnh",
+    "Khắp thế giới, trong đất và rễ lan."
+   ],
+   [
+    "Đặc điểm sinh học",
+    "Hạt lan gần như không có chất dinh dưỡng; nấm xâm nhập vào hạt và cung cấp đường cho cây con."
+   ],
+   [
+    "Vai trò sinh thái",
+    "Là đối tác ẩn mình đứng sau sự đa dạng của họ Lan, một trong những họ thực vật lớn nhất."
+   ],
+   [
+    "Bảo tồn",
+    "Chưa được đánh giá; vườn ươm dùng nấm này để nhân giống lan quý."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Khi lan trưởng thành và quang hợp được, một số loài lại ‘tiêu hoá’ dần những búi nấm trong rễ."
+   ]
+  ]
+ },
+ "sau-rieng": {
+  "tom_tat": "‘Vua của các loại quả’ với mùi nồng và gai nhọn, thụ phấn nhờ dơi.",
+  "muc": [
+   [
+    "Nhận dạng",
+    "Cây gỗ cao tới 30 m; quả to có gai cứng, cơm vàng béo, mùi rất mạnh."
+   ],
+   [
+    "Phân bố và sinh cảnh",
+    "Nguồn gốc Borneo và Sumatra; trồng nhiều ở Thái Lan, Malaysia, Việt Nam (Đồng Nai, Tây Nguyên, Tiền Giang)."
+   ],
+   [
+    "Đặc điểm sinh học",
+    "Hoa nở về đêm, mỗi hoa chỉ nở một đêm, do dơi ăn mật thụ phấn."
+   ],
+   [
+    "Vai trò sinh thái",
+    "Trong rừng, quả rụng nuôi voi, tê giác, gấu, khỉ; dơi mật hang là thụ phấn viên chính."
+   ],
+   [
+    "Bảo tồn",
+    "Cây trồng phổ biến; vườn trồng mở rộng gây mất rừng ở một số nơi."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Nhiều khách sạn, phương tiện công cộng ở Đông Nam Á cấm mang sầu riêng vì mùi quá nồng."
+   ]
+  ]
+ },
+ "chuoi-rung": {
+  "tom_tat": "Tổ tiên hoang dã của phần lớn giống chuối ăn ngày nay, quả có nhiều hạt cứng.",
+  "muc": [
+   [
+    "Nhận dạng",
+    "Cây thảo lớn cao 3–6 m, thân giả do bẹ lá ôm nhau; buồng hoa rủ, lá bắc đỏ tím; quả nhỏ chứa hạt đen cứng."
+   ],
+   [
+    "Phân bố và sinh cảnh",
+    "Đông Nam Á, ven suối, rừng thứ sinh, nương rẫy cũ."
+   ],
+   [
+    "Đặc điểm sinh học",
+    "Hoa tiết mật ban đêm và ban ngày, nên được cả dơi và chim hút mật thụ phấn."
+   ],
+   [
+    "Vai trò sinh thái",
+    "Mọc nhanh sau khi rừng bị phá, là thức ăn của voi, khỉ, dơi."
+   ],
+   [
+    "Bảo tồn",
+    "Phổ biến; có giá trị lớn cho chọn giống chuối kháng bệnh."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Chuối ăn không hạt ngày nay là con lai tam bội, phải nhân giống bằng chồi, nên rất dễ cùng lúc mắc một loại bệnh."
+   ]
+  ]
+ },
+ "buoi": {
+  "tom_tat": "Loài cam chanh có quả lớn nhất, một trong những tổ tiên của cam và bưởi chùm.",
+  "muc": [
+   [
+    "Nhận dạng",
+    "Cây gỗ nhỏ, lá có cánh ở cuống; hoa trắng rất thơm; quả to, vỏ dày, múi ngọt hoặc chua."
+   ],
+   [
+    "Phân bố và sinh cảnh",
+    "Nguồn gốc Đông Nam Á; Việt Nam có nhiều giống nổi tiếng: Năm Roi, Da Xanh, Diễn, Đoan Hùng."
+   ],
+   [
+    "Đặc điểm sinh học",
+    "Hoa nở rộ vào mùa xuân, thụ phấn nhờ ong."
+   ],
+   [
+    "Vai trò sinh thái",
+    "Trong vườn bưởi truyền thống, kiến vàng được nuôi để trừ sâu."
+   ],
+   [
+    "Bảo tồn",
+    "Cây trồng phổ biến; nhiều giống bưởi đặc sản đã được bảo hộ chỉ dẫn địa lý."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Cam là con lai giữa bưởi và quýt; bưởi chùm (grapefruit) lại là con lai giữa bưởi và cam."
+   ]
+  ]
+ }
+}

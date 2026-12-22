@@ -1,29 +1,3808 @@
 {
  "ho": {
-  "tep": "HML 8946 (final).jpg",
-  "anh": "ho.jpg",
-  "trang": "https://commons.wikimedia.org/wiki/File:HML_8946_(final).jpg",
-  "tac_gia": "Himel140",
-  "giay_phep": "CC BY-SA 4.0",
-  "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0",
-  "wiki": "https://en.wikipedia.org/wiki/Panthera_tigris"
+  "anh": [
+   {
+    "tep": "ho.jpg",
+    "tac_gia": "Himel140",
+    "giay_phep": "CC BY-SA 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0",
+    "trang": "https://commons.wikimedia.org/wiki/File:HML_8946_(final).jpg",
+    "nguon": "Wikimedia Commons"
+   },
+   {
+    "tep": "ho-2.jpg",
+    "tac_gia": "Kiloueka (@kiloueka)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/1826212",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ho-3.jpg",
+    "tac_gia": "Kiloueka (@kiloueka)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/1826208",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ho-4.jpg",
+    "tac_gia": "Vivek Patel (@vivek_patel)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/304833803",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ho-5.jpg",
+    "tac_gia": "Kiloueka (@kiloueka)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/1826218",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Panthera_tigris",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Panthera+tigris",
+  "natgeo": "https://www.nationalgeographic.com/animals/mammals/facts/bengal-tiger"
  },
  "bao-hoa-mai": {
-  "tep": "Melanistic leopard at Tadoba.jpg",
-  "anh": "bao-hoa-mai.jpg",
-  "trang": "https://commons.wikimedia.org/wiki/File:Melanistic_leopard_at_Tadoba.jpg",
-  "tac_gia": "Atul.rewild",
-  "giay_phep": "CC BY-SA 4.0",
-  "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0",
-  "wiki": "https://en.wikipedia.org/wiki/Panthera_pardus"
+  "anh": [
+   {
+    "tep": "bao-hoa-mai.jpg",
+    "tac_gia": "Ivan Khh (@ivankhh)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/30850975",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "bao-hoa-mai-2.jpg",
+    "tac_gia": "Chris Sanders (@cdsanders)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/381046177",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "bao-hoa-mai-3.jpg",
+    "tac_gia": "Chris Rehberg | Sydney Birding (@sydneybirding)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/467075183",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Panthera_pardus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Panthera+pardus",
+  "natgeo": "https://www.nationalgeographic.com/animals/mammals/facts/leopard"
  },
  "gau-ngua": {
-  "tep": "Demo of white lioness and black beer.jpg",
-  "anh": "gau-ngua.jpg",
-  "trang": "https://commons.wikimedia.org/wiki/File:Demo_of_white_lioness_and_black_beer.jpg",
-  "tac_gia": "Dev Jadiya",
-  "giay_phep": "CC0",
-  "link_giay_phep": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "wiki": "https://en.wikipedia.org/wiki/Ursus_thibetanus"
+  "anh": [
+   {
+    "tep": "gau-ngua.jpg",
+    "tac_gia": "Luca Napelo (@nappe89)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/84760288",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "gau-ngua-2.jpg",
+    "tac_gia": "Juggree Chobchai (@juggree_chobchai)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/535305810",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "gau-ngua-3.jpg",
+    "tac_gia": "Sandipan Das (@sandipan2001)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/92934895",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "gau-ngua-4.jpg",
+    "tac_gia": "Maryse (@rollier)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/260388897",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Ursus_thibetanus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Ursus+thibetanus"
+ },
+ "voi": {
+  "anh": [
+   {
+    "tep": "voi.jpg",
+    "tac_gia": "Giverny (@givernykate)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/5782059",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "voi-2.jpg",
+    "tac_gia": "Tiara Putri Kusuma (@tiaraputrik)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/32079659",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "voi-3.jpg",
+    "tac_gia": "Floyd A. Reed (@floydreed)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/4101120",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Elephas_maximus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Elephas+maximus",
+  "natgeo": "https://www.nationalgeographic.com/animals/mammals/facts/asian-elephant"
+ },
+ "te-giac-java": {
+  "anh": [
+   {
+    "tep": "te-giac-java.jpg",
+    "tac_gia": "Niran Anurakpongsathorn (@niran_anurakpongsathorn)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/631796122",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Rhinoceros_sondaicus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Rhinoceros+sondaicus"
+ },
+ "sao-la": {
+  "anh": [
+   {
+    "tep": "sao-la.jpg",
+    "tac_gia": "James Hardcastle (@surfbirder)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/318196",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "sao-la-2.jpg",
+    "tac_gia": "James Hardcastle (@surfbirder)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/318197",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Pseudoryx_nghetinhensis",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Pseudoryx+nghetinhensis"
+ },
+ "bo-tot": {
+  "anh": [
+   {
+    "tep": "bo-tot.jpg",
+    "tac_gia": "Sushant More (@sushantmore)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/47634273",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "bo-tot-2.jpg",
+    "tac_gia": "Ashwin Srinivasan (@ash2016)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/23828198",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "bo-tot-3.jpg",
+    "tac_gia": "Ansil B.R. (@ansilbr)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/98267502",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "bo-tot-4.jpg",
+    "tac_gia": "Harshad Sharma (@hiway)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/32811662",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Bos_gaurus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Bos+gaurus"
+ },
+ "bo-xam": {
+  "anh": [],
+  "wiki": "https://en.wikipedia.org/wiki/Bos_sauveli",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Bos+sauveli"
+ },
+ "trau": {
+  "anh": [
+   {
+    "tep": "trau.jpg",
+    "tac_gia": "B. P. White (@brentwhite1213)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/71976630",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "trau-2.jpg",
+    "tac_gia": "Thomas Galewski (@galewski)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/87831702",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "trau-3.jpg",
+    "tac_gia": "Austin 0201 (@austin0201)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/12954513",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "trau-4.jpg",
+    "tac_gia": "Christoph Moning (@christoph_moning)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/60068630",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Bubalus_bubalis",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Bubalus+bubalis",
+  "natgeo": "https://www.nationalgeographic.com/animals/mammals/facts/water-buffalo"
+ },
+ "huou-sao": {
+  "anh": [
+   {
+    "tep": "huou-sao.jpg",
+    "tac_gia": "harum.koh (@harumkoh)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/1150351",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "huou-sao-2.jpg",
+    "tac_gia": "James Preston Tetlow (@jamestetlow)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/58256932",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "huou-sao-3.jpg",
+    "tac_gia": "Dennis White (@yawwhite)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/31156145",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "huou-sao-4.jpg",
+    "tac_gia": "onkelgino",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/77043355",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Cervus_nippon",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Cervus+nippon"
+ },
+ "mang-truong-son": {
+  "anh": [
+   {
+    "tep": "mang-truong-son.jpg",
+    "tac_gia": "pfaucher",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/630927122",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "mang-truong-son-2.jpg",
+    "tac_gia": "the_taxanaut",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/630854717",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Muntiacus_truongsonensis",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Muntiacus+truongsonensis",
+  "natgeo": ""
+ },
+ "vooc-cat-ba": {
+  "anh": [
+   {
+    "tep": "vooc-cat-ba.jpg",
+    "tac_gia": "uzifix",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/334509474",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "vooc-cat-ba-2.jpg",
+    "tac_gia": "Gregoire Dubois (@gregoiredubois)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/503144785",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "vooc-cat-ba-3.jpg",
+    "tac_gia": "Royle Safaris (@roylesafaris)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/588382255",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "vooc-cat-ba-4.jpg",
+    "tac_gia": "hainanbrian",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/105144835",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Trachypithecus_poliocephalus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Trachypithecus+poliocephalus",
+  "natgeo": ""
+ },
+ "vooc-mui-hech": {
+  "anh": [
+   {
+    "tep": "vooc-mui-hech.jpg",
+    "tac_gia": "Royle Safaris (@roylesafaris)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/345368518",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "vooc-mui-hech-2.jpg",
+    "tac_gia": "mark_spence",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/70494550",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Rhinopithecus_avunculus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Rhinopithecus+avunculus"
+ },
+ "cha-va-chan-nau": {
+  "anh": [
+   {
+    "tep": "cha-va-chan-nau.jpg",
+    "tac_gia": "Chris Oldnall (@chris_joldnall)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/530059728",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "cha-va-chan-nau-2.jpg",
+    "tac_gia": "Long Vu (@longvu_cbes)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/99593716",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "cha-va-chan-nau-3.jpg",
+    "tac_gia": "Chris Oldnall (@chris_joldnall)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/365027497",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "cha-va-chan-nau-4.jpg",
+    "tac_gia": "the_taxanaut",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/563589333",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Pygathrix_nemaeus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Pygathrix+nemaeus"
+ },
+ "vuon-cao-vit": {
+  "anh": [
+   {
+    "tep": "vuon-cao-vit.jpg",
+    "tac_gia": "huangmingpan (@huangmp)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/265907245",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Nomascus_nasutus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Nomascus+nasutus"
+ },
+ "chuot-dong": {
+  "anh": [
+   {
+    "tep": "chuot-dong.jpg",
+    "tac_gia": "Jan Ebr &amp; Ivana Ebrová (@opisska)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/251736773",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "chuot-dong-2.jpg",
+    "tac_gia": "Sam Hambly (@hamsambly)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/356964584",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "chuot-dong-3.jpg",
+    "tac_gia": "Sam Hambly (@hamsambly)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/356964575",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Rattus_argentiventer",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Rattus+argentiventer",
+  "natgeo": ""
+ },
+ "te-te": {
+  "anh": [
+   {
+    "tep": "te-te.jpg",
+    "tac_gia": "Binturong27 (@binturong27)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/155302540",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "te-te-2.jpg",
+    "tac_gia": "Firman (@myfier)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/101596",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "te-te-3.jpg",
+    "tac_gia": "Nadège Lanau (@rimba)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/54208886",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "te-te-4.jpg",
+    "tac_gia": "Kwok Wai Chan (@kwok_wai1)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/599491363",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Manis_javanica",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Manis+javanica",
+  "natgeo": "https://www.nationalgeographic.com/animals/mammals/facts/pangolins"
+ },
+ "ga-loi-lam": {
+  "anh": [
+   {
+    "tep": "ga-loi-lam.jpg",
+    "tac_gia": "Nico Hernandez (@nickmaz)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/470533260",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ga-loi-lam-2.jpg",
+    "tac_gia": "Se Lena (@se1)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/232136189",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ga-loi-lam-3.jpg",
+    "tac_gia": "Chalon Boesel (@chalon9)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/421835941",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ga-loi-lam-4.jpg",
+    "tac_gia": "rubenbc",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/321554315",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Lophura_edwardsi",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Lophura+edwardsi",
+  "natgeo": ""
+ },
+ "seu-dau-do": {
+  "anh": [
+   {
+    "tep": "seu-dau-do.jpg",
+    "tac_gia": "Julien Renoult (@jujurenoult)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/29045326",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "seu-dau-do-2.jpg",
+    "tac_gia": "Greg Tasney (@gregtasney)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/235932975",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Antigone_antigone",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Antigone+antigone"
+ },
+ "co-trang": {
+  "anh": [
+   {
+    "tep": "co-trang.jpg",
+    "tac_gia": "Duarte Frade (@duarte)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/2781173",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "co-trang-2.jpg",
+    "tac_gia": "Julien Renoult (@jujurenoult)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/3895030",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "co-trang-3.jpg",
+    "tac_gia": "Sterling Sheehy (@sterling)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/554681",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "co-trang-4.jpg",
+    "tac_gia": "Duarte Frade (@duarte)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/2854284",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Egretta_garzetta",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Egretta+garzetta"
+ },
+ "dieu-hau": {
+  "anh": [
+   {
+    "tep": "dieu-hau.jpg",
+    "tac_gia": "Martin Grimm (@martingrimm)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/4058089",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "dieu-hau-2.jpg",
+    "tac_gia": "Sterling Sheehy (@sterling)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/462362",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "dieu-hau-3.jpg",
+    "tac_gia": "Sterling Sheehy (@sterling)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/322412",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Milvus_migrans",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Milvus+migrans"
+ },
+ "rua-hoan-kiem": {
+  "anh": [
+   {
+    "tep": "rua-hoan-kiem.jpg",
+    "tac_gia": "李俊衡 (@adenia_jun)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/520742454",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "rua-hoan-kiem-2.jpg",
+    "tac_gia": "shiguangshi",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/371625589",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "rua-hoan-kiem-3.jpg",
+    "tac_gia": "chrisrobert",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/428031999",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "rua-hoan-kiem-4.jpg",
+    "tac_gia": "李俊衡 (@adenia_jun)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/520742496",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Rafetus_swinhoei",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Rafetus+swinhoei"
+ },
+ "doi-moi": {
+  "anh": [
+   {
+    "tep": "doi-moi.jpg",
+    "tac_gia": "BJ Smit (@bjsmit)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/2683461",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "doi-moi-2.jpg",
+    "tac_gia": "BJ Smit (@bjsmit)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/90006",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "doi-moi-3.jpg",
+    "tac_gia": "Richard Poort (@rpoort)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/12616763",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "doi-moi-4.jpg",
+    "tac_gia": "João Pedro Silva (@jpsilva)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/3427566",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Eretmochelys_imbricata",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Eretmochelys+imbricata",
+  "natgeo": "https://www.nationalgeographic.com/animals/reptiles/facts/hawksbill-sea-turtle"
+ },
+ "ca-sau-xiem": {
+  "anh": [
+   {
+    "tep": "ca-sau-xiem.jpg",
+    "tac_gia": "James Hunt (@james1203)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/597417898",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ca-sau-xiem-2.jpg",
+    "tac_gia": "Sergey Birds-n-roll (@birds_n_roll)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/250228515",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ca-sau-xiem-3.jpg",
+    "tac_gia": "Next Continent: Wildlife, Photography and Natural History Tours (@nextcontinenttours)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/596535678",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ca-sau-xiem-4.jpg",
+    "tac_gia": "Yuzefovich Alexander (@alexanderyuz)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/42296591",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Crocodylus_siamensis",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Crocodylus+siamensis"
+ },
+ "ran-ho-mang-chua": {
+  "anh": [
+   {
+    "tep": "ran-ho-mang-chua.jpg",
+    "tac_gia": "Daniel Liepack (@daniel_liepack)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/307874053",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ran-ho-mang-chua-2.jpg",
+    "tac_gia": "Vivek.N.Rathod (@vivek32)",
+    "giay_phep": "CC BY-NC-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/364031794",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ran-ho-mang-chua-3.jpg",
+    "tac_gia": "thebladedbird",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/278152097",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ran-ho-mang-chua-4.jpg",
+    "tac_gia": "Robinp24 (@robinpring)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/615997897",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Ophiophagus_hannah",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Ophiophagus+hannah",
+  "natgeo": "https://www.nationalgeographic.com/animals/reptiles/facts/king-cobra"
+ },
+ "ran-rao": {
+  "anh": [
+   {
+    "tep": "ran-rao.jpg",
+    "tac_gia": "Rohit (@rohitmg)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/49568346",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ran-rao-2.jpg",
+    "tac_gia": "Gerard Chartier (@geechartier)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/102022908",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ran-rao-3.jpg",
+    "tac_gia": "Chris Oldnall (@chris_joldnall)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/166753843",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Ptyas_korros",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Ptyas+korros",
+  "natgeo": ""
+ },
+ "ech-dong": {
+  "anh": [
+   {
+    "tep": "ech-dong.jpg",
+    "tac_gia": "kogia",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/43261",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ech-dong-2.jpg",
+    "tac_gia": "wangleeping",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/34700602",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ech-dong-3.jpg",
+    "tac_gia": "Andrew Pierce (@andrewpierce)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/49863035",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ech-dong-4.jpg",
+    "tac_gia": "Liu JimFood (@liujimfood)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/161276439",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Hoplobatrachus_rugulosus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Hoplobatrachus+rugulosus"
+ },
+ "ca-chep": {
+  "anh": [
+   {
+    "tep": "ca-chep.jpg",
+    "tac_gia": "hummer56",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/3133121",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ca-chep-2.jpg",
+    "tac_gia": "Joelle Belmonte (@joelle)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/4248285",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ca-chep-3.jpg",
+    "tac_gia": "Alfonso Gutiérrez Aldana (@poncho)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/1658468",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ca-chep-4.jpg",
+    "tac_gia": "Tim Hite (@hitefamily)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/155163",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Cyprinus_carpio",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Cyprinus+carpio"
+ },
+ "sam": {
+  "anh": [
+   {
+    "tep": "sam.jpg",
+    "tac_gia": "曾昱承 Yu-Cheng Zeng (@forestmimi)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/413853666",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "sam-2.jpg",
+    "tac_gia": "shau mag (@shuimag)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/38484780",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "sam-3.jpg",
+    "tac_gia": "Andrew Lai (@andrewlai530)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/224498149",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "sam-4.jpg",
+    "tac_gia": "zixuan",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/578931027",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Tachypleus_tridentatus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Tachypleus+tridentatus"
+ },
+ "chau-chau": {
+  "anh": [
+   {
+    "tep": "chau-chau.jpg",
+    "tac_gia": "Benoit NABHOLZ (@benoitnabholz)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/26297475",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "chau-chau-2.jpg",
+    "tac_gia": "Uwe Schneehagen (@schneehagen)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/32260704",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "chau-chau-3.jpg",
+    "tac_gia": "Benoit NABHOLZ (@benoitnabholz)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/11785659",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "chau-chau-4.jpg",
+    "tac_gia": "Crebassa Jason (@crebassa)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/39319630",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Locusta_migratoria",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Locusta+migratoria"
+ },
+ "kien-vang": {
+  "anh": [
+   {
+    "tep": "kien-vang.jpg",
+    "tac_gia": "Kristof Zyskowski (@kristofz)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/13505316",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "kien-vang-2.jpg",
+    "tac_gia": "Ryan McMinds (@rmcminds)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/5945742",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "kien-vang-3.jpg",
+    "tac_gia": "Lek Khauv (@lek)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/2491210",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "kien-vang-4.jpg",
+    "tac_gia": "Vijay Barve (@vijaybarve)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/710468",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Oecophylla_smaragdina",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Oecophylla+smaragdina"
+ },
+ "ong-mat": {
+  "anh": [
+   {
+    "tep": "ong-mat.jpg",
+    "tac_gia": "budak (@budak)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/18544041",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ong-mat-2.jpg",
+    "tac_gia": "patrickc",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/12600517",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Apis_cerana",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Apis+cerana",
+  "natgeo": "https://www.nationalgeographic.com/animals/invertebrates/facts/honeybee"
+ },
+ "nghien": {
+  "anh": [],
+  "wiki": "https://en.wikipedia.org/wiki/Excentrodendron_tonkinense",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Excentrodendron+tonkinense",
+  "natgeo": ""
+ },
+ "trai-ly": {
+  "anh": [],
+  "wiki": "https://en.wikipedia.org/wiki/Garcinia_fagraeoides",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Garcinia+fagraeoides",
+  "natgeo": ""
+ },
+ "vooc-mong-trang": {
+  "anh": [
+   {
+    "tep": "vooc-mong-trang.jpg",
+    "tac_gia": "Huey (@hueyl)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/451551989",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "vooc-mong-trang-2.jpg",
+    "tac_gia": "Nathan Ruser (@nrg800)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/581604706",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "vooc-mong-trang-3.jpg",
+    "tac_gia": "Russ Namitz (@russnamitz)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/613913855",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "vooc-mong-trang-4.jpg",
+    "tac_gia": "Long Vu (@longvu_cbes)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/99592476",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Trachypithecus_delacouri",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Trachypithecus+delacouri",
+  "natgeo": ""
+ },
+ "vooc-ha-tinh": {
+  "anh": [
+   {
+    "tep": "vooc-ha-tinh.jpg",
+    "tac_gia": "the_taxanaut",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/637138522",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "vooc-ha-tinh-2.jpg",
+    "tac_gia": "Jacques Turner-Moss (@jactm)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/529684202",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Trachypithecus_hatinhensis",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Trachypithecus+hatinhensis",
+  "natgeo": ""
+ },
+ "vooc-den-ma-trang": {
+  "anh": [
+   {
+    "tep": "vooc-den-ma-trang.jpg",
+    "tac_gia": "Nat Panda (@redpandacat)",
+    "giay_phep": "CC BY-NC-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/148866174",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "vooc-den-ma-trang-2.jpg",
+    "tac_gia": "Royle Safaris (@roylesafaris)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/554210800",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "vooc-den-ma-trang-3.jpg",
+    "tac_gia": "Matthew Inabinett (@matthewinabinett)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/625527723",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Trachypithecus_francoisi",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Trachypithecus+francoisi",
+  "natgeo": ""
+ },
+ "cu-li-nho": {
+  "anh": [
+   {
+    "tep": "cu-li-nho.jpg",
+    "tac_gia": "Next Continent: Wildlife, Photography and Natural History Tours (@nextcontinenttours)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/568797599",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "cu-li-nho-2.jpg",
+    "tac_gia": "Long Vu (@longvu_cbes)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/99592661",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "cu-li-nho-3.jpg",
+    "tac_gia": "Yuzefovich Alexander (@alexanderyuz)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/231423238",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "cu-li-nho-4.jpg",
+    "tac_gia": "Thành Phan (@thanhphan47)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/652111434",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Nycticebus_pygmaeus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Nycticebus+pygmaeus"
+ },
+ "bao-gam": {
+  "anh": [
+   {
+    "tep": "bao-gam.jpg",
+    "tac_gia": "Aparajita Datta (@aparajita_datta)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/604099194",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "bao-gam-2.jpg",
+    "tac_gia": "Woraphot Bunkhwamdi (@woraphot)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/157727495",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "bao-gam-3.jpg",
+    "tac_gia": "Ethan Gilham (@ethangilham)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/340876090",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "bao-gam-4.jpg",
+    "tac_gia": "Diogo Sebastião (@diogo_sebas)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/183336702",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Neofelis_nebulosa",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Neofelis+nebulosa",
+  "natgeo": "https://www.nationalgeographic.com/animals/mammals/facts/clouded-leopard"
+ },
+ "co-lau": {
+  "anh": [
+   {
+    "tep": "co-lau.jpg",
+    "tac_gia": "Kevin Faccenda (@kevinfaccenda)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/176101911",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "co-lau-2.jpg",
+    "tac_gia": "liushengyu (@liushengyu)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/222182630",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "co-lau-3.jpg",
+    "tac_gia": "陳界良 (@chiehliangchen)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/163335417",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "co-lau-4.jpg",
+    "tac_gia": "Hong (@doggy0406)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/207096987",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Saccharum_spontaneum",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Saccharum+spontaneum",
+  "natgeo": ""
+ },
+ "dau-tra-beng": {
+  "anh": [
+   {
+    "tep": "dau-tra-beng.jpg",
+    "tac_gia": "Libertad_Jiangtao (@libertad_jiangtao)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/606542990",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "dau-tra-beng-2.jpg",
+    "tac_gia": "Thanyarat Sukruan (@thanyarat_bo)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/135675967",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "dau-tra-beng-3.jpg",
+    "tac_gia": "Kuo-Hsiang Chien (@kuohsiang)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/627973190",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "dau-tra-beng-4.jpg",
+    "tac_gia": "Libertad_Jiangtao (@libertad_jiangtao)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/606543799",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Dipterocarpus_obtusifolius",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Dipterocarpus+obtusifolius",
+  "natgeo": ""
+ },
+ "nai": {
+  "anh": [
+   {
+    "tep": "nai.jpg",
+    "tac_gia": "scaup",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/70380188",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "nai-2.jpg",
+    "tac_gia": "Ken-ichi Ueda (@kueda)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/52318",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "nai-3.jpg",
+    "tac_gia": "Richard Fuller (@rich_fuller)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/15894403",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "nai-4.jpg",
+    "tac_gia": "John Brew (@brewbooks)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/62835999",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Rusa_unicolor",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Rusa+unicolor"
+ },
+ "heo-rung": {
+  "anh": [
+   {
+    "tep": "heo-rung.jpg",
+    "tac_gia": "Mark (@markkir)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/1674894",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "heo-rung-2.jpg",
+    "tac_gia": "Hamid Ghanavi (@hamidhrg)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/1961157",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "heo-rung-3.jpg",
+    "tac_gia": "Grace Shen (@graceshen)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/6096395",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Sus_scrofa",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Sus+scrofa",
+  "natgeo": "https://www.nationalgeographic.com/animals/mammals/facts/wild-boar"
+ },
+ "cong": {
+  "anh": [
+   {
+    "tep": "cong.jpg",
+    "tac_gia": "Tristan Jobin (@ziggypop74)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/344725333",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "cong-2.jpg",
+    "tac_gia": "Andreas Christian Yudhistira (@andreaschristian)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/459437689",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "cong-3.jpg",
+    "tac_gia": "Guy Babineau (@guy23)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/468356935",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "cong-4.jpg",
+    "tac_gia": "egorbirder",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/588049468",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Pavo_muticus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Pavo+muticus",
+  "natgeo": "https://www.nationalgeographic.com/animals/birds/facts/peacocks"
+ },
+ "moi": {
+  "anh": [
+   {
+    "tep": "moi.jpg",
+    "tac_gia": "Licheng Shih (@papilioshih)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/355969053",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "moi-2.jpg",
+    "tac_gia": "Licheng Shih (@papilioshih)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/173059863",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Odontotermes_formosanus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Odontotermes+formosanus"
+ },
+ "gau-cho": {
+  "anh": [
+   {
+    "tep": "gau-cho.jpg",
+    "tac_gia": "Luca Napelo (@nappe89)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/84760320",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "gau-cho-2.jpg",
+    "tac_gia": "dpadley",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/2895462",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "gau-cho-3.jpg",
+    "tac_gia": "portioid (@portioid)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/8254442",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "gau-cho-4.jpg",
+    "tac_gia": "jpbuenorodrigues",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/196484674",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Helarctos_malayanus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Helarctos+malayanus",
+  "natgeo": "https://www.nationalgeographic.com/animals/mammals/facts/sun-bear"
+ },
+ "cho-soi-lua": {
+  "anh": [
+   {
+    "tep": "cho-soi-lua.jpg",
+    "tac_gia": "Luciano Massa (@lucianomassa)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/487071728",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "cho-soi-lua-2.jpg",
+    "tac_gia": "Luciano Massa (@lucianomassa)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/487071731",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "cho-soi-lua-3.jpg",
+    "tac_gia": "Morten Ross (@morten)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/224468651",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "cho-soi-lua-4.jpg",
+    "tac_gia": "Morten Ross (@morten)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/224468270",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Cuon_alpinus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Cuon+alpinus"
+ },
+ "tran-dat": {
+  "anh": [
+   {
+    "tep": "tran-dat.jpg",
+    "tac_gia": "Wayne Fidler (@wayne_fidler)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/56087430",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "tran-dat-2.jpg",
+    "tac_gia": "Parinya Pawangkhanant (@parinyaherp)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/145171119",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "tran-dat-3.jpg",
+    "tac_gia": "Rajib Rudra Tariang (@rajibrudratariang)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/105043571",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Python_bivittatus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Python+bivittatus",
+  "natgeo": "https://www.nationalgeographic.com/animals/reptiles/facts/burmese-python"
+ },
+ "mam-trang": {
+  "anh": [
+   {
+    "tep": "mam-trang.jpg",
+    "tac_gia": "Tony Rebelo (@tonyrebelo)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/34781889",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "mam-trang-2.jpg",
+    "tac_gia": "Lek Khauv (@lek)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/1769408",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "mam-trang-3.jpg",
+    "tac_gia": "Thibaud Aronson (@thibaudaronson)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/42378908",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "mam-trang-4.jpg",
+    "tac_gia": "Tony Rebelo (@tonyrebelo)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/19265177",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Avicennia_marina",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Avicennia+marina",
+  "natgeo": ""
+ },
+ "cua-la-duoc": {
+  "anh": [
+   {
+    "tep": "cua-la-duoc.jpg",
+    "tac_gia": "Axl P. (@axl_)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/249957542",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "cua-la-duoc-2.jpg",
+    "tac_gia": "mai_tati",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/306439585",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "cua-la-duoc-3.jpg",
+    "tac_gia": "Soh Kam Yung (@sohkamyung)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/256736103",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Episesarma_versicolor",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Episesarma+versicolor",
+  "natgeo": ""
+ },
+ "khi-duoi-dai": {
+  "anh": [
+   {
+    "tep": "khi-duoi-dai.jpg",
+    "tac_gia": "Julien Renoult (@jujurenoult)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/3349252",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "khi-duoi-dai-2.jpg",
+    "tac_gia": "budak (@budak)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/7933122",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "khi-duoi-dai-3.jpg",
+    "tac_gia": "Carissa G (@carissaaa)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/3542125",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "khi-duoi-dai-4.jpg",
+    "tac_gia": "John Dumbacher (@johndumbacher)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/11596199",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Macaca_fascicularis",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Macaca+fascicularis"
+ },
+ "rai-ca-long-mui": {
+  "anh": [
+   {
+    "tep": "rai-ca-long-mui.jpg",
+    "tac_gia": "Dixon Lau (@dixonlau)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/571702164",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "rai-ca-long-mui-2.jpg",
+    "tac_gia": "Stefanie De Win (@stefanie_de_win)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/422644607",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "rai-ca-long-mui-3.jpg",
+    "tac_gia": "Dixon Lau (@dixonlau)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/607916603",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "rai-ca-long-mui-4.jpg",
+    "tac_gia": "Dixon Lau (@dixonlau)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/624808569",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Lutra_sumatrana",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Lutra+sumatrana"
+ },
+ "co-thia": {
+  "anh": [
+   {
+    "tep": "co-thia.jpg",
+    "tac_gia": "Tatsutomo Chin (@tatsutomo)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/39032350",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "co-thia-2.jpg",
+    "tac_gia": "Tatsutomo Chin (@tatsutomo)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/39507653",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "co-thia-3.jpg",
+    "tac_gia": "Tatsutomo Chin (@tatsutomo)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/39111609",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "co-thia-4.jpg",
+    "tac_gia": "Salomine Falck (@salominefalck)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/57688333",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Platalea_minor",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Platalea+minor"
+ },
+ "ca-thoi-loi": {
+  "anh": [
+   {
+    "tep": "ca-thoi-loi.jpg",
+    "tac_gia": "Jiro Iguchi (@jiroiguchi)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/93763067",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ca-thoi-loi-2.jpg",
+    "tac_gia": "Muhd Nasry (@birdnasfern)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/102603617",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ca-thoi-loi-3.jpg",
+    "tac_gia": "mike_hoit",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/24004177",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ca-thoi-loi-4.jpg",
+    "tac_gia": "Franz Anthony (@franzanth)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/60120216",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Periophthalmodon_schlosseri",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Periophthalmodon+schlosseri"
+ },
+ "ca-sau-nuoc-man": {
+  "anh": [
+   {
+    "tep": "ca-sau-nuoc-man.jpg",
+    "tac_gia": "coenobita",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/23222940",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ca-sau-nuoc-man-2.jpg",
+    "tac_gia": "Rolf Lawrenz (@rlawrenz)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/33534651",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ca-sau-nuoc-man-3.jpg",
+    "tac_gia": "Thibaud Aronson (@thibaudaronson)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/44276779",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ca-sau-nuoc-man-4.jpg",
+    "tac_gia": "Andrew Thornhill (@andrew_thornhill)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/47781698",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Crocodylus_porosus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Crocodylus+porosus",
+  "natgeo": "https://www.nationalgeographic.com/animals/reptiles/facts/saltwater-crocodile"
+ },
+ "co-bien": {
+  "anh": [
+   {
+    "tep": "co-bien.jpg",
+    "tac_gia": "budak (@budak)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/307362206",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "co-bien-2.jpg",
+    "tac_gia": "budak (@budak)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/21869549",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "co-bien-3.jpg",
+    "tac_gia": "Binturong27 (@binturong27)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/154934640",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Enhalus_acoroides",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Enhalus+acoroides",
+  "natgeo": ""
+ },
+ "bo-bien": {
+  "anh": [
+   {
+    "tep": "bo-bien.jpg",
+    "tac_gia": "Tom Heijnen (@tomheijnen)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/340447312",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "bo-bien-2.jpg",
+    "tac_gia": "Philip Precey (@philip_precey)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/449434788",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "bo-bien-3.jpg",
+    "tac_gia": "melianie_max_and_asker",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/9229323",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "bo-bien-4.jpg",
+    "tac_gia": "guillaumecalcagni",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/432997840",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Dugong_dugon",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Dugong+dugon",
+  "natgeo": "https://www.nationalgeographic.com/animals/mammals/facts/dugong"
+ },
+ "rua-xanh": {
+  "anh": [
+   {
+    "tep": "rua-xanh.jpg",
+    "tac_gia": "Brian Gratwicke (@briangratwicke)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/259824",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "rua-xanh-2.jpg",
+    "tac_gia": "Rusty (@crusty)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/239593",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "rua-xanh-3.jpg",
+    "tac_gia": "Juan Cruzado Cortés (@juancruzado)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/437200",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "rua-xanh-4.jpg",
+    "tac_gia": "BJ Smit (@bjsmit)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/90649",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Chelonia_mydas",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Chelonia+mydas",
+  "natgeo": "https://www.nationalgeographic.com/animals/reptiles/facts/green-sea-turtle"
+ },
+ "ca-map-ho": {
+  "anh": [
+   {
+    "tep": "ca-map-ho.jpg",
+    "tac_gia": "Vsevolod Rudyi (@ruseva)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/293163766",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ca-map-ho-2.jpg",
+    "tac_gia": "Mark Rosenstein (@maractwin)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/8006805",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ca-map-ho-3.jpg",
+    "tac_gia": "Adam Cohen (@cohen)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/92190638",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ca-map-ho-4.jpg",
+    "tac_gia": "Mark Rosenstein (@maractwin)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/8036545",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Galeocerdo_cuvier",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Galeocerdo+cuvier",
+  "natgeo": "https://www.nationalgeographic.com/animals/fish/facts/tiger-shark"
+ },
+ "ca-map-voi": {
+  "anh": [
+   {
+    "tep": "ca-map-voi.jpg",
+    "tac_gia": "B. Phalan (@deboas)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/11105394",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ca-map-voi-2.jpg",
+    "tac_gia": "B. Phalan (@deboas)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/11105204",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ca-map-voi-3.jpg",
+    "tac_gia": "Carlos Domínguez-Rodríguez (@blakesito)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/18967277",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ca-map-voi-4.jpg",
+    "tac_gia": "B. Phalan (@deboas)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/11105320",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Rhincodon_typus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Rhincodon+typus",
+  "natgeo": "https://www.nationalgeographic.com/animals/fish/facts/whale-shark"
+ },
+ "san-ho": {
+  "anh": [
+   {
+    "tep": "san-ho.jpg",
+    "tac_gia": "Andrew Allen (@andrew_allen)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/231835653",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "san-ho-2.jpg",
+    "tac_gia": "Paul Asman (@paulasman)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/160510502",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "san-ho-3.jpg",
+    "tac_gia": "brieaspasia (@brieaspasia)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/226571193",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "san-ho-4.jpg",
+    "tac_gia": "Adam Smith (@adam_smith3)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/234538334",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Acropora_muricata",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Acropora+muricata",
+  "natgeo": "https://www.nationalgeographic.com/animals/invertebrates/facts/staghorn-coral"
+ },
+ "lua": {
+  "anh": [
+   {
+    "tep": "lua.jpg",
+    "tac_gia": "Aditya Rao (@adityarrao)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/492154473",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "lua-2.jpg",
+    "tac_gia": "Aitor (@agonzalo)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/102782140",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "lua-3.jpg",
+    "tac_gia": "labuchejr",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/623527995",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "lua-4.jpg",
+    "tac_gia": "Вячеслав Юсупов (@tomegatherion)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/334175706",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Oryza_sativa",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Oryza+sativa",
+  "natgeo": ""
+ },
+ "tre-gai": {
+  "anh": [
+   {
+    "tep": "tre-gai.jpg",
+    "tac_gia": "Vikas D Prasad (@vikasdprasad)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/551334997",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "tre-gai-2.jpg",
+    "tac_gia": "Oliver Komar (@oliverkomar)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/264747750",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "tre-gai-3.jpg",
+    "tac_gia": "Jonathan M (@isidoreajar)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/349769380",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Bambusa_bambos",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Bambusa+bambos",
+  "natgeo": ""
+ },
+ "co-tranh": {
+  "anh": [
+   {
+    "tep": "co-tranh.jpg",
+    "tac_gia": "Cheng-Tao Lin (@mutolisp)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/20938115",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "co-tranh-2.jpg",
+    "tac_gia": "Tony Rebelo (@tonyrebelo)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/17363848",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "co-tranh-3.jpg",
+    "tac_gia": "harum.koh (@harumkoh)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/7284201",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "co-tranh-4.jpg",
+    "tac_gia": "Cheng-Tao Lin (@mutolisp)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/35887902",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Imperata_cylindrica",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Imperata+cylindrica",
+  "natgeo": ""
+ },
+ "co-nang": {
+  "anh": [
+   {
+    "tep": "co-nang.jpg",
+    "tac_gia": "scallions",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/559351076",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "co-nang-2.jpg",
+    "tac_gia": "pbsg (@plantbrosg)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/350607245",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "co-nang-3.jpg",
+    "tac_gia": "長鬃山羊 (@capricornis)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/67761185",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "co-nang-4.jpg",
+    "tac_gia": "Kenneth R. Wood (NTBG) (@kenneth_r_wood)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/414000041",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Eleocharis_ochrostachys",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Eleocharis+ochrostachys",
+  "natgeo": ""
+ },
+ "lan-hai-hong": {
+  "anh": [
+   {
+    "tep": "lan-hai-hong.jpg",
+    "tac_gia": "Steven Kurniawidjaja (@neontetraploid)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/5962545",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "lan-hai-hong-2.jpg",
+    "tac_gia": "丁洪波 (@bolin-1988)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/488180301",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Paphiopedilum_delenatii",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Paphiopedilum+delenatii",
+  "natgeo": ""
+ },
+ "sung": {
+  "anh": [
+   {
+    "tep": "sung.jpg",
+    "tac_gia": "Greg Tasney (@gregtasney)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/235715064",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "sung-2.jpg",
+    "tac_gia": "Dinesh Valke (@dineshvalke)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/172765456",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "sung-3.jpg",
+    "tac_gia": "Andrew Allen (@andrew_allen)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/232290996",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "sung-4.jpg",
+    "tac_gia": "Kristof Zyskowski (@kristofz)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/189132204",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Ficus_racemosa",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Ficus+racemosa",
+  "natgeo": ""
+ },
+ "sen": {
+  "anh": [
+   {
+    "tep": "sen.jpg",
+    "tac_gia": "Zoltán Stekkelpak (@stekkelpak)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/42739408",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "sen-2.jpg",
+    "tac_gia": "Paulius Rupšas (@solokultas)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/55692709",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "sen-3.jpg",
+    "tac_gia": "coenobita",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/26138280",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "sen-4.jpg",
+    "tac_gia": "Karen (with occasional help from Mike) (@mpkw)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/49037159",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Nelumbo_nucifera",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Nelumbo+nucifera",
+  "natgeo": ""
+ },
+ "rau-muong": {
+  "anh": [
+   {
+    "tep": "rau-muong.jpg",
+    "tac_gia": "Luc Strydom (@lucstrydom)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/69118329",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "rau-muong-2.jpg",
+    "tac_gia": "coenobita",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/31460249",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "rau-muong-3.jpg",
+    "tac_gia": "Franz Anthony (@franzanth)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/83555545",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "rau-muong-4.jpg",
+    "tac_gia": "Sushant More (@sushantmore)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/60144905",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Ipomoea_aquatica",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Ipomoea+aquatica",
+  "natgeo": ""
+ },
+ "lim-xanh": {
+  "anh": [
+   {
+    "tep": "lim-xanh.jpg",
+    "tac_gia": "江国彬 (@gbno)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/394710626",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "lim-xanh-2.jpg",
+    "tac_gia": "鐦鍆錒/锎钔锕（Man Hoimoon） (@pandahead_hoimoon)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/602967705",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "lim-xanh-3.jpg",
+    "tac_gia": "Agnes Trekker (@agnestrekker)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/430676500",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "lim-xanh-4.jpg",
+    "tac_gia": "ecolanbo",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/595200925",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Erythrophleum_fordii",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Erythrophleum+fordii",
+  "natgeo": ""
+ },
+ "tram-huong": {
+  "anh": [
+   {
+    "tep": "tram-huong.jpg",
+    "tac_gia": "Woraphot Bunkhwamdi (@woraphot)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/288455328",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "tram-huong-2.jpg",
+    "tac_gia": "naturalistchu (@naturalistchu)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/603177679",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "tram-huong-3.jpg",
+    "tac_gia": "anurak_",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/250669192",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "tram-huong-4.jpg",
+    "tac_gia": "Nareerat Boonchai (@nareeratboonchai)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/343075189",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Aquilaria_crassna",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Aquilaria+crassna",
+  "natgeo": ""
+ },
+ "sam-ngoc-linh": {
+  "anh": [],
+  "wiki": "https://en.wikipedia.org/wiki/Panax_vietnamensis",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Panax+vietnamensis",
+  "natgeo": ""
+ },
+ "duoc": {
+  "anh": [
+   {
+    "tep": "duoc.jpg",
+    "tac_gia": "Thomas Mesaglio (@thebeachcomber)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/284743728",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "duoc-2.jpg",
+    "tac_gia": "Philipp (@phiro)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/144169520",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "duoc-3.jpg",
+    "tac_gia": "Dinesh Valke (@dineshvalke)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/220625689",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "duoc-4.jpg",
+    "tac_gia": "Pete Woodall (@nyoni-pete)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/337028176",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Rhizophora_apiculata",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Rhizophora+apiculata",
+  "natgeo": ""
+ },
+ "po-mu": {
+  "anh": [
+   {
+    "tep": "po-mu.jpg",
+    "tac_gia": "Temnurus (@bowenwu-twsq)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/416126130",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "po-mu-2.jpg",
+    "tac_gia": "江国彬 (@gbno)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/249297780",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "po-mu-3.jpg",
+    "tac_gia": "桃子 (@tausher)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/228144242",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "po-mu-4.jpg",
+    "tac_gia": "江国彬 (@gbno)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/462512311",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Fokienia_hodginsii",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Fokienia+hodginsii",
+  "natgeo": ""
+ },
+ "bach-vang": {
+  "anh": [
+   {
+    "tep": "bach-vang.jpg",
+    "tac_gia": "Grzegorz Grzejszczak (@grzegorz_grzejszczak)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/455740924",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "bach-vang-2.jpg",
+    "tac_gia": "Grzegorz Grzejszczak (@grzegorz_grzejszczak)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/455754418",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "bach-vang-3.jpg",
+    "tac_gia": "photosynthesis_slaps",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/62135604",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "bach-vang-4.jpg",
+    "tac_gia": "cicihuang",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/423525148",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Xanthocyparis_vietnamensis",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Xanthocyparis+vietnamensis",
+  "natgeo": ""
+ },
+ "thong-nuoc": {
+  "anh": [
+   {
+    "tep": "thong-nuoc.jpg",
+    "tac_gia": "Agnes Trekker (@agnestrekker)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/370123443",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "thong-nuoc-2.jpg",
+    "tac_gia": "leung-",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/251289674",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "thong-nuoc-3.jpg",
+    "tac_gia": "Alan Rockefeller (@alan_rockefeller)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/6441045",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Glyptostrobus_pensilis",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Glyptostrobus+pensilis",
+  "natgeo": ""
+ },
+ "thong-ba-la": {
+  "anh": [
+   {
+    "tep": "thong-ba-la.jpg",
+    "tac_gia": "avocat",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/241910701",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "thong-ba-la-2.jpg",
+    "tac_gia": "Zac Peterson (@zacpeterson)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/627900928",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "thong-ba-la-3.jpg",
+    "tac_gia": "Samuel Brillo (@sambrilliance)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/462299587",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "thong-ba-la-4.jpg",
+    "tac_gia": "Franklin Charles Graham IV (@franklincgrahamiv)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/586769336",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Pinus_kesiya",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Pinus+kesiya",
+  "natgeo": ""
+ },
+ "bach-qua": {
+  "anh": [
+   {
+    "tep": "bach-qua.jpg",
+    "tac_gia": "桃子 (@tausher)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/205995542",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "bach-qua-2.jpg",
+    "tac_gia": "鐦鍆錒/锎钔锕（Man Hoimoon） (@pandahead_hoimoon)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/397250525",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "bach-qua-3.jpg",
+    "tac_gia": "leithallb",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/46151598",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "bach-qua-4.jpg",
+    "tac_gia": "Douglas Goldman (@douggoldman)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/343545534",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Ginkgo_biloba",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Ginkgo+biloba",
+  "natgeo": ""
+ },
+ "duong-xi": {
+  "anh": [
+   {
+    "tep": "duong-xi.jpg",
+    "tac_gia": "Laura Gaudette (@gaudettelaura)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/427984",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "duong-xi-2.jpg",
+    "tac_gia": "Laura Gaudette (@gaudettelaura)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/354289",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "duong-xi-3.jpg",
+    "tac_gia": "Gena Bentall (@gbentall)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/786135",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "duong-xi-4.jpg",
+    "tac_gia": "Todd Plummer (@toddplummer)",
+    "giay_phep": "CC BY-NC-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/761441",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Pteridium_aquilinum",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Pteridium+aquilinum",
+  "natgeo": ""
+ },
+ "reu-nuoc": {
+  "anh": [
+   {
+    "tep": "reu-nuoc.jpg",
+    "tac_gia": "Violet T. (@nflicker101)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/180395283",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "reu-nuoc-2.jpg",
+    "tac_gia": "Andrew Melton (@andrewmelton)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/100156941",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "reu-nuoc-3.jpg",
+    "tac_gia": "Данилова Валерия (@valeriya_xoma)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/179106965",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Sphagnum_palustre",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Sphagnum+palustre",
+  "natgeo": ""
+ },
+ "hoang-dan": {
+  "anh": [
+   {
+    "tep": "hoang-dan.jpg",
+    "tac_gia": "drphuongthaoduoc",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/594569786",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Cupressus_tonkinensis",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Cupressus+tonkinensis",
+  "natgeo": ""
+ },
+ "thong-hai-la-det": {
+  "anh": [
+   {
+    "tep": "thong-hai-la-det.jpg",
+    "tac_gia": "Eugene Popov (@epopov)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/247605179",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "thong-hai-la-det-2.jpg",
+    "tac_gia": "Eugene Popov (@epopov)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/248434780",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "thong-hai-la-det-3.jpg",
+    "tac_gia": "Dmitry Ivanov (@ivanovdg19)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/62163453",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "thong-hai-la-det-4.jpg",
+    "tac_gia": "batworker",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/393111959",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Pinus_krempfii",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Pinus+krempfii",
+  "natgeo": ""
+ },
+ "go-do": {
+  "anh": [
+   {
+    "tep": "go-do.jpg",
+    "tac_gia": "Tony Rodd (@tonyrodd)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/480359693",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "go-do-2.jpg",
+    "tac_gia": "Eugene Popov (@epopov)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/61584778",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "go-do-3.jpg",
+    "tac_gia": "kenhe",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/596429274",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Afzelia_xylocarpa",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Afzelia+xylocarpa",
+  "natgeo": ""
+ },
+ "cam-lai": {
+  "anh": [
+   {
+    "tep": "cam-lai.jpg",
+    "tac_gia": "Sam Hambly (@hamsambly)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/365958800",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "cam-lai-2.jpg",
+    "tac_gia": "sugumaran",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/37330738",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "cam-lai-3.jpg",
+    "tac_gia": "Steven Chong (@plaintiger)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/340289939",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "cam-lai-4.jpg",
+    "tac_gia": "junnkaiii",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/359222296",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Dalbergia_oliveri",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Dalbergia+oliveri",
+  "natgeo": ""
+ },
+ "dau-rai": {
+  "anh": [
+   {
+    "tep": "dau-rai.jpg",
+    "tac_gia": "eec (@eec2022)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/175909828",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "dau-rai-2.jpg",
+    "tac_gia": "bowterfly",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/259109117",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "dau-rai-3.jpg",
+    "tac_gia": "Wangworn Sankamethawee (@wangworn)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/212741669",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Dipterocarpus_alatus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Dipterocarpus+alatus",
+  "natgeo": ""
+ },
+ "nap-am": {
+  "anh": [
+   {
+    "tep": "nap-am.jpg",
+    "tac_gia": "Oleg Kosterin (@oleg_kosterin)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/59374064",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "nap-am-2.jpg",
+    "tac_gia": "Ryan McMinds (@rmcminds)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/28483519",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "nap-am-3.jpg",
+    "tac_gia": "leithallb",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/110260904",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "nap-am-4.jpg",
+    "tac_gia": "emanon",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/109449350",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Nepenthes_mirabilis",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Nepenthes+mirabilis",
+  "natgeo": ""
+ },
+ "thien-tue": {
+  "anh": [
+   {
+    "tep": "thien-tue.jpg",
+    "tac_gia": "SSNVBSusBioCon (@biodiversityssnvb)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/636493926",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "thien-tue-2.jpg",
+    "tac_gia": "Phuentsho (@phuentsho)",
+    "giay_phep": "CC BY-NC-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/28988623",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "thien-tue-3.jpg",
+    "tac_gia": "SSNVBSusBioCon (@biodiversityssnvb)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/626034374",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "thien-tue-4.jpg",
+    "tac_gia": "Wangworn Sankamethawee (@wangworn)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/213034240",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Cycas_pectinata",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Cycas+pectinata",
+  "natgeo": ""
+ },
+ "thach-tung": {
+  "anh": [
+   {
+    "tep": "thach-tung.jpg",
+    "tac_gia": "りなべる (@re_nebel)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/251312966",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "thach-tung-2.jpg",
+    "tac_gia": "Nina Filippova (@ninacourlee)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/155645863",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "thach-tung-3.jpg",
+    "tac_gia": "harum.koh (@harumkoh)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/3389690",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "thach-tung-4.jpg",
+    "tac_gia": "Nina Filippova (@ninacourlee)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/157695929",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Huperzia_serrata",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Huperzia+serrata",
+  "natgeo": ""
+ },
+ "linh-chi": {
+  "anh": [
+   {
+    "tep": "linh-chi.jpg",
+    "tac_gia": "Tatiana Strus (@tls-60)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/148504009",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "linh-chi-2.jpg",
+    "tac_gia": "Björn Sothmann (@bjoerns)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/48805909",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "linh-chi-3.jpg",
+    "tac_gia": "Nico Hernandez (@nickmaz)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/89235250",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "linh-chi-4.jpg",
+    "tac_gia": "Nina Filippova (@ninacourlee)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/77028546",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Ganoderma_lucidum",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Ganoderma+lucidum",
+  "natgeo": ""
+ },
+ "nam-huong": {
+  "anh": [
+   {
+    "tep": "nam-huong.jpg",
+    "tac_gia": "Nina Filippova (@ninacourlee)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/152920444",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "nam-huong-2.jpg",
+    "tac_gia": "Nina Filippova (@ninacourlee)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/152912573",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "nam-huong-3.jpg",
+    "tac_gia": "Masaki Hamaguchi (@masaki_hamaguchi)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/557574776",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "nam-huong-4.jpg",
+    "tac_gia": "kenhe",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/596961703",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Lentinula_edodes",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Lentinula+edodes",
+  "natgeo": ""
+ },
+ "nam-moi": {
+  "anh": [
+   {
+    "tep": "nam-moi.jpg",
+    "tac_gia": "Huang,Yu-Shiang (@yuluhuang)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/208420977",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "nam-moi-2.jpg",
+    "tac_gia": "anneanitakuo (@anneanitakuo)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/243616567",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "nam-moi-3.jpg",
+    "tac_gia": "Cho Fungi (@chofungi)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/316143134",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Termitomyces_eurrhizus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Termitomyces+eurrhizus",
+  "natgeo": ""
+ },
+ "dong-trung-ha-thao": {
+  "anh": [
+   {
+    "tep": "dong-trung-ha-thao.jpg",
+    "tac_gia": "Garrett Taylor (@fungee)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/10244280",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "dong-trung-ha-thao-2.jpg",
+    "tac_gia": "Eugene Popov (@epopov)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/92928148",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "dong-trung-ha-thao-3.jpg",
+    "tac_gia": "Garrett Taylor (@fungee)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/48022809",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "dong-trung-ha-thao-4.jpg",
+    "tac_gia": "Björn Sothmann (@bjoerns)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/59552912",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Cordyceps_militaris",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Cordyceps+militaris",
+  "natgeo": ""
+ },
+ "nam-doc-tan-trang": {
+  "anh": [
+   {
+    "tep": "nam-doc-tan-trang.jpg",
+    "tac_gia": "Davide Puddu (@davidepuddu)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/12823593",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "nam-doc-tan-trang-2.jpg",
+    "tac_gia": "Davide Puddu (@davidepuddu)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/29238677",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "nam-doc-tan-trang-3.jpg",
+    "tac_gia": "amots",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/233573170",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "nam-doc-tan-trang-4.jpg",
+    "tac_gia": "Nicolas Schwab (@nschwab)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/397269365",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Amanita_verna",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Amanita+verna",
+  "natgeo": ""
+ },
+ "sau-rieng": {
+  "anh": [
+   {
+    "tep": "sau-rieng.jpg",
+    "tac_gia": "Samuel Lee (@samuel_lee)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/209815229",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "sau-rieng-2.jpg",
+    "tac_gia": "Bronze Cheung Kwok Yee (@bronzecky)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/20821047",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "sau-rieng-3.jpg",
+    "tac_gia": "zicky (@zicky)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/293610539",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Durio_zibethinus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Durio+zibethinus",
+  "natgeo": ""
+ },
+ "chuoi-rung": {
+  "anh": [
+   {
+    "tep": "chuoi-rung.jpg",
+    "tac_gia": "Marco (@biochinantla)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/54733744",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "chuoi-rung-2.jpg",
+    "tac_gia": "andreaarangok",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/55404865",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "chuoi-rung-3.jpg",
+    "tac_gia": "Eric Koberle (@ekoberle)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/34452536",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "chuoi-rung-4.jpg",
+    "tac_gia": "belyykit",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/42973117",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Musa_acuminata",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Musa+acuminata",
+  "natgeo": ""
+ },
+ "buoi": {
+  "anh": [
+   {
+    "tep": "buoi.jpg",
+    "tac_gia": "一颗行走的白菜 (@zoeaa)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/444751041",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "buoi-2.jpg",
+    "tac_gia": "Haneesh K M (@haneesh)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/327943596",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "buoi-3.jpg",
+    "tac_gia": "Dinesh Valke (@dineshvalke)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/643341077",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "buoi-4.jpg",
+    "tac_gia": "Andrew Lai (@andrewlai530)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/450140612",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Citrus_maxima",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Citrus+maxima",
+  "natgeo": ""
+ },
+ "ong-sung": {
+  "anh": [
+   {
+    "tep": "ong-sung.jpg",
+    "tac_gia": "Dinesh Sharma (@dineshs)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/480620324",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ong-sung-2.jpg",
+    "tac_gia": "Dinesh Sharma (@dineshs)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/379690228",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Ceratosolen_fusciceps",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Ceratosolen+fusciceps",
+  "natgeo": ""
+ },
+ "doi-mat-hang": {
+  "anh": [
+   {
+    "tep": "doi-mat-hang.jpg",
+    "tac_gia": "Desita Dyah D A Kusumaningrum (@aozurea)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/63894278",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "doi-mat-hang-2.jpg",
+    "tac_gia": "José G. Martínez-Fonseca (@svaldvard)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/473209930",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "doi-mat-hang-3.jpg",
+    "tac_gia": "Miranda Octaviana (@mirandaoctaviana)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/229040435",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Eonycteris_spelaea",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Eonycteris+spelaea",
+  "natgeo": ""
+ },
+ "doi-cho-canh-ngan": {
+  "anh": [
+   {
+    "tep": "doi-cho-canh-ngan.jpg",
+    "tac_gia": "Ansil B.R. (@ansilbr)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/96817316",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "doi-cho-canh-ngan-2.jpg",
+    "tac_gia": "Ashwin Srinivasan (@ash2016)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/34934990",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "doi-cho-canh-ngan-3.jpg",
+    "tac_gia": "jinze",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/238481758",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "doi-cho-canh-ngan-4.jpg",
+    "tac_gia": "lingyuetyin",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/128129954",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Cynopterus_sphinx",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Cynopterus+sphinx"
+ },
+ "chim-hut-mat": {
+  "anh": [
+   {
+    "tep": "chim-hut-mat.jpg",
+    "tac_gia": "scaup",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/67396734",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "chim-hut-mat-2.jpg",
+    "tac_gia": "saydelah",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/53104400",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "chim-hut-mat-3.jpg",
+    "tac_gia": "Ellen Rykers (@ellerykr)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/26075535",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "chim-hut-mat-4.jpg",
+    "tac_gia": "Shawn O'Donnell (@shawnodonnell)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/57222769",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Aethopyga_siparaja",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Aethopyga+siparaja"
+ },
+ "chim-hong-hoang": {
+  "anh": [
+   {
+    "tep": "chim-hong-hoang.jpg",
+    "tac_gia": "Jay Pruett (@greenjay6)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/175533332",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "chim-hong-hoang-2.jpg",
+    "tac_gia": "Jay Pruett (@greenjay6)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/175550314",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "chim-hong-hoang-3.jpg",
+    "tac_gia": "Rinzy Wangchuk (@rinzywangchuk)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/20772433",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "chim-hong-hoang-4.jpg",
+    "tac_gia": "Adam Kamal (@amkamal12)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/173365322",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Buceros_bicornis",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Buceros+bicornis"
+ },
+ "ruoi-gia-ong": {
+  "anh": [
+   {
+    "tep": "ruoi-gia-ong.jpg",
+    "tac_gia": "Eric Verna (@eric_v)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/3837816",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "ruoi-gia-ong-2.jpg",
+    "tac_gia": "portioid (@portioid)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/8498225",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Episyrphus_balteatus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Episyrphus+balteatus",
+  "natgeo": ""
+ },
+ "nam-re-lan": {
+  "anh": [
+   {
+    "tep": "nam-re-lan.jpg",
+    "tac_gia": "rodrimarquez",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/398970633",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "nam-re-lan-2.jpg",
+    "tac_gia": "rodrimarquez",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/340454339",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Tulasnella_calospora",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Tulasnella+calospora",
+  "natgeo": ""
+ },
+ "bo-ba-thuy": {
+  "anh": [],
+  "wiki": "https://en.wikipedia.org/wiki/Paradoxides_paradoxissimus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Paradoxides+paradoxissimus"
+ },
+ "cooksonia": {
+  "anh": [],
+  "wiki": "https://en.wikipedia.org/wiki/Cooksonia_pertoni",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Cooksonia+pertoni",
+  "natgeo": ""
+ },
+ "dunkleosteus": {
+  "anh": [
+   {
+    "tep": "dunkleosteus.jpg",
+    "tac_gia": "Collier Sparks (@sardinemachine)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/534768057",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "dunkleosteus-2.jpg",
+    "tac_gia": "Adam (@r4ndompers0n)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/554409958",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "dunkleosteus-3.jpg",
+    "tac_gia": "sparrowsinn (@sparrowsinn)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/591370333",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Dunkleosteus_terrelli",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Dunkleosteus+terrelli",
+  "natgeo": ""
+ },
+ "archaeopteris": {
+  "anh": [],
+  "wiki": "https://en.wikipedia.org/wiki/Archaeopteris_hibernica",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Archaeopteris+hibernica",
+  "natgeo": ""
+ },
+ "lepidodendron": {
+  "anh": [
+   {
+    "tep": "lepidodendron.jpg",
+    "tac_gia": "Matt Schultz (@matthias55)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/47974443",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Lepidodendron_aculeatum",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Lepidodendron+aculeatum",
+  "natgeo": ""
+ },
+ "meganeura": {
+  "anh": [],
+  "wiki": "https://en.wikipedia.org/wiki/Meganeura_monyi",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Meganeura+monyi",
+  "natgeo": ""
+ },
+ "dimetrodon": {
+  "anh": [],
+  "wiki": "https://en.wikipedia.org/wiki/Dimetrodon_limbatus",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Dimetrodon+limbatus",
+  "natgeo": ""
+ },
+ "plateosaurus": {
+  "anh": [],
+  "wiki": "https://en.wikipedia.org/wiki/Plateosaurus_engelhardti",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Plateosaurus+engelhardti",
+  "natgeo": ""
+ },
+ "archaeopteryx": {
+  "anh": [
+   {
+    "tep": "archaeopteryx.jpg",
+    "tac_gia": "clt74",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/380614773",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "archaeopteryx-2.jpg",
+    "tac_gia": "Dewald du Plessis (@dewald2)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/58857902",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "archaeopteryx-3.jpg",
+    "tac_gia": "wilderbombyx",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/463209320",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "archaeopteryx-4.jpg",
+    "tac_gia": "Emilio Rio (@erior)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/547810594",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Archaeopteryx_lithographica",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Archaeopteryx+lithographica"
+ },
+ "t-rex": {
+  "anh": [
+   {
+    "tep": "t-rex.jpg",
+    "tac_gia": "The Vertebrate Pokédex (@thevertebratepokedex)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/555421345",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "t-rex-2.jpg",
+    "tac_gia": "Ethan A. Teague (@ethanteaguester)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/577888834",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "t-rex-3.jpg",
+    "tac_gia": "Neil Gilham (@brownsbay)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/10350115",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "t-rex-4.jpg",
+    "tac_gia": "jpbuenorodrigues",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/263249196",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Tyrannosaurus_rex",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Tyrannosaurus+rex"
+ },
+ "paraceratherium": {
+  "anh": [],
+  "wiki": "https://en.wikipedia.org/wiki/Paraceratherium_transouralicum",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Paraceratherium+transouralicum",
+  "natgeo": ""
+ },
+ "gigantopithecus": {
+  "anh": [],
+  "wiki": "https://en.wikipedia.org/wiki/Gigantopithecus_blacki",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Gigantopithecus+blacki",
+  "natgeo": ""
+ },
+ "stegodon": {
+  "anh": [],
+  "wiki": "https://en.wikipedia.org/wiki/Stegodon_orientalis",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Stegodon+orientalis",
+  "natgeo": ""
+ },
+ "voi-ma-mut": {
+  "anh": [
+   {
+    "tep": "voi-ma-mut.jpg",
+    "tac_gia": "jpbuenorodrigues",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/263346181",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "voi-ma-mut-2.jpg",
+    "tac_gia": "The Vertebrate Pokédex (@thevertebratepokedex)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/616614985",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Mammuthus_primigenius",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Mammuthus+primigenius"
+ },
+ "anomalocaris": {
+  "anh": [
+   {
+    "tep": "anomalocaris.jpg",
+    "tac_gia": "Tom Lloyd Evans (@tomlloydevans)",
+    "giay_phep": "CC BY-SA",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://www.inaturalist.org/photos/115674319",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "anomalocaris-2.jpg",
+    "tac_gia": "James Telford (@jtelford)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/97189088",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "anomalocaris-3.jpg",
+    "tac_gia": "wilderbombyx",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/463203927",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "anomalocaris-4.jpg",
+    "tac_gia": "isjo",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/614101480",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Anomalocaris_canadensis",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Anomalocaris+canadensis",
+  "natgeo": ""
+ },
+ "ichthyostega": {
+  "anh": [],
+  "wiki": "https://en.wikipedia.org/wiki/Ichthyostega_stensioei",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Ichthyostega+stensioei",
+  "natgeo": ""
+ },
+ "mosasaurus": {
+  "anh": [],
+  "wiki": "https://en.wikipedia.org/wiki/Mosasaurus_hoffmannii",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Mosasaurus+hoffmannii"
+ },
+ "quetzalcoatlus": {
+  "anh": [
+   {
+    "tep": "quetzalcoatlus.jpg",
+    "tac_gia": "amphibians_are_cool",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/217998883",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "quetzalcoatlus-2.jpg",
+    "tac_gia": "Kaden Slone (@kaden_slone04)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/463354740",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "quetzalcoatlus-3.jpg",
+    "tac_gia": "Austin R. Kelly (@austinrkelly)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/130559244",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "quetzalcoatlus-4.jpg",
+    "tac_gia": "Shane S (@shane567)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/348323759",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Quetzalcoatlus_northropi",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Quetzalcoatlus+northropi",
+  "natgeo": ""
+ },
+ "titanoboa": {
+  "anh": [],
+  "wiki": "https://en.wikipedia.org/wiki/Titanoboa_cerrejonensis",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Titanoboa+cerrejonensis"
+ },
+ "megalodon": {
+  "anh": [
+   {
+    "tep": "megalodon.jpg",
+    "tac_gia": "The Vertebrate Pokédex (@thevertebratepokedex)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://www.inaturalist.org/photos/555362779",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "megalodon-2.jpg",
+    "tac_gia": "jpbuenorodrigues",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/263345825",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "megalodon-3.jpg",
+    "tac_gia": "Lloyd Esler (@lloyd_esler)",
+    "giay_phep": "CC BY-NC",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "trang": "https://www.inaturalist.org/photos/251907987",
+    "nguon": "iNaturalist"
+   },
+   {
+    "tep": "megalodon-4.jpg",
+    "tac_gia": "Bill Levine (@blevine)",
+    "giay_phep": "CC BY",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://www.inaturalist.org/photos/17635248",
+    "nguon": "iNaturalist"
+   }
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Otodus_megalodon",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Otodus+megalodon"
+ },
+ "glossopteris": {
+  "anh": [],
+  "wiki": "https://en.wikipedia.org/wiki/Glossopteris_browniana",
+  "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Glossopteris+browniana",
+  "natgeo": ""
  }
 }

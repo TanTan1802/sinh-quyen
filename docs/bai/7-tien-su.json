@@ -1,0 +1,611 @@
+{
+ "bo-ba-thuy": {
+  "tom_tat": "Bọ ba thuỳ khổng lồ của kỷ Cambri, có thể dài tới gần nửa mét.",
+  "muc": [
+   [
+    "Thời đại",
+    "Kỷ Cambri giữa, khoảng 500 triệu năm trước."
+   ],
+   [
+    "Hình dáng",
+    "Thân dẹt chia ba thuỳ dọc (một thuỳ giữa, hai thuỳ bên) và nhiều đốt; đầu hình bán nguyệt có gai má dài. Paradoxides là một trong những bọ ba thuỳ lớn nhất."
+   ],
+   [
+    "Lối sống",
+    "Bò trên đáy biển nông, ăn mùn bã hoặc săn những động vật nhỏ."
+   ],
+   [
+    "Hoá thạch",
+    "Tìm thấy nhiều ở Cộng hoà Séc, Scandinavia, Anh, Morocco và Newfoundland."
+   ],
+   [
+    "Ý nghĩa",
+    "Bọ ba thuỳ có mắt kép bằng tinh thể canxit, là một trong những đôi mắt phức tạp sớm nhất. Hoá thạch của chúng giúp xác định tuổi đất đá."
+   ],
+   [
+    "Kết thúc",
+    "Cả lớp bọ ba thuỳ biến mất trong đại tuyệt chủng cuối kỷ Permi, khoảng 252 triệu năm trước, sau gần 270 triệu năm tồn tại."
+   ]
+  ]
+ },
+ "anomalocaris": {
+  "tom_tat": "‘Tôm kỳ lạ’, kẻ săn mồi lớn nhất của biển Cambri.",
+  "muc": [
+   [
+    "Thời đại",
+    "Kỷ Cambri, khoảng 508 triệu năm trước."
+   ],
+   [
+    "Hình dáng",
+    "Dài tới khoảng 40 cm hoặc hơn; hai chi trước có gai dùng để bắt mồi, miệng tròn như lát dứa, hai bên thân có các thuỳ để bơi."
+   ],
+   [
+    "Lối sống",
+    "Bơi lượn và săn những động vật nhỏ, có lẽ cả động vật thân mềm."
+   ],
+   [
+    "Hoá thạch",
+    "Nổi tiếng nhất là ở đá phiến Burgess (Canada) và Trừng Giang (Vân Nam, Trung Quốc)."
+   ],
+   [
+    "Ý nghĩa",
+    "Là họ hàng xa của động vật chân khớp; giúp hiểu ‘vụ nổ kỷ Cambri’ khi các nhóm động vật lớn lần đầu xuất hiện."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Ban đầu các mảnh của nó bị nhầm là ba con vật khác nhau: chi trước tưởng là tôm, miệng tưởng là sứa, thân tưởng là hải miên."
+   ]
+  ]
+ },
+ "cooksonia": {
+  "tom_tat": "Một trong những cây có mạch đầu tiên trên cạn, chỉ cao vài centimet.",
+  "muc": [
+   [
+    "Thời đại",
+    "Kỷ Silur muộn đến đầu kỷ Devon, khoảng 430–400 triệu năm trước."
+   ],
+   [
+    "Hình dáng",
+    "Thân nhỏ phân nhánh đôi, không có lá, không có rễ thật; đầu mỗi nhánh mang túi bào tử."
+   ],
+   [
+    "Lối sống",
+    "Mọc ở vùng đất ẩm ven nước, sinh sản bằng bào tử."
+   ],
+   [
+    "Hoá thạch",
+    "Tìm thấy ở Wales, Anh, Ireland, Séc, Mỹ và nhiều nơi khác."
+   ],
+   [
+    "Ý nghĩa",
+    "Đánh dấu bước thực vật chinh phục đất liền: có mô dẫn nước giúp cây vươn lên khỏi mặt đất."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Chi này được đặt tên năm 1937 để vinh danh nhà thực vật học Úc Isabel Cookson, người đã thu thập nhiều mẫu hoá thạch thực vật cổ."
+   ]
+  ]
+ },
+ "dunkleosteus": {
+  "tom_tat": "Cá giáp khổng lồ kỷ Devon, hàm có lưỡi xương sắc như kéo.",
+  "muc": [
+   [
+    "Thời đại",
+    "Kỷ Devon muộn, khoảng 380–360 triệu năm trước."
+   ],
+   [
+    "Hình dáng",
+    "Đầu và ngực bọc giáp xương dày; không có răng thật mà có những tấm xương sắc tự mài nhọn. Các ước tính mới cho chiều dài khoảng 3–4 m."
+   ],
+   [
+    "Lối sống",
+    "Là kẻ săn mồi đầu bảng của biển Devon, ăn cá và cả cá giáp khác."
+   ],
+   [
+    "Hoá thạch",
+    "Nổi tiếng ở đá phiến Cleveland (Ohio, Mỹ) và Morocco."
+   ],
+   [
+    "Ý nghĩa",
+    "Thuộc nhóm cá da phiến (Placodermi), một trong những nhóm động vật có hàm đầu tiên."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Các tính toán cho thấy hàm của nó mở và đóng cực nhanh, đủ tạo lực hút kéo con mồi vào miệng."
+   ]
+  ]
+ },
+ "archaeopteris": {
+  "tom_tat": "Cây gỗ thật sự đầu tiên, tạo nên những khu rừng đầu tiên trên Trái Đất.",
+  "muc": [
+   [
+    "Thời đại",
+    "Kỷ Devon muộn, khoảng 385–360 triệu năm trước."
+   ],
+   [
+    "Hình dáng",
+    "Cây cao tới 20–30 m, thân gỗ giống cây lá kim nhưng có lá như dương xỉ và sinh sản bằng bào tử."
+   ],
+   [
+    "Lối sống",
+    "Mọc thành rừng ven sông, đồng bằng ngập nước."
+   ],
+   [
+    "Hoá thạch",
+    "Phân bố gần như toàn cầu thời đó; hoá thạch ở Bắc Mỹ, châu Âu, Morocco, Úc."
+   ],
+   [
+    "Ý nghĩa",
+    "Rễ sâu của rừng Archaeopteris làm thay đổi đất, thời tiết và lượng CO₂ trong khí quyển."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Có giả thuyết cho rằng sự bùng nổ rừng thời Devon làm trôi nhiều dinh dưỡng ra biển, góp phần gây ra đại tuyệt chủng cuối kỷ Devon."
+   ]
+  ]
+ },
+ "lepidodendron": {
+  "tom_tat": "‘Cây vảy’ khổng lồ của rừng than đá, họ hàng xa của thạch tùng ngày nay.",
+  "muc": [
+   [
+    "Thời đại",
+    "Kỷ Than đá, khoảng 360–300 triệu năm trước."
+   ],
+   [
+    "Hình dáng",
+    "Cây cao tới 30–40 m; thân phủ những vết sẹo lá hình thoi xếp xoắn như vảy rắn."
+   ],
+   [
+    "Lối sống",
+    "Mọc trong đầm lầy nhiệt đới, sinh sản bằng bào tử."
+   ],
+   [
+    "Hoá thạch",
+    "Rất phổ biến trong các mỏ than ở châu Âu, Bắc Mỹ, Trung Quốc."
+   ],
+   [
+    "Ý nghĩa",
+    "Xác cây vảy vùi lấp qua hàng triệu năm đã tạo thành một phần lớn than đá ngày nay."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Vỏ hoá thạch của cây vảy trông giống da bò sát đến mức hay bị người không chuyên nhầm là ‘da rắn khổng lồ hoá đá’."
+   ]
+  ]
+ },
+ "meganeura": {
+  "tom_tat": "Côn trùng bay lớn nhất từng biết đến, sải cánh khoảng 70 cm.",
+  "muc": [
+   [
+    "Thời đại",
+    "Kỷ Than đá muộn, khoảng 300 triệu năm trước."
+   ],
+   [
+    "Hình dáng",
+    "Giống chuồn chuồn nhưng lớn hơn nhiều, thuộc nhóm griffinfly (Meganisoptera)."
+   ],
+   [
+    "Lối sống",
+    "Săn côn trùng khác trên không, sống quanh rừng đầm lầy."
+   ],
+   [
+    "Hoá thạch",
+    "Tìm thấy ở Commentry (Pháp)."
+   ],
+   [
+    "Ý nghĩa",
+    "Kích thước khổng lồ thường được giải thích bằng nồng độ oxy cao trong khí quyển kỷ Than đá."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Côn trùng thở qua ống khí, không có phổi; khi oxy giảm, những côn trùng lớn như vậy không còn đủ khí để thở."
+   ]
+  ]
+ },
+ "dimetrodon": {
+  "tom_tat": "Động vật có ‘cánh buồm’ trên lưng, không phải khủng long mà là họ hàng xa của thú.",
+  "muc": [
+   [
+    "Thời đại",
+    "Kỷ Permi sớm, khoảng 295–272 triệu năm trước: sớm hơn khủng long hàng chục triệu năm."
+   ],
+   [
+    "Hình dáng",
+    "Dài 2–4 m; trên lưng có cánh buồm do các gai đốt sống kéo dài nối với nhau bằng da; hàm có răng to nhỏ khác nhau."
+   ],
+   [
+    "Lối sống",
+    "Kẻ săn mồi đầu bảng trên cạn, ăn cá, lưỡng cư và bò sát."
+   ],
+   [
+    "Hoá thạch",
+    "Chủ yếu ở Texas, Oklahoma (Mỹ) và Đức."
+   ],
+   [
+    "Ý nghĩa",
+    "Thuộc nhóm synapsid, cùng dòng với tổ tiên của động vật có vú."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Người ta từng cho rằng cánh buồm dùng để điều hoà nhiệt; ngày nay nhiều nhà khoa học nghiêng về vai trò thu hút bạn tình."
+   ]
+  ]
+ },
+ "glossopteris": {
+  "tom_tat": "Cây có lá hình lưỡi, bằng chứng đầu tiên cho thấy các lục địa từng nối liền.",
+  "muc": [
+   [
+    "Thời đại",
+    "Kỷ Permi, khoảng 299–252 triệu năm trước."
+   ],
+   [
+    "Hình dáng",
+    "Cây gỗ có lá hình lưỡi có gân lưới; sinh sản bằng hạt."
+   ],
+   [
+    "Lối sống",
+    "Mọc thành rừng ở vùng ôn đới lạnh của siêu lục địa Gondwana."
+   ],
+   [
+    "Hoá thạch",
+    "Ở Nam Mỹ, châu Phi, Ấn Độ, Úc và cả Nam Cực."
+   ],
+   [
+    "Ý nghĩa",
+    "Việc tìm thấy cùng một loài cây trên các lục địa nay cách xa nhau là chứng cứ quan trọng cho thuyết trôi dạt lục địa."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Đoàn thám hiểm của Robert Scott, tử nạn ở Nam Cực năm 1912, vẫn mang theo đến cùng những mẫu hoá thạch Glossopteris."
+   ]
+  ]
+ },
+ "plateosaurus": {
+  "tom_tat": "Một trong những khủng long ăn cỏ lớn đầu tiên, họ hàng sớm của khủng long cổ dài.",
+  "muc": [
+   [
+    "Thời đại",
+    "Kỷ Trias muộn, khoảng 214–204 triệu năm trước."
+   ],
+   [
+    "Hình dáng",
+    "Dài 5–10 m, cổ dài, đầu nhỏ; đi bằng hai chân sau, chi trước có ngón cái mang vuốt lớn."
+   ],
+   [
+    "Lối sống",
+    "Ăn cây cỏ, có thể đứng hai chân để với lá cao."
+   ],
+   [
+    "Hoá thạch",
+    "Rất nhiều bộ xương ở Đức, Thuỵ Sĩ và Pháp."
+   ],
+   [
+    "Ý nghĩa",
+    "Là đại diện của nhóm prosauropod, tiền thân của những khủng long khổng lồ như Brachiosaurus."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Nhiều bộ xương nằm cùng một chỗ vì con vật bị sa lầy trong bùn, giống như rơi vào bẫy."
+   ]
+  ]
+ },
+ "archaeopteryx": {
+  "tom_tat": "‘Chim thuỷ tổ’: mắt xích nổi tiếng giữa khủng long và chim.",
+  "muc": [
+   [
+    "Thời đại",
+    "Kỷ Jura muộn, khoảng 150 triệu năm trước."
+   ],
+   [
+    "Hình dáng",
+    "Cỡ con quạ; có lông vũ và cánh như chim, nhưng vẫn có răng, ngón tay có vuốt và đuôi xương dài như khủng long."
+   ],
+   [
+    "Lối sống",
+    "Sống trên các đảo nhỏ của vùng biển nông nhiệt đới châu Âu; có lẽ bay được quãng ngắn hoặc lượn."
+   ],
+   [
+    "Hoá thạch",
+    "Chỉ khoảng một tá mẫu vật, đều từ đá vôi mịn Solnhofen (Bavaria, Đức)."
+   ],
+   [
+    "Ý nghĩa",
+    "Được phát hiện năm 1861, chỉ hai năm sau khi Darwin xuất bản ‘Nguồn gốc các loài’, và trở thành bằng chứng mạnh cho thuyết tiến hoá."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Một số ảnh ở đây chụp mẫu vật mà Bảo tàng Field (Chicago) mua năm 2022, một trong những mẫu đầy đủ nhất."
+   ]
+  ]
+ },
+ "t-rex": {
+  "tom_tat": "Khủng long bạo chúa, một trong những loài thú săn mồi lớn nhất từng sống trên cạn.",
+  "muc": [
+   [
+    "Thời đại",
+    "Cuối kỷ Phấn trắng, khoảng 68–66 triệu năm trước."
+   ],
+   [
+    "Hình dáng",
+    "Dài khoảng 12 m, nặng khoảng 8 tấn; đầu to với răng hình chuối dài tới 30 cm (kể cả chân răng); tay ngắn có hai ngón."
+   ],
+   [
+    "Lối sống",
+    "Kẻ săn mồi và ăn xác; con mồi gồm Triceratops, Edmontosaurus. Lực cắn đủ nghiền xương."
+   ],
+   [
+    "Hoá thạch",
+    "Miền tây Bắc Mỹ (Montana, Nam Dakota, Wyoming...). Bộ xương ‘Sue’ ở Chicago là một trong những bộ đầy đủ nhất."
+   ],
+   [
+    "Ý nghĩa",
+    "Là một trong những loài khủng long cuối cùng trước khi tiểu hành tinh rơi xuống Chicxulub."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "T. rex sống gần thời của chúng ta hơn là gần thời của khủng long Stegosaurus."
+   ]
+  ]
+ },
+ "mosasaurus": {
+  "tom_tat": "Thương long, bò sát biển khổng lồ cuối kỷ Phấn trắng, họ hàng của thằn lằn và rắn.",
+  "muc": [
+   [
+    "Thời đại",
+    "Kỷ Phấn trắng muộn, khoảng 82–66 triệu năm trước."
+   ],
+   [
+    "Hình dáng",
+    "Dài tới khoảng 12–17 m; chân biến thành vây chèo, đuôi có thuỳ như đuôi cá mập, hàm đầy răng hình nón."
+   ],
+   [
+    "Lối sống",
+    "Kẻ săn mồi chóp của biển: cá, mực, rùa và cả bò sát biển khác."
+   ],
+   [
+    "Hoá thạch",
+    "Mẫu đầu tiên tìm thấy ở mỏ đá gần Maastricht (Hà Lan) vào thế kỷ 18."
+   ],
+   [
+    "Ý nghĩa",
+    "Là một trong những hoá thạch đầu tiên khiến người ta nhận ra các loài có thể tuyệt chủng."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Không phải khủng long: thương long gần với kỳ đà và rắn hơn."
+   ]
+  ]
+ },
+ "quetzalcoatlus": {
+  "tom_tat": "Thằn lằn bay khổng lồ, sải cánh ngang một chiếc máy bay nhỏ.",
+  "muc": [
+   [
+    "Thời đại",
+    "Cuối kỷ Phấn trắng, khoảng 68–66 triệu năm trước."
+   ],
+   [
+    "Hình dáng",
+    "Sải cánh khoảng 10–11 m, cổ rất dài, mỏ dài không răng; khi đứng dưới đất cao ngang một con hươu cao cổ."
+   ],
+   [
+    "Lối sống",
+    "Có lẽ đi bộ trên đồng bằng để bắt động vật nhỏ như cò; bay lượn đường dài nhờ luồng khí nóng."
+   ],
+   [
+    "Hoá thạch",
+    "Texas, Mỹ (Big Bend)."
+   ],
+   [
+    "Ý nghĩa",
+    "Là một trong những động vật bay lớn nhất từng biết đến; khiến các nhà khoa học suy nghĩ lại về giới hạn của việc bay."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Tên đặt theo vị thần rắn có lông Quetzalcoatl của người Aztec."
+   ]
+  ]
+ },
+ "paraceratherium": {
+  "tom_tat": "Tê giác không sừng khổng lồ, một trong những thú trên cạn lớn nhất từng sống.",
+  "muc": [
+   [
+    "Thời đại",
+    "Thế Oligocene, khoảng 34–23 triệu năm trước."
+   ],
+   [
+    "Hình dáng",
+    "Cao vai khoảng 4,5–5 m, nặng có thể hơn 15 tấn; cổ dài, chân dài, không có sừng."
+   ],
+   [
+    "Lối sống",
+    "Ăn lá trên cây cao như hươu cao cổ."
+   ],
+   [
+    "Hoá thạch",
+    "Trung Á: Mông Cổ, Kazakhstan, Pakistan, Trung Quốc."
+   ],
+   [
+    "Ý nghĩa",
+    "Cho thấy thú có vú đạt kích thước khổng lồ sau khi khủng long biến mất."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Chúng tôi chưa có ảnh tự do của mẫu vật Paraceratherium."
+   ]
+  ]
+ },
+ "gigantopithecus": {
+  "tom_tat": "Loài vượn lớn nhất từng sống, sống ở Nam Trung Quốc và có thể cả miền Bắc Việt Nam.",
+  "muc": [
+   [
+    "Thời đại",
+    "Khoảng 2 triệu đến 300 nghìn năm trước."
+   ],
+   [
+    "Hình dáng",
+    "Ước tính cao khoảng 3 m nếu đứng, nặng tới 200–300 kg. Họ hàng gần nhất còn sống là đười ươi."
+   ],
+   [
+    "Lối sống",
+    "Ăn thực vật: quả, lá, có lẽ cả tre."
+   ],
+   [
+    "Hoá thạch",
+    "Chỉ biết từ răng và vài xương hàm, chủ yếu ở hang động Quảng Tây (Trung Quốc). Ở Việt Nam, răng được báo cáo ở hang Thẩm Khuyên (Lạng Sơn)."
+   ],
+   [
+    "Ý nghĩa",
+    "Nghiên cứu năm 2024 cho rằng nó tuyệt chủng vì khí hậu thay đổi làm rừng thưa đi, quả ít hơn, trong khi loài này không thích nghi kịp."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Răng Gigantopithecus đầu tiên được nhà cổ sinh vật học von Koenigswald mua ở một hiệu thuốc Bắc ở Hồng Kông năm 1935, nơi chúng được bán như ‘răng rồng’."
+   ]
+  ]
+ },
+ "stegodon": {
+  "tom_tat": "Voi cổ có ngà rất dài, từng sống khắp châu Á, kể cả Việt Nam.",
+  "muc": [
+   [
+    "Thời đại",
+    "Từ khoảng 11 triệu năm trước đến cuối Pleistocene."
+   ],
+   [
+    "Hình dáng",
+    "Giống voi hiện đại; ngà dài, cong, hai ngà sát nhau đến mức vòi phải đặt sang một bên. Răng hàm có các gờ hình mái nhà."
+   ],
+   [
+    "Lối sống",
+    "Ăn lá, cỏ trong rừng và đồng cỏ."
+   ],
+   [
+    "Hoá thạch",
+    "Rất phổ biến ở Nam và Đông Nam Á; răng Stegodon đã được tìm thấy trong nhiều hang động ở miền Bắc Việt Nam."
+   ],
+   [
+    "Ý nghĩa",
+    "Sống cùng thời với người cổ; trên các đảo như Flores, Stegodon tiến hoá thành dạng voi lùn."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Chúng tôi chưa có ảnh tự do của mẫu vật Stegodon."
+   ]
+  ]
+ },
+ "voi-ma-mut": {
+  "tom_tat": "Voi ma mút lông xoăn của Kỷ băng hà, những con cuối cùng sống tới khoảng 4.000 năm trước.",
+  "muc": [
+   [
+    "Thời đại",
+    "Khoảng 700 nghìn đến 4 nghìn năm trước."
+   ],
+   [
+    "Hình dáng",
+    "Cỡ voi châu Phi; bộ lông dài dày, tai nhỏ, đuôi ngắn để giữ nhiệt; ngà dài, cong xoắn."
+   ],
+   [
+    "Lối sống",
+    "Gặm cỏ trên thảo nguyên lạnh ‘mammoth steppe’ từ châu Âu tới Bắc Mỹ."
+   ],
+   [
+    "Hoá thạch",
+    "Nhiều xác đông lạnh còn cả da, lông, thịt ở Siberia; hàng trăm ngàn ngà ma mút nằm trong băng vĩnh cửu."
+   ],
+   [
+    "Ý nghĩa",
+    "Bị con người săn bắt và khí hậu ấm lên khiến tuyệt chủng; quần thể cuối cùng trên đảo Wrangel tồn tại tới khi Kim tự tháp Ai Cập đã được xây."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Voi ma mút có họ hàng gần với voi châu Á hơn là với voi châu Phi."
+   ]
+  ]
+ },
+ "ichthyostega": {
+  "tom_tat": "Một trong những động vật bốn chân đầu tiên bò lên bờ.",
+  "muc": [
+   [
+    "Thời đại",
+    "Kỷ Devon muộn, khoảng 365 triệu năm trước."
+   ],
+   [
+    "Hình dáng",
+    "Dài khoảng 1–1,5 m; có bốn chân với bảy ngón ở chân sau, đuôi còn vây như cá."
+   ],
+   [
+    "Lối sống",
+    "Phần lớn sống trong nước nông và đầm lầy; có thể trườn lên bờ bằng chân trước."
+   ],
+   [
+    "Hoá thạch",
+    "Đông Greenland."
+   ],
+   [
+    "Ý nghĩa",
+    "Cho thấy bàn chân bốn chi tiến hoá từ vây cá khi động vật vẫn còn sống trong nước."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Những động vật bốn chân sớm nhất có nhiều hơn năm ngón: năm ngón chỉ trở thành ‘chuẩn’ về sau."
+   ]
+  ]
+ },
+ "titanoboa": {
+  "tom_tat": "Loài rắn lớn nhất từng biết đến, dài khoảng 13 m.",
+  "muc": [
+   [
+    "Thời đại",
+    "Thế Paleocene, khoảng 60–58 triệu năm trước, ngay sau khi khủng long tuyệt chủng."
+   ],
+   [
+    "Hình dáng",
+    "Dài khoảng 12–13 m, nặng hơn một tấn; họ hàng gần của trăn Nam Mỹ (boa)."
+   ],
+   [
+    "Lối sống",
+    "Sống trong rừng mưa và sông nước nóng ẩm, có lẽ ăn cá và cá sấu."
+   ],
+   [
+    "Hoá thạch",
+    "Mỏ than Cerrejón ở Colombia."
+   ],
+   [
+    "Ý nghĩa",
+    "Rắn là động vật biến nhiệt, nên kích thước khổng lồ của Titanoboa cho thấy khí hậu khi đó nóng hơn hiện nay."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Chúng tôi chưa có ảnh tự do của mẫu vật Titanoboa."
+   ]
+  ]
+ },
+ "megalodon": {
+  "tom_tat": "Cá mập khổng lồ thời tiền sử với hàm răng to bằng bàn tay.",
+  "muc": [
+   [
+    "Thời đại",
+    "Khoảng 23 đến 3,6 triệu năm trước."
+   ],
+   [
+    "Hình dáng",
+    "Chỉ biết từ răng và đốt sống; các ước tính chiều dài khoảng 15–20 m. Răng hình tam giác có răng cưa, dài tới hơn 17 cm."
+   ],
+   [
+    "Lối sống",
+    "Kẻ săn mồi chóp, ăn cá voi, hải cẩu, rùa biển."
+   ],
+   [
+    "Hoá thạch",
+    "Răng tìm thấy ở khắp các đại dương, từ Mỹ, Peru, Malta đến Úc, Nhật Bản."
+   ],
+   [
+    "Ý nghĩa",
+    "Là một trong những kẻ săn mồi lớn nhất từng sống; tuyệt chủng có thể do biển lạnh đi và cạnh tranh với cá mập trắng."
+   ],
+   [
+    "Có thể bạn chưa biết",
+    "Từ thời Trung cổ, răng megalodon bị coi là ‘lưỡi rắn hoá đá’ và được đeo làm bùa."
+   ]
+  ]
+ }
+}

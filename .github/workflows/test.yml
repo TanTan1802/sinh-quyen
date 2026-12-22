@@ -66,6 +66,8 @@ jobs:
           gleam run -- quan-the chuot-dong ran-rao luoi ngau-nhien dau=dong | grep "Nhiễu SINH RA xoắn ốc"
           gleam run -- quan-the chuot-dong ran-rao nguon-hut | grep "Phá 1 mảnh nguồn (ở rìa)         107 (−17%)"
           gleam run -- xem ho | grep "📷 ẢNH VÀ NGUỒN"
+          gleam run -- xem sao-la | grep "▸ Phân bố và sinh cảnh"
+          node scripts/tao_bai.mjs && git diff --exit-code src/sinh_quyen/du_lieu/bai_viet.gleam
       - name: Trang web tương tác (docs/web)
         run: |
           node scripts/xay_web.mjs

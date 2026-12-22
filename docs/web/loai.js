@@ -1,15 +1,19 @@
-// Thẻ "Các loài": ảnh thật của từng loài (Wikimedia Commons, giấy phép tự
-// do), lọc theo giới, mức đe dọa, tìm theo tên; bấm để xem hồ sơ và nguồn.
-// Dữ liệu là du_lieu.gleam và du_lieu/anh.gleam đã biên dịch.
+// Thẻ "Các loài": ảnh thật của từng loài (iNaturalist, Wikimedia Commons,
+// giấy phép Creative Commons), lọc theo giới, mức đe dọa, tìm theo tên; bấm
+// để xem bộ ảnh, bài viết chi tiết và nguồn. Dữ liệu là du_lieu.gleam,
+// du_lieu/anh.gleam và du_lieu/bai_viet.gleam đã biên dịch.
 import * as dl from "./js/sinh_quyen/sinh_quyen/du_lieu.mjs";
 import * as lo from "./js/sinh_quyen/sinh_quyen/loai.mjs";
 import * as anh from "./js/sinh_quyen/sinh_quyen/du_lieu/anh.mjs";
+import * as bv from "./js/sinh_quyen/sinh_quyen/du_lieu/bai_viet.mjs";
 import { esc } from "./ve.js";
 
 {
   const $ = (id) => document.getElementById(id);
   const ds = dl.tat_ca().toArray();
-  const theo_anh = Object.fromEntries(anh.tat_ca().toArray().map((a) => [a.ma, a]));
+  const theo_anh = Object.fromEntries(anh.tat_ca().toArray().map((a) => [a.ma, { ...a, anh: a.anh.toArray() }]));
+  const theo_bai = Object.fromEntries(bv.tat_ca().toArray().map((b) => [b.ma, b]));
+  const dd = (ma) => theo_anh[ma]?.anh[0];
   const ten = (ma) => ds.find((l) => l.ma === ma)?.ten ?? ma;
   const gioi = (l) => l.phan_loai.gioi.constructor.name; // DongVat | ThucVat | Nam
   const tt = (l) => l.tinh_trang.constructor.name;
@@ -30,17 +34,18 @@ import { esc } from "./ve.js";
     if (loc.gioi !== "tien-su" && loc.gioi !== "tat-ca" && !song(l)) return false;
     if (loc.muc === "de-doa" && !["CucKyNguyCap", "NguyCap", "SapNguyCap"].includes(tt(l))) return false;
     if (loc.muc === "dac-huu" && !l.dac_huu_vn) return false;
-    if (loc.muc === "co-anh" && !theo_anh[l.ma]?.tep) return false;
+    if (loc.muc === "co-anh" && !dd(l.ma)) return false;
     const q = loc.tu.trim().toLowerCase();
     if (q && !(`${l.ten} ${lo.ten_khoa_hoc(l)} ${l.ma} ${l.phan_loai.ho}`.toLowerCase().includes(q))) return false;
     return true;
   };
 
   function the(l) {
-    const a = theo_anh[l.ma];
+    const a = dd(l.ma);
     const [m] = MUC[tt(l)];
-    const hinh = a?.tep
-      ? `<img src="${GOC}${esc(a.tep)}" alt="${esc(l.ten)}" loading="lazy" decoding="async">`
+    const so = theo_anh[l.ma]?.anh.length ?? 0;
+    const hinh = a
+      ? `<img src="${GOC}${esc(a.tep)}" alt="${esc(l.ten)}" loading="lazy" decoding="async">${so > 1 ? `<span class="so-anh" title="${so} ảnh">▦ ${so}</span>` : ""}`
       : `<span class="khong-anh" aria-hidden="true">${BIEU[gioi(l)]}</span>`;
     return `<button type="button" class="the-loai" data-ma="${esc(l.ma)}">
       <span class="khung-anh">${hinh}<span class="muc muc-${m === "?" ? "x" : m}" title="${esc(MUC[tt(l)][1])}">${m}</span></span>
@@ -51,7 +56,7 @@ import { esc } from "./ve.js";
   function ve() {
     const hien = ds.filter(hop);
     $("lo-luoi").innerHTML = hien.map(the).join("") || `<p class="ghi-nho">Không có loài nào khớp bộ lọc.</p>`;
-    $("lo-dem").textContent = `${hien.length} / ${ds.length} loài · ${hien.filter((l) => theo_anh[l.ma]?.tep).length} có ảnh`;
+    $("lo-dem").textContent = `${hien.length} / ${ds.length} loài · ${hien.filter((l) => dd(l.ma)).length} có ảnh`;
   }
 
   const dlg = $("lo-hop");
@@ -68,21 +73,39 @@ import { esc } from "./ve.js";
       a.wiki_vi && `<a href="${esc(a.wiki_vi)}" target="_blank" rel="noopener">Wikipedia tiếng Việt</a>`,
       a.natgeo && `<a href="${esc(a.natgeo)}" target="_blank" rel="noopener">National Geographic</a>`,
     ].filter(Boolean).join(" · ");
+    const tam = a.anh ?? [];
+    const b = theo_bai[ma];
+    const ghi_anh = (t) =>
+      `Ảnh: ${esc(t.tac_gia)} · ${t.link_giay_phep ? `<a href="${esc(t.link_giay_phep)}" target="_blank" rel="noopener">${esc(t.giay_phep)}</a>` : esc(t.giay_phep)}` +
+      ` · <a href="${esc(t.trang)}" target="_blank" rel="noopener">${esc(t.nguon)}</a>`;
     $("lo-noi-dung").innerHTML = `
-      ${a.tep ? `<img class="anh-lon" src="${GOC}${esc(a.tep)}" alt="${esc(l.ten)}">` : `<div class="anh-lon khong-anh">${BIEU[gioi(l)]}</div>`}
+      <div class="bo-anh">
+        ${tam.length ? `<img class="anh-lon" id="lo-anh" src="${GOC}${esc(tam[0].tep)}" alt="${esc(l.ten)}">` : `<div class="anh-lon khong-anh">${BIEU[gioi(l)]}</div>`}
+        ${tam.length > 1 ? `<div class="anh-nho" role="group" aria-label="Chọn ảnh">${tam.map((t, i) =>
+          `<button type="button" data-i="${i}" aria-pressed="${i === 0}" aria-label="Ảnh ${i + 1}"><img src="${GOC}${esc(t.tep)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+        <p class="ghi-anh" id="lo-ghi-anh">${tam.length ? ghi_anh(tam[0]) : "Chưa tìm được ảnh có giấy phép mở cho loài này."}</p>
+      </div>
       <div class="hs">
         <h2 id="lo-tieu-de">${esc(l.ten)}</h2>
         <p class="kh"><i>${esc(lo.ten_khoa_hoc(l))}</i> · ${esc(p.lop)} · họ ${esc(p.ho)}</p>
         <p><span class="muc muc-${m === "?" ? "x" : m}">${m}</span> ${esc(muc)}${l.dac_huu_vn ? " · ★ đặc hữu Việt Nam" : ""}</p>
+        ${b ? `<p class="tom">${esc(b.tom_tat)}</p>` : ""}
         ${an.length ? `<p><b>Ăn:</b> ${an.map((x) => esc(ten(x))).join(", ")}</p>` : ""}
-        ${ghi ? `<p>${esc(ghi)}</p>` : ""}
+        ${ghi ? `<p>💡 ${esc(ghi)}</p>` : ""}
+        ${b ? `<div class="bai">${b.muc.toArray().map(([t, n]) => `<h3>${esc(t)}</h3><p>${esc(n)}</p>`).join("")}</div>` : ""}
         ${lien ? `<p><b>Đọc thêm:</b> ${lien}</p>` : ""}
-        <p class="ghi-anh">${a.tep
-          ? `Ảnh: ${esc(a.tac_gia)} · ${a.link_giay_phep ? `<a href="${esc(a.link_giay_phep)}" target="_blank" rel="noopener">${esc(a.giay_phep)}</a>` : esc(a.giay_phep)} · <a href="${esc(a.trang_anh)}" target="_blank" rel="noopener">Wikimedia Commons</a>`
-          : "Chưa tìm được ảnh có giấy phép tự do cho loài này."}</p>
         <p class="ghi-anh">Dòng lệnh: <code>gleam run -- xem ${esc(l.ma)}</code></p>
       </div>`;
+    for (const nut of $("lo-noi-dung").querySelectorAll(".anh-nho button")) {
+      nut.addEventListener("click", () => {
+        const t = tam[+nut.dataset.i];
+        $("lo-anh").src = GOC + t.tep;
+        $("lo-ghi-anh").innerHTML = ghi_anh(t);
+        for (const c of $("lo-noi-dung").querySelectorAll(".anh-nho button")) c.setAttribute("aria-pressed", String(c === nut));
+      });
+    }
     dlg.showModal();
+    dlg.scrollTop = 0;
   }
   $("lo-luoi").addEventListener("click", (e) => {
     const b = e.target.closest(".the-loai");
@@ -103,8 +126,8 @@ import { esc } from "./ve.js";
 
   // Số ở đầu trang.
   const sng = ds.filter(song);
-  $("lo-so-anh").textContent = ds.filter((l) => theo_anh[l.ma]?.tep).length;
-  $("lo-so-anh-ghi").textContent = `trên ${ds.length} loài, giấy phép tự do`;
+  $("lo-so-anh").textContent = ds.filter((l) => dd(l.ma)).length;
+  $("lo-so-anh-ghi").textContent = `${Object.values(theo_anh).reduce((s, a) => s + a.anh.length, 0)} ảnh · ${ds.length} bài viết`;
   $("lo-so-cr").textContent = sng.filter((l) => tt(l) === "CucKyNguyCap").length;
   $("lo-so-dh").textContent = sng.filter((l) => l.dac_huu_vn).length;
   $("lo-so-ts").textContent = ds.filter((l) => !song(l)).length;

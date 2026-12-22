@@ -13,6 +13,7 @@ import sinh_quyen/cong_sinh as cs
 import sinh_quyen/dia_chat
 import sinh_quyen/du_lieu
 import sinh_quyen/du_lieu/anh
+import sinh_quyen/du_lieu/bai_viet
 import sinh_quyen/gillespie as gil
 import sinh_quyen/gillespie_san_moi as gsm
 import sinh_quyen/hien_thi
@@ -1947,24 +1948,58 @@ pub fn nguon_hut_cli_test() {
 
 pub fn anh_nguon_test() {
   let ds = du_lieu.tat_ca()
-  // Mỗi mục ảnh ứng với một loài có thật, và ảnh nào cũng có tác giả, giấy
-  // phép tự do, trang gốc (điều kiện của CC BY / CC BY-SA).
+  // Mỗi loài có một mục ảnh; ảnh nào cũng có tác giả, giấy phép Creative
+  // Commons và trang gốc (điều kiện của các giấy phép CC BY).
+  assert list.length(anh.tat_ca()) == list.length(ds)
   list.each(anh.tat_ca(), fn(a) {
     assert list.any(ds, fn(l) { l.ma == a.ma })
-    case a.tep {
-      "" -> Nil
-      tep -> {
-        assert tep == a.ma <> ".jpg"
-        assert a.tac_gia != ""
-        assert string.starts_with(a.trang_anh, "https://commons.wikimedia.org/")
-        let gp = string.lowercase(a.giay_phep)
-        assert string.starts_with(gp, "cc")
-          || string.contains(gp, "public domain")
-          || string.starts_with(gp, "pd")
+    assert string.starts_with(a.wiki, "https://en.wikipedia.org/wiki/")
+    list.index_map(a.anh, fn(t, i) {
+      let tep = case i {
+        0 -> a.ma <> ".jpg"
+        _ -> a.ma <> "-" <> int.to_string(i + 1) <> ".jpg"
       }
-    }
+      assert t.tep == tep
+      assert t.tac_gia != ""
+      assert string.starts_with(t.trang, "https://www.inaturalist.org/photos/")
+        || string.starts_with(t.trang, "https://commons.wikimedia.org/")
+      assert list.contains(
+        [
+          "CC0", "CC BY", "CC BY-SA", "CC BY-NC", "CC BY-NC-SA", "CC BY 4.0",
+          "CC BY-SA 4.0",
+        ],
+        t.giay_phep,
+      )
+    })
   })
+  // Hầu hết loài còn sống có ít nhất một ảnh thật.
+  let co_anh =
+    list.count(ds, fn(l) {
+      loai.dang_song(l) && anh.dai_dien(l.ma) != Error(Nil)
+    })
+  assert co_anh >= 90
   let ra = sinh_quyen.chay(["xem", "ho"])
   assert string.contains(ra, "📷 ẢNH VÀ NGUỒN")
   assert string.contains(ra, "docs/anh/ho.jpg")
+}
+
+pub fn bai_viet_test() {
+  // Loài nào cũng có bài viết, mỗi bài ít nhất 5 mục có nội dung.
+  let ds = du_lieu.tat_ca()
+  assert list.length(bai_viet.tat_ca()) == list.length(ds)
+  list.each(ds, fn(l) {
+    let assert Ok(b) = bai_viet.cua(l.ma)
+    assert b.tom_tat != ""
+    assert list.length(b.muc) >= 5
+    list.each(b.muc, fn(m) {
+      assert m.0 != ""
+      assert string.length(m.1) >= 15
+    })
+  })
+  let ra = sinh_quyen.chay(["xem", "sao-la"])
+  assert string.contains(ra, "📖 BÀI VIẾT")
+  assert string.contains(ra, "▸ Phân bố và sinh cảnh")
+  // Ngắt dòng theo từ, mỗi dòng không quá độ rộng cho trước, kèm lề.
+  assert sinh_quyen.ngat("một hai ba bốn năm", 7, "> ")
+    == ["> một hai", "> ba bốn", "> năm"]
 }
