@@ -95,7 +95,7 @@ export function tat_ca() {
         ],
         [
           "Có thể bạn chưa biết",
-          "Một số ảnh ở đây chụp mẫu vật mà Bảo tàng Field (Chicago) mua năm 2022, một trong những mẫu đầy đủ nhất.",
+          "Tới nay mới tìm được khoảng một tá mẫu hoá thạch Archaeopteryx, tất cả đều từ đá vôi Solnhofen ở miền nam nước Đức, nơi lớp bùn đáy phá mịn giữ lại cả dấu lông vũ.",
         ],
       ]),
     ),
@@ -269,7 +269,7 @@ export function tat_ca() {
         ],
         [
           "Sinh sản",
-          "Sinh sản rất chậm: mang thai khoảng 13 tháng, mỗi lần một con, cách nhau nhiều năm. Bò biển có thể sống trên 70 năm.",
+          "Sinh sản rất chậm: mang thai khoảng 13 tháng, mỗi lần một con, cách nhau nhiều năm. Bò biển có thể sống tới khoảng 70 năm.",
         ],
         [
           "Vai trò sinh thái",
@@ -444,7 +444,7 @@ export function tat_ca() {
       toList([
         [
           "Nhận dạng",
-          "Có thể dài 12–18 m. Lưng xám xanh với chấm trắng và vạch như bàn cờ; miệng rộng ở đầu mõm.",
+          "Thường dài 8–12 m, cá thể lớn nhất được ghi nhận khoảng 18 m. Lưng xám xanh với chấm trắng và vạch như bàn cờ; miệng rộng ở đầu mõm.",
         ],
         [
           "Phân bố và sinh cảnh",
@@ -1865,7 +1865,7 @@ export function tat_ca() {
         ],
         [
           "Mối đe doạ và bảo tồn",
-          "Mẫu vật đầu tiên đưa về Pháp năm 1922; mọi cây ngoài tự nhiên bị săn hái gần hết, mãi đến đầu thập niên 1990 mới được tìm thấy lại. Nay được nhân giống rộng rãi bằng nuôi cấy mô.",
+          "Cây được đưa về Pháp từ đầu thế kỷ 20 và được mô tả khoa học năm 1924; mọi cây ngoài tự nhiên bị săn hái gần hết, mãi đến đầu thập niên 1990 mới được tìm thấy lại. Nay được nhân giống rộng rãi bằng nuôi cấy mô.",
         ],
         [
           "Có thể bạn chưa biết",
@@ -2536,7 +2536,7 @@ export function tat_ca() {
       toList([
         [
           "Nhận dạng",
-          "Có thể dài trên 4–5 m; màu ô liu đến nâu với những vòng nhạt. Khi bị đe doạ, dựng phần trước thân cao tới ngang ngực người và bạnh cổ hẹp.",
+          "Thường dài 3–4 m, cá thể lớn nhất hơn 5 m; màu ô liu đến nâu với những vòng nhạt. Khi bị đe doạ, dựng phần trước thân cao tới ngang ngực người và bạnh cổ hẹp.",
         ],
         [
           "Phân bố và sinh cảnh",
