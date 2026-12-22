@@ -59,8 +59,17 @@ import { esc } from "./ve.js";
       <i>${esc(lo.ten_khoa_hoc(l))}</i></button>`;
   }
 
+  // Sắp xếp: thứ tự dữ liệu (theo nhóm), tên A–Z, mức đe doạ, hoặc cổ xưa nhất.
+  const BAC = ["CucKyNguyCap", "NguyCap", "SapNguyCap", "GanBiDeDoa", "ThieuDuLieu", "ChuaXacMinh", "ItQuanTam", "TuyetChung"];
+  const sap = (xs) => {
+    const k = $("lo-sap").value;
+    if (k === "ten") return [...xs].sort((a, b) => a.ten.localeCompare(b.ten, "vi"));
+    if (k === "de-doa") return [...xs].sort((a, b) => BAC.indexOf(tt(a)) - BAC.indexOf(tt(b)));
+    if (k === "co") return [...xs].sort((a, b) => dc.khoang(b)[0] - dc.khoang(a)[0]);
+    return xs;
+  };
   function ve() {
-    const hien = ds.filter(hop);
+    const hien = sap(ds.filter(hop));
     $("lo-luoi").innerHTML = hien.map(the).join("") || `<p class="ghi-nho">Không có loài nào khớp bộ lọc.</p>`;
     $("lo-dem").textContent = `${hien.length} / ${ds.length} loài · ${hien.filter((l) => dd(l.ma)).length} có ảnh`;
   }
@@ -166,6 +175,7 @@ import { esc } from "./ve.js";
     });
   }
   $("lo-muc").addEventListener("change", (e) => { loc.muc = e.target.value; ve(); });
+  $("lo-sap").addEventListener("change", ve);
   $("lo-tim").addEventListener("input", (e) => { loc.tu = e.target.value; ve(); });
 
   // Số ở đầu trang.
