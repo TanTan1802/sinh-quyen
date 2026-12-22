@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quần thể nhỏ và may rủi</title>
-<meta name="claude:search" content="Trình mô phỏng tương tác quần thể động vật nhỏ bằng thuật toán Gillespie: kéo thanh trượt số cá thể, tốc độ sinh, tốc độ chết, biến động môi trường và thảm họa để xem các quỹ đạo ngẫu nhiên, xác suất tuyệt chủng và quần thể tối thiểu để tồn tại (MVP). Nền xanh rừng thẫm, biểu đồ đường và cột có chú thích khi rê chuột. Còn gọi là phân tích khả năng tồn tại của quần thể (PVA), mô hình sinh – tử ngẫu nhiên.">
+<meta name="claude:search" content="Trình mô phỏng tương tác quần thể động vật nhỏ bằng thuật toán Gillespie: kéo thanh trượt số cá thể, tốc độ sinh, tốc độ chết, biến động môi trường và thảm họa để xem các quỹ đạo ngẫu nhiên, xác suất tuyệt chủng và quần thể tối thiểu để tồn tại (MVP). Nền xanh rừng thẫm, biểu đồ đường và cột có chú thích khi rê chuột. Thẻ thứ hai: cặp mồi – kẻ săn Lotka–Volterra ngẫu nhiên (chuột đồng và rắn ráo, hươu sao và hổ), mặt phẳng pha, năm mất loài, quét quy mô quần thể có và không có sức chứa. Còn gọi là phân tích khả năng tồn tại của quần thể (PVA), mô hình sinh – tử ngẫu nhiên.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -80,6 +80,11 @@ svg.bd text{fill:var(--ink2);font-size:12px;font-family:inherit}
 .tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--vien);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.45;box-shadow:0 4px 16px rgb(0 0 0 / .12);white-space:nowrap;display:none;z-index:2}
 .tip b{font-variant-numeric:tabular-nums}
 .duoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px;margin-top:24px}
+.rong{grid-column:1/-1}
+.ghi-nho{font-size:13px;color:var(--ink2);margin:-8px 0 14px}
+.the-tab{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.the-tab button{background:transparent;color:#d4e6da;border-color:#2c5a45}
+.the-tab button[aria-selected=true]{background:#f1f6f2;color:var(--rung);border-color:#f1f6f2;font-weight:600}
 .tien-do{font-size:13px;color:var(--ink2);min-height:20px}
 .giai{background:var(--panel)}
 .ba{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px}
@@ -106,6 +111,11 @@ footer p{margin:0 0 6px;max-width:80ch}
 <header class="band">
   <div class="wrap">
     <p class="nguon"><a href="https://github.com/TanTan1802/sinh-quyen">Sinh Quyển</a> · mô phỏng Gillespie viết bằng Gleam, chạy ngay trong trình duyệt</p>
+    <nav class="the-tab" role="tablist" aria-label="Chọn mô phỏng">
+      <button type="button" role="tab" id="tab-1" aria-controls="trang-1" aria-selected="true">🎲 Một quần thể</button>
+      <button type="button" role="tab" id="tab-2" aria-controls="trang-2" aria-selected="false">🐇🐍 Mồi – kẻ săn</button>
+    </nav>
+    <div id="dau-1">
     <h1 id="tieu-de">Quần thể nhỏ và may rủi</h1>
     <p class="lede">Mô hình tất định nói một quần thể ở sức chứa sẽ sống mãi. Nhưng mỗi lần sinh, mỗi cái chết là một sự kiện ngẫu nhiên, và một chuỗi xui đủ dài sẽ đưa quần thể về 0, nơi không có đường quay lại. Kéo các thanh trượt để xem khi nào điều đó xảy ra.</p>
     <div class="so" aria-live="polite">
@@ -114,9 +124,21 @@ footer p{margin:0 0 6px;max-width:80ch}
       <div><b id="so-mvp">—</b><span>quần thể tối thiểu (MVP)</span><small>P(còn sống) ≥ 95% với thiết lập này</small></div>
       <div><b id="so-t">—</b><span>thời gian trung bình tới tuyệt chủng</span><small id="so-t-ghi">&nbsp;</small></div>
     </div>
+    </div>
+    <div id="dau-2" hidden>
+      <h1>Chu kỳ sống mãi, trên giấy</h1>
+      <p class="lede">Lotka–Volterra nói chuột và rắn dao động mãi, không loài nào chạm 0. Nhưng mỗi lần sinh, mỗi lần bị ăn là một sự kiện ngẫu nhiên. Chu kỳ rộng dần cho tới khi đáy của nó chạm trục, và một loài biến mất. Câu hỏi chỉ còn là bao lâu.</p>
+      <div class="so" aria-live="polite">
+        <div><b class="nong" id="m-ty-le">—</b><span id="m-nhan-ty-le">mất ít nhất một loài</span><small id="m-ci">&nbsp;</small></div>
+        <div><b id="m-trung-vi">—</b><span>trung vị năm mất loài đầu tiên</span><small id="m-som">&nbsp;</small></div>
+        <div><b id="m-ai">—</b><span>con mồi mất trước</span><small id="m-ai-ghi">&nbsp;</small></div>
+        <div><b id="m-chu-ky">—</b><span id="m-chu-ky-nhan">chu kỳ tất định</span><small id="m-chu-ky-ghi">&nbsp;</small></div>
+      </div>
+    </div>
   </div>
 </header>
 
+<div id="trang-1" role="tabpanel" aria-labelledby="tab-1">
 <main class="band">
   <div class="wrap">
     <div class="luoi-chinh">
@@ -210,13 +232,108 @@ footer p{margin:0 0 6px;max-width:80ch}
   </div>
 </section>
 
+</div>
+
+<div id="trang-2" role="tabpanel" aria-labelledby="tab-2" hidden>
+<main class="band">
+  <div class="wrap">
+    <div class="luoi-chinh">
+      <aside aria-label="Thiết lập mồi – kẻ săn">
+        <h2>Thiết lập</h2>
+        <div class="dk">
+          <label for="m-cap">Cặp mồi – kẻ săn</label>
+          <select id="m-cap"></select>
+        </div>
+        <div class="dk"><div class="hang"><label for="m-om">Quy mô Ω (cá thể / đơn vị mật độ)</label><output id="m-om-ra"></output></div><input type="range" id="m-om" min="0" max="7" step="1"></div>
+        <p class="ghi-nho" id="m-n0">&nbsp;</p>
+        <div class="dk"><label class="hop"><input type="checkbox" id="m-co-k"> Con mồi có sức chứa K</label><div class="hang"><label for="m-k">Sức chứa K (mật độ)</label><output id="m-k-ra"></output></div><input type="range" id="m-k" min="0" max="100" step="1"></div>
+        <div class="dk"><div class="hang"><label for="m-h">Thời gian xử lý h (Holling II)</label><output id="m-h-ra"></output></div><input type="range" id="m-h" min="0" max="0.5" step="0.01"></div>
+        <div class="dk"><div class="hang"><label for="m-alpha">Tốc độ sinh của mồi α</label><output id="m-alpha-ra"></output></div><input type="range" id="m-alpha" min="0.1" max="3" step="0.05"></div>
+        <div class="dk"><div class="hang"><label for="m-beta">Hiệu quả săn β</label><output id="m-beta-ra"></output></div><input type="range" id="m-beta" min="0.01" max="0.3" step="0.005"></div>
+        <div class="dk"><div class="hang"><label for="m-delta">Hiệu suất chuyển hóa δ</label><output id="m-delta-ra"></output></div><input type="range" id="m-delta" min="0.001" max="0.05" step="0.001"></div>
+        <div class="dk"><div class="hang"><label for="m-gamma">Tỉ lệ chết của kẻ săn γ</label><output id="m-gamma-ra"></output></div><input type="range" id="m-gamma" min="0.05" max="2" step="0.05"></div>
+        <div class="dk">
+          <label for="m-hat">Hạt giống ngẫu nhiên</label>
+          <div class="gop"><input type="number" id="m-hat" min="0" max="999999999" step="1"><button type="button" id="m-hat-moi">Hạt mới</button></div>
+        </div>
+        <div class="nut"><button type="button" id="m-hoan-tac" disabled>Hoàn tác</button><button type="button" id="m-dat-lai">Đặt lại cặp này</button></div>
+      </aside>
+
+      <div class="cot-phai">
+        <section class="the" aria-labelledby="mt1">
+          <h2 id="mt1">Một quỹ đạo ngẫu nhiên, trọn đời</h2>
+          <p class="ghi" id="mg1">&nbsp;</p>
+          <div class="chu-giai" id="mcg1"></div>
+          <svg class="bd" id="mbd1" role="img" aria-labelledby="mt1"></svg>
+          <div class="tip" id="mtip1"></div>
+        </section>
+        <div class="duoi">
+          <section class="the" aria-labelledby="mt2">
+            <h2 id="mt2">Mặt phẳng pha</h2>
+            <p class="ghi">Chu kỳ tất định khép kín; quỹ đạo ngẫu nhiên ở trên lang thang ra ngoài</p>
+            <div class="chu-giai" id="mcg2"></div>
+            <svg class="bd" id="mbd2" role="img" aria-labelledby="mt2"></svg>
+          </section>
+          <section class="the" aria-labelledby="mt3">
+            <h2 id="mt3">Năm mất loài đầu tiên</h2>
+            <p class="ghi" id="mg3">&nbsp;</p>
+            <svg class="bd" id="mbd3" role="img" aria-labelledby="mt3"></svg>
+            <div class="tip" id="mtip3"></div>
+          </section>
+          <section class="the rong" aria-labelledby="mt4">
+            <h2 id="mt4">Càng đông càng lâu, nhưng nhanh cỡ nào?</h2>
+            <p class="ghi" id="mg4">&nbsp;</p>
+            <div class="chu-giai" id="mcg4"></div>
+            <svg class="bd" id="mbd4" role="img" aria-labelledby="mt4"></svg>
+            <div class="tip" id="mtip4"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+    <details>
+      <summary>Bảng số liệu</summary>
+      <div class="scroll" id="m-bang"></div>
+    </details>
+  </div>
+</main>
+
+<section class="band giai" aria-labelledby="mt5">
+  <div class="wrap">
+    <h2 id="mt5" style="font-size:24px;margin:0 0 18px">Vì sao chu kỳ sống mãi lại không sống mãi</h2>
+    <div class="ba">
+      <div><span class="muc" style="width:40%"></span><h3>Chu kỳ trung tính</h3><p>Lotka–Volterra cổ điển có vô số chu kỳ lồng nhau, mỗi chu kỳ ứng với một giá trị của đại lượng bảo toàn V. Không chu kỳ nào hút các chu kỳ khác. Mỗi sự kiện ngẫu nhiên đẩy quỹ đạo sang chu kỳ bên cạnh, và V đi lang thang như bước ngẫu nhiên cho tới khi chu kỳ chạm trục. Thời gian chờ chỉ tăng gần tỉ lệ thuận với quy mô (Parker &amp; Kamenev 2009).</p></div>
+      <div><span class="muc" style="width:100%"></span><h3>Cân bằng hút</h3><p>Sức chứa K biến các chu kỳ thành một điểm cân bằng: mỗi lần bị đẩy ra, quỹ đạo lại xoắn về. Thời gian chờ tăng theo hàm mũ của quy mô. Bật "Con mồi có sức chứa K" rồi tăng Ω để thấy đường quét vọt lên.</p></div>
+      <div><span class="muc" style="width:70%"></span><h3>Ai mất trước?</h3><p>Không có K: thường là con mồi, vì ở đáy chu kỳ chỉ còn vài con mồi giữa nhiều kẻ săn vừa ăn no. Thí nghiệm ve của Huffaker (1958) chỉ giữ được dao động khi chia môi trường thành nhiều mảnh cho mồi trốn. Có K: thường là kẻ săn, loài ít cá thể hơn. Các đảo nhỏ của hồ Guri mất kẻ săn trước tiên (Terborgh và cộng sự 2001).</p></div>
+    </div>
+    <div class="ba" style="margin-top:28px">
+      <div>
+        <h3>Bốn sự kiện (x = X/Ω, y = Y/Ω)</h3>
+        <ol class="buoc">
+          <li>Mồi sinh: tốc độ Ω·α·x.</li>
+          <li>Mồi chết (chật chội, bị ăn): Ω·(α·x²/K + β·f(x)·y).</li>
+          <li>Kẻ săn sinh: Ω·δ·f(x)·y, với f(x) = x/(1 + β·h·x).</li>
+          <li>Kẻ săn chết: Ω·γ·y.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Chạy đúng mô phỏng này trên dòng lệnh</h3>
+        <p style="color:var(--ink2);margin:0">Trang gọi thẳng <code>gillespie_san_moi.gleam</code> đã biên dịch. Cùng hạt giống thì số lần mất loài trùng với lệnh:</p>
+        <div class="lenh"><pre><code id="m-lenh"></code></pre><button type="button" id="m-sao-chep">Sao chép</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
 <footer class="band">
   <div class="wrap">
     <p>Tham số sinh – tử dùng chung cho mọi loài, chỉ để minh họa, không phải số đo của loài thật. N₀ theo loài là ngưỡng phân hạng tiêu chí D của IUCN (CR &lt; 50, EN &lt; 250, VU &lt; 1000 cá thể trưởng thành), không phải số đếm thực tế.</p>
-    <p>Mã nguồn: <a href="https://github.com/TanTan1802/sinh-quyen">github.com/TanTan1802/sinh-quyen</a> (<code>src/sinh_quyen/gillespie.gleam</code>, <code>docs/web</code>).</p>
+    <p>Tham số mồi – kẻ săn là các kịch bản minh họa của lệnh <code>quan-the</code>, chọn để thấy rõ dao động, không phải số đo thực địa.</p>
+    <p>Mã nguồn: <a href="https://github.com/TanTan1802/sinh-quyen">github.com/TanTan1802/sinh-quyen</a> (<code>src/sinh_quyen/gillespie.gleam</code>, <code>gillespie_san_moi.gleam</code>, <code>docs/web</code>).</p>
   </div>
 </footer>
 
 <script type="module" src="app.js"></script>
+<script type="module" src="moi_san.js"></script>
 </body>
 </html>

@@ -3,6 +3,9 @@
 import * as fs from "node:fs";
 import * as g from "../docs/web/js/sinh_quyen/sinh_quyen/gillespie.mjs";
 import * as ns from "../docs/web/js/sinh_quyen/sinh_quyen/ngau_so.mjs";
+import * as gsm from "../docs/web/js/sinh_quyen/sinh_quyen/gillespie_san_moi.mjs";
+import * as qt from "../docs/web/js/sinh_quyen/sinh_quyen/quan_the.mjs";
+import { None } from "../docs/web/js/gleam_stdlib/gleam/option.mjs";
 
 const p = new g.ThamSo(0.2, 0.12, 20, 0, 0.05, 0.5);
 const tk = g.nhieu_lan(p, 20, 100, 500, ns.tach(ns.tao(1), 1));
@@ -10,4 +13,10 @@ if (tk.so_tuyet_chung !== 228) throw new Error(`Mong đợi 228, được ${tk.s
 for (const tep of fs.readdirSync("docs/web/js", { recursive: true }))
   if (String(tep).endsWith(".mjs") && /from "node:/.test(fs.readFileSync("docs/web/js/" + tep, "utf8")))
     throw new Error(`${tep} dùng module của Node`);
+// Mồi – kẻ săn: như `quan-the chuot-dong ran-rao ngau-nhien` (139 / 61).
+const pq = new qt.ThamSo(1.0, 0.1, 0.02, 0.5, new None(), 0, 0, 0, 0, false);
+const sm = gsm.nhieu_lan(pq, 1, 40, 8, 400, 200, ns.tach(ns.tao(1), 1));
+const [m, s] = [sm.moi_truoc.toArray().length, sm.san_truoc.toArray().length];
+if (m !== 139 || s !== 61) throw new Error(`Mồi – kẻ săn: mong đợi 139/61, được ${m}/${s}`);
+console.log(`Trang web, mồi – kẻ săn: ${m} lần mồi mất trước, ${s} lần kẻ săn mất trước, khớp dòng lệnh`);
 console.log(`Trang web: ${tk.so_tuyet_chung}/500 lần tuyệt chủng, khớp dòng lệnh`);

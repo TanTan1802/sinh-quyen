@@ -839,6 +839,13 @@ quả với dòng lệnh** (trang hiện sẵn lệnh tương ứng, có nút sa
 - **Không làm đứng trang:** 500 lần chạy và 1 600 lần cho đường MVP được chia
   thành từng phần 40 ms, biểu đồ hiện dần; đổi thiết lập giữa chừng thì phiên
   cũ tự dừng.
+- **Thẻ thứ hai, "Mồi – kẻ săn"** (`#moi-san`): chọn cặp (chuột đồng ← rắn
+  ráo, hươu sao ← hổ, châu chấu ← ếch đồng, cá chép ← cò trắng), kéo Ω, K,
+  h, α, β, δ, γ. Có quỹ đạo trọn đời, mặt phẳng pha so với chu kỳ tất định,
+  năm mất loài, đường quét Ω (cổ điển so với có sức chứa). Gọi thẳng
+  `gillespie_san_moi.gleam`, nên ra đúng 139 / 61 lần như dòng lệnh.
+
+  <p align="center"><img src="docs/hinh/web-moi-san.jpg" width="760" alt="Thẻ mồi – kẻ săn: 100% mất một loài trong 400 năm, trung vị năm 12, 69,5% con mồi mất trước, chu kỳ tất định 8,9 năm; quỹ đạo chuột và rắn, mặt phẳng pha, biểu đồ cột năm mất loài và đường quét quy mô"></p>
 - Sáng / tối theo hệ thống, dùng được trên điện thoại.
 
 ```bash
