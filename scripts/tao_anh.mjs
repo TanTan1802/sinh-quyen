@@ -3,6 +3,7 @@
 //
 //   node scripts/tao_anh.mjs        (không cần mạng; chạy sau lay_anh / lay_natgeo)
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 import * as dl from "../build/dev/javascript/sinh_quyen/sinh_quyen/du_lieu.mjs";
 import * as lo from "../build/dev/javascript/sinh_quyen/sinh_quyen/loai.mjs";
 
@@ -91,4 +92,11 @@ if (readme.includes(BAT)) {
   const khoi = `${BAT}\n<table>\n${hang.join("\n")}\n</table>\n\n<details><summary>Tác giả và giấy phép của ${tong} ảnh (${co.length} loài)</summary>\n\n${ghi}\n\n</details>\n${HET}`;
   fs.writeFileSync("README.md", readme.replace(new RegExp(`${BAT}[\\s\\S]*?${HET}`), khoi));
   console.log(`README: bảng ${co.length} ảnh`);
+}
+
+// Định dạng tệp vừa sinh để `gleam format --check` của CI không báo lỗi.
+try {
+  execFileSync("gleam", ["format", "src/sinh_quyen/du_lieu/anh.gleam"], { stdio: "ignore" });
+} catch {
+  console.warn("Không chạy được gleam format: nhớ định dạng src/sinh_quyen/du_lieu/anh.gleam trước khi commit.");
 }

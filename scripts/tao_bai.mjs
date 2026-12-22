@@ -5,6 +5,7 @@
 //
 // Mỗi tệp JSON: { "<mã loài>": { "tom_tat": "...", "muc": [["Tiêu đề", "Nội dung"], ...] } }
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 
 const tat = {};
 for (const f of fs.readdirSync("docs/bai").filter((f) => f.endsWith(".json")).sort()) {
@@ -54,3 +55,10 @@ pub fn cua(ma: String) -> Result(BaiViet, Nil) {
 `,
 );
 console.log(`Đã ghi ${dong.length} bài vào src/sinh_quyen/du_lieu/bai_viet.gleam`);
+
+// Định dạng tệp vừa sinh để `gleam format --check` của CI không báo lỗi.
+try {
+  execFileSync("gleam", ["format", "src/sinh_quyen/du_lieu/bai_viet.gleam"], { stdio: "ignore" });
+} catch {
+  console.warn("Không chạy được gleam format: nhớ định dạng src/sinh_quyen/du_lieu/bai_viet.gleam trước khi commit.");
+}
