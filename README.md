@@ -5,6 +5,9 @@ Công cụ dòng lệnh để khám phá **động vật và thực vật, từ 
 một ngôn ngữ hàm, kiểu tĩnh, cú pháp gọn, biên dịch sang Erlang (BEAM) hoặc
 JavaScript.
 
+🌐 **Trang tương tác:** https://tantan1802.github.io/sinh-quyen/ (mô phỏng chạy
+ngay trong trình duyệt, thư viện ảnh các loài).
+
 **124 loài thuộc 3 giới**, gồm 103 loài đang sống (61 động vật, 36 thực vật,
 6 nấm) và 21 sinh vật tiền sử, cùng **18 quan hệ cộng sinh, hợp tác, hội sinh
 và thụ phấn**. Cùng với các "hóa thạch sống", dữ liệu có đại
