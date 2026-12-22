@@ -56,3 +56,8 @@ jobs:
           gleam run -- ngau-nhien vuon-cao-vit n=20 th=0.05 svg=build/ci/ngau-nhien.svg | grep "Đã lưu ảnh"
           grep -q "prefers-color-scheme" build/ci/ngau-nhien.svg
           gleam run -- luoi-dong hs=1 bo=ong-sung svg=build/ci/luoi.svg | grep "Đã lưu ảnh"
+      - name: Trang web tương tác (docs/web)
+        run: |
+          node scripts/xay_web.mjs
+          git diff --exit-code docs/web/js || (echo "docs/web/js cũ: chạy gleam build && node scripts/xay_web.mjs" && exit 1)
+          node scripts/kiem_tra_web.mjs

@@ -761,6 +761,38 @@ gleam run -- on-dinh hs=1 quet svg=docs/hinh/on-dinh.svg
 Ảnh terminal ở đầu README được chụp từ đầu ra `FORCE_COLOR=1` của chính chương
 trình.
 
+## 🕹 Trang tương tác (`docs/web`)
+
+Mô phỏng Gillespie chạy ngay trong trình duyệt, kéo thanh trượt là thấy kết quả.
+Trang không viết lại thuật toán bằng JavaScript: nó gọi thẳng `gillespie.gleam`
+và `ngau_so.gleam` sau khi Gleam biên dịch, nên **cùng hạt giống thì cùng kết
+quả với dòng lệnh** (trang hiện sẵn lệnh tương ứng, có nút sao chép).
+
+<p align="center"><img src="docs/hinh/web.jpg" width="760" alt="Trang tương tác: dải số liệu 45,6% tuyệt chủng, trung vị năm 52, MVP khoảng 100; bên trái là các thanh trượt, bên phải là 12 quỹ đạo ngẫu nhiên, biểu đồ cột năm tuyệt chủng và đường P(còn sống) theo N₀"></p>
+
+- **Thiết lập:** chọn loài (N₀ theo tiêu chí D của IUCN), N₀ và K (thang log
+  5–1000), b, d, σ môi trường, xác suất và mức độ thảm họa, số năm, hạt giống.
+  Ba nút kịch bản nhanh, hoàn tác, đặt lại; thiết lập được ghi nhớ.
+- **Số liệu:** tỉ lệ tuyệt chủng với khoảng tin cậy Wilson, trung vị năm
+  tuyệt chủng, MVP, thời gian trung bình chính xác (khi không có môi trường
+  hay thảm họa).
+- **Biểu đồ:** 12 quỹ đạo (quỹ đạo xui nhất màu cam, logistic nét đứt), có
+  đường dóng và chú thích khi rê chuột; biểu đồ cột năm tuyệt chủng; đường
+  P(còn sống) theo N₀ so với chỉ có may rủi nhân khẩu. Có bảng số liệu.
+- **Không làm đứng trang:** 500 lần chạy và 1 600 lần cho đường MVP được chia
+  thành từng phần 40 ms, biểu đồ hiện dần; đổi thiết lập giữa chừng thì phiên
+  cũ tự dừng.
+- Sáng / tối theo hệ thống, dùng được trên điện thoại.
+
+```bash
+gleam build && node scripts/xay_web.mjs   # chép module cần thiết vào docs/web/js
+cd docs/web && python3 -m http.server     # mở http://localhost:8000
+```
+
+Mô phỏng phải chạy được trong trình duyệt, nên phần FFI dùng `node:fs` được tách
+riêng sang `sinh_quyen_node.mjs`. CI kiểm tra `docs/web/js` khớp với mã Gleam
+và cho đúng 228/500 lần tuyệt chủng như dòng lệnh.
+
 ## ⚖ Ổn định của cả lưới (`on-dinh`)
 
 Mô phỏng chỉ cho biết lưới *có vẻ* đứng yên. `on-dinh` trả lời bằng toán:
@@ -920,7 +952,7 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [x] Biểu đồ braille có màu trong terminal và ảnh SVG sáng / tối
 - [ ] Gillespie cho cặp mồi – kẻ săn: chu kỳ Lotka–Volterra tất định sống mãi, bản ngẫu nhiên sớm muộn cũng mất một loài
 - [ ] Suy thoái cận huyết (giảm b khi N nhỏ kéo dài) và vòng xoáy tuyệt chủng
-- [ ] Trang HTML tương tác (kéo thanh trượt b, d, K, th rồi xem quỹ đạo ngay)
+- [x] Trang HTML tương tác (kéo thanh trượt b, d, K, th rồi xem quỹ đạo ngay)
 - [ ] Tính ED thật từ cây phát sinh chủng loại có chiều dài nhánh
 - [ ] Chạy trên Erlang/BEAM (cần OTP ≥ 27) và so sánh với target JavaScript
 
@@ -929,7 +961,8 @@ Bộ dữ liệu chỉ phục vụ việc học:
 ```
 src/
   sinh_quyen.gleam              CLI: phân tích tham số → chuỗi kết quả
-  sinh_quyen_ffi.mjs            Cầu nối JavaScript (argv, isTTY, ghi tệp)
+  sinh_quyen_ffi.mjs            Cầu nối JavaScript thuần (chạy cả trong trình duyệt)
+  sinh_quyen_node.mjs           Cầu nối chỉ cho Node (argv, isTTY, ghi tệp)
   sinh_quyen/
     loai.gleam                  Kiểu dữ liệu: Loai, PhanLoai, TinhTrang, NienDai, MoiDeDoa
     du_lieu.gleam               Gộp toàn bộ dữ liệu
@@ -966,4 +999,6 @@ src/
 test/sinh_quyen_test.gleam      129 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 docs/hinh/                      Ảnh SVG / PNG do chính chương trình vẽ
+docs/web/                       Trang tương tác: index.html, app.js, js/ (mã Gleam đã biên dịch)
+scripts/                        xay_web.mjs (chép module cho trang), kiem_tra_web.mjs
 ```

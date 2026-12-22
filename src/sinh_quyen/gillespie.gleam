@@ -118,7 +118,7 @@ pub fn quy_dao(
   h: Hat,
 ) -> QuyDao {
   let #(b0, h) = he_so_nam(p, h)
-  lap_ghi(p, n0, 0.0, b0, 1.0, nam, buoc_mau, 0.0, h, [#(0.0, n0)])
+  lap_ghi(p, n0, 0.0, b0, 1.0, nam, buoc_mau, buoc_mau, h, [#(0.0, n0)])
 }
 
 fn lap_ghi(
@@ -149,11 +149,15 @@ fn lap_ghi(
           case gioi_han >=. nam {
             True -> QuyDao(list.reverse([#(nam, n), ..acc]), None)
             False -> {
-              let #(b2, n, h) = sang_nam(p, n, h)
-              let acc = [#(het_nam, n), ..acc]
+              let #(b2, n2, h) = sang_nam(p, n, h)
+              // Thảm họa làm số cá thể tụt đột ngột: ghi lại cú tụt đó.
+              let acc = case n2 == n {
+                True -> acc
+                False -> [#(het_nam, n2), #(het_nam, n), ..acc]
+              }
               lap_ghi(
                 p,
-                n,
+                n2,
                 het_nam,
                 b2,
                 het_nam +. 1.0,

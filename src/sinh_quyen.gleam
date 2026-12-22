@@ -24,7 +24,7 @@ import sinh_quyen/loai.{type Loai, DaTuyetChung, HienDai, HoaThachSong}
 import sinh_quyen/luoi_thuc_an as lta
 import sinh_quyen/phan_loai
 
-@external(javascript, "./sinh_quyen_ffi.mjs", "argv")
+@external(javascript, "./sinh_quyen_node.mjs", "argv")
 fn argv() -> List(String)
 
 pub fn main() -> Nil {

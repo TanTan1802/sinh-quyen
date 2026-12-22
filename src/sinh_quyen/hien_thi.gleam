@@ -103,9 +103,9 @@ pub fn tia_lua(chuoi: List(Float), rong: Int) -> String {
 
 /// Có nên tô màu ANSI không: chỉ khi in ra terminal thật (theo NO_COLOR /
 /// FORCE_COLOR).
-@external(javascript, "../sinh_quyen_ffi.mjs", "co_mau")
+@external(javascript, "../sinh_quyen_node.mjs", "co_mau")
 pub fn co_mau() -> Bool
 
 /// Ghi một tệp văn bản (tạo thư mục nếu cần).
-@external(javascript, "../sinh_quyen_ffi.mjs", "ghi_tep")
+@external(javascript, "../sinh_quyen_node.mjs", "ghi_tep")
 pub fn ghi_tep(duong_dan: String, noi_dung: String) -> Result(Nil, String)

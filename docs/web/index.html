@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quần thể nhỏ và may rủi</title>
+<meta name="claude:search" content="Trình mô phỏng tương tác quần thể động vật nhỏ bằng thuật toán Gillespie: kéo thanh trượt số cá thể, tốc độ sinh, tốc độ chết, biến động môi trường và thảm họa để xem các quỹ đạo ngẫu nhiên, xác suất tuyệt chủng và quần thể tối thiểu để tồn tại (MVP). Nền xanh rừng thẫm, biểu đồ đường và cột có chú thích khi rê chuột. Còn gọi là phân tích khả năng tồn tại của quần thể (PVA), mô hình sinh – tử ngẫu nhiên.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0c1410);
+  --ink:light-dark(#14201a,#e9efe9);
+  --ink2:light-dark(#58665e,#9fb0a5);
+  --rung:#0f3324;
+  --rung2:#174a35;
+  --panel:light-dark(#eef4ef,#142019);
+  --vien:light-dark(#d5e0d8,#26372d);
+  --nhan:#f47230;
+  --luoi:light-dark(#e7ece8,#1f2c25);
+  --truc:light-dark(#bfc9c2,#3a4a40);
+  --xam:light-dark(#7d8a82,#8f9c94);
+  --s0:light-dark(#257de0,#338ced);
+  --s1:light-dark(#f47230,#e76624);
+  --s2:light-dark(#00b894,#00a888);
+  --nen-bieu-do:light-dark(#ffffff,#101a15);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+header{background:var(--rung);color:#f1f6f2}
+header a{color:#bfe3cf}
+.nguon{font-size:14px;margin:0 0 10px;color:#a9c9b7}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:700;letter-spacing:-.01em}
+.lede{max-width:64ch;margin:0;color:#d4e6da;font-size:17px}
+.so{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px 28px;margin-top:28px;padding-top:20px;border-top:1px solid #2c5a45}
+.so div{display:flex;flex-direction:column}
+.so b{font-size:clamp(30px,4vw,42px);line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.so b.nong{color:#ffb38c}
+.so span{color:#bcd6c6;font-size:14px}
+.so small{color:#8fb3a0;font-size:13px}
+main .luoi-chinh{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){main .luoi-chinh{grid-template-columns:minmax(0,1fr)}}
+aside{background:var(--panel);border-radius:14px;padding:18px 18px 8px}
+aside h2,section h2{font-size:18px;margin:0 0 12px;font-weight:600}
+label{display:block;font-size:14px;color:var(--ink2);margin-bottom:2px}
+.dk{margin-bottom:14px}
+.dk .hang{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dk output{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;font-size:15px}
+input[type=range]{width:100%;height:32px;accent-color:var(--rung2);margin:0}
+:root[data-theme=dark] input[type=range]{accent-color:#5fbf8c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) input[type=range]{accent-color:#5fbf8c}}
+select,input[type=number]{width:100%;font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--vien);background:var(--bg);color:var(--ink)}
+.nut{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--vien);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--rung2)}
+button.chon{background:var(--rung);color:#fff;border-color:var(--rung)}
+:focus-visible{outline:3px solid #5fbf8c;outline-offset:2px}
+.gop{display:flex;gap:8px;align-items:center}
+.gop input{flex:1}
+.hop{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2);min-height:32px}
+.hop input{width:20px;height:20px;accent-color:var(--rung2)}
+.the{background:var(--nen-bieu-do);border:1px solid var(--vien);border-radius:14px;padding:16px 16px 8px;position:relative}
+.the h2{margin-bottom:2px}
+.the p.ghi{margin:0 0 6px;font-size:13px;color:var(--ink2)}
+.chu-giai{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:6px 0 4px}
+.chu-giai i{display:inline-block;width:22px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+svg.bd{display:block;width:100%;overflow:visible}
+svg.bd text{fill:var(--ink2);font-size:12px;font-family:inherit}
+.luoi{stroke:var(--luoi)}.truc{stroke:var(--truc)}
+.duong{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.mo{fill:none;stroke-width:1;stroke-opacity:.38;stroke-linejoin:round}
+.dut{fill:none;stroke-width:1.5;stroke-dasharray:5 4;stroke:var(--xam)}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--vien);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.45;box-shadow:0 4px 16px rgb(0 0 0 / .12);white-space:nowrap;display:none;z-index:2}
+.tip b{font-variant-numeric:tabular-nums}
+.duoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px;margin-top:24px}
+.tien-do{font-size:13px;color:var(--ink2);min-height:20px}
+.giai{background:var(--panel)}
+.ba{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px}
+.ba h3{font-size:17px;margin:0 0 6px}
+.ba p{margin:0;color:var(--ink2);max-width:60ch}
+.ba .muc{display:block;height:6px;border-radius:3px;background:var(--nhan);margin-bottom:12px}
+ol.buoc{margin:8px 0 0;padding-left:22px;color:var(--ink2)}
+ol.buoc li{margin-bottom:4px}
+.lenh{display:flex;gap:8px;align-items:stretch;margin-top:10px}
+pre{margin:0;flex:1;background:var(--bg);border:1px solid var(--vien);border-radius:10px;padding:12px;font-size:14px;overflow-x:auto}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+details{margin-top:24px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 12px;border-bottom:1px solid var(--vien);text-align:right}
+th:first-child,td:first-child{text-align:left}
+footer{font-size:14px;color:var(--ink2)}
+footer p{margin:0 0 6px;max-width:80ch}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <p class="nguon"><a href="https://github.com/TanTan1802/sinh-quyen">Sinh Quyển</a> · mô phỏng Gillespie viết bằng Gleam, chạy ngay trong trình duyệt</p>
+    <h1 id="tieu-de">Quần thể nhỏ và may rủi</h1>
+    <p class="lede">Mô hình tất định nói một quần thể ở sức chứa sẽ sống mãi. Nhưng mỗi lần sinh, mỗi cái chết là một sự kiện ngẫu nhiên, và một chuỗi xui đủ dài sẽ đưa quần thể về 0, nơi không có đường quay lại. Kéo các thanh trượt để xem khi nào điều đó xảy ra.</p>
+    <div class="so" aria-live="polite">
+      <div><b class="nong" id="so-ty-le">—</b><span id="nhan-ty-le">tuyệt chủng trong 100 năm</span><small id="so-ci">&nbsp;</small></div>
+      <div><b id="so-trung-vi">—</b><span>trung vị năm tuyệt chủng</span><small id="so-som">&nbsp;</small></div>
+      <div><b id="so-mvp">—</b><span>quần thể tối thiểu (MVP)</span><small>P(còn sống) ≥ 95% với thiết lập này</small></div>
+      <div><b id="so-t">—</b><span>thời gian trung bình tới tuyệt chủng</span><small id="so-t-ghi">&nbsp;</small></div>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <div class="luoi-chinh">
+      <aside aria-label="Thiết lập mô phỏng">
+        <h2>Thiết lập</h2>
+        <div class="dk">
+          <label for="loai">Loài (đặt N₀ theo ngưỡng tiêu chí D của IUCN)</label>
+          <select id="loai"></select>
+        </div>
+        <label>Kịch bản nhanh</label>
+        <div class="nut" id="kich-ban">
+          <button type="button" data-kb="nk">Chỉ nhân khẩu</button>
+          <button type="button" data-kb="mt">Được – mất mùa</button>
+          <button type="button" data-kb="th">Bão 5%/năm</button>
+        </div>
+        <div class="dk"><div class="hang"><label for="n">Số cá thể ban đầu N₀</label><output id="n-ra"></output></div><input type="range" id="n" min="0" max="100" step="1"></div>
+        <div class="dk"><label class="hop"><input type="checkbox" id="k-theo"> Sức chứa K = N₀</label><div class="hang"><label for="k">Sức chứa K</label><output id="k-ra"></output></div><input type="range" id="k" min="0" max="100" step="1"></div>
+        <div class="dk"><div class="hang"><label for="b">Tốc độ sinh b (mỗi cá thể / năm)</label><output id="b-ra"></output></div><input type="range" id="b" min="0.02" max="1" step="0.01"></div>
+        <div class="dk"><div class="hang"><label for="d">Tốc độ chết khi thưa d</label><output id="d-ra"></output></div><input type="range" id="d" min="0" max="0.98" step="0.01"></div>
+        <div class="dk"><div class="hang"><label for="mt">Biến động môi trường σ</label><output id="mt-ra"></output></div><input type="range" id="mt" min="0" max="1.5" step="0.05"></div>
+        <div class="dk"><div class="hang"><label for="th">Xác suất thảm họa mỗi năm</label><output id="th-ra"></output></div><input type="range" id="th" min="0" max="0.3" step="0.01"></div>
+        <div class="dk"><div class="hang"><label for="thm">Tỉ lệ chết khi có thảm họa</label><output id="thm-ra"></output></div><input type="range" id="thm" min="0.05" max="1" step="0.05"></div>
+        <div class="dk"><div class="hang"><label for="nam">Số năm</label><output id="nam-ra"></output></div><input type="range" id="nam" min="20" max="300" step="10"></div>
+        <div class="dk">
+          <label for="hat">Hạt giống ngẫu nhiên (cùng hạt, cùng kết quả)</label>
+          <div class="gop"><input type="number" id="hat" min="0" max="999999999" step="1"><button type="button" id="hat-moi">Hạt mới</button></div>
+        </div>
+        <div class="nut"><button type="button" id="hoan-tac" disabled>Hoàn tác</button><button type="button" id="dat-lai">Đặt lại</button></div>
+      </aside>
+
+      <div class="cot-phai">
+      <section class="the" aria-labelledby="t1">
+        <h2 id="t1">12 quỹ đạo ngẫu nhiên</h2>
+        <p class="ghi" id="g1">Mô phỏng ngẫu nhiên.</p>
+        <div class="chu-giai" id="cg1"></div>
+        <svg class="bd" id="bd1" role="img" aria-labelledby="t1"></svg>
+        <div class="tip" id="tip1"></div>
+      </section>
+
+    <div class="duoi">
+      <section class="the" aria-labelledby="t2">
+        <h2 id="t2">Năm tuyệt chủng</h2>
+        <p class="ghi" id="g2">&nbsp;</p>
+        <svg class="bd" id="bd2" role="img" aria-labelledby="t2"></svg>
+        <div class="tien-do" id="td2"></div>
+        <div class="tip" id="tip2"></div>
+      </section>
+      <section class="the" aria-labelledby="t3">
+        <h2 id="t3">Cần bao nhiêu cá thể?</h2>
+        <p class="ghi" id="g3">&nbsp;</p>
+        <div class="chu-giai" id="cg3"></div>
+        <svg class="bd" id="bd3" role="img" aria-labelledby="t3"></svg>
+        <div class="tien-do" id="td3"></div>
+        <div class="tip" id="tip3"></div>
+      </section>
+    </div>
+      </div>
+    </div>
+
+    <details>
+      <summary>Bảng số liệu</summary>
+      <div class="scroll" id="bang"></div>
+    </details>
+  </div>
+</main>
+
+<section class="band giai" aria-labelledby="t4">
+  <div class="wrap">
+    <h2 id="t4" style="font-size:24px;margin:0 0 18px">Ba loại may rủi, nguy hiểm tăng dần</h2>
+    <div class="ba">
+      <div><span class="muc" style="width:30%"></span><h3>Nhân khẩu</h3><p>Ai sinh, ai chết là ngẫu nhiên. Chỉ đáng sợ dưới vài chục cá thể: thời gian trung bình tới tuyệt chủng tăng theo hàm mũ của K (K = 10: khoảng 180 năm; K = 50: khoảng 700 000 năm).</p></div>
+      <div><span class="muc" style="width:60%"></span><h3>Môi trường</h3><p>Năm được mùa, năm mất mùa đến với cả quần thể cùng lúc, nên không trung bình hóa được khi quần thể lớn (Lande 1993). Ở đây mỗi năm có hệ số sinh b·exp(σZ − σ²/2).</p></div>
+      <div><span class="muc" style="width:100%"></span><h3>Thảm họa</h3><p>Một trận bão, một đợt dịch xóa một phần lớn quần thể trong một năm. Mangel &amp; Tier (1994): đây thường là yếu tố quyết định quần thể tối thiểu.</p></div>
+    </div>
+    <div class="ba" style="margin-top:28px">
+      <div>
+        <h3>Thuật toán Gillespie (1977)</h3>
+        <ol class="buoc">
+          <li>Tốc độ sinh λ = b·n, tốc độ chết μ = (d + (b − d)·n/K)·n.</li>
+          <li>Chờ một khoảng thời gian ~ Mũ(λ + μ).</li>
+          <li>Sinh với xác suất λ/(λ + μ), còn lại là chết.</li>
+          <li>Sang năm mới: rút hệ số sinh của năm và có thể có thảm họa.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Chạy đúng mô phỏng này trên dòng lệnh</h3>
+        <p style="color:var(--ink2);margin:0">Trang gọi thẳng <code>gillespie.gleam</code> đã biên dịch sang JavaScript. Cùng hạt giống thì số lần tuyệt chủng trùng với lệnh:</p>
+        <div class="lenh"><pre><code id="lenh"></code></pre><button type="button" id="sao-chep">Sao chép</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>Tham số sinh – tử dùng chung cho mọi loài, chỉ để minh họa, không phải số đo của loài thật. N₀ theo loài là ngưỡng phân hạng tiêu chí D của IUCN (CR &lt; 50, EN &lt; 250, VU &lt; 1000 cá thể trưởng thành), không phải số đếm thực tế.</p>
+    <p>Mã nguồn: <a href="https://github.com/TanTan1802/sinh-quyen">github.com/TanTan1802/sinh-quyen</a> (<code>src/sinh_quyen/gillespie.gleam</code>, <code>docs/web</code>).</p>
+  </div>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
