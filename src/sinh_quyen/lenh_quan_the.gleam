@@ -7,6 +7,7 @@ import gleam/option.{None, Some}
 import gleam/result
 import gleam/string
 import sinh_quyen/hien_thi.{so_2}
+import sinh_quyen/lenh_manh_song
 import sinh_quyen/lenh_san_moi_ngau_nhien
 import sinh_quyen/loai.{type Loai}
 import sinh_quyen/luoi_thuc_an as lta
@@ -99,6 +100,10 @@ Tùy chọn (dạng khóa=giá-trị):
                  kiện rời rạc; chạy gấp 10 lần số năm, đếm số lần mất loài
     quy-mo=2       số cá thể trên một đơn vị mật độ (mặc định 1: x0=40 là 40 con)
     lan=200        số lần mô phỏng · hat=1 hạt giống · svg=<tệp>.svg lưu ảnh
+  manh-song      nhiều mảnh sống nối nhau bằng di cư (thí nghiệm Huffaker 1958)
+    manh=8         số mảnh (xếp thành vòng) · di-cu=0.1 tốc độ di cư / cá thể / năm
+    quy-mo=0.5     quy mô MỖI mảnh · lan=20 · quet: quét tốc độ di cư (chậm)
+    Không đặt k=, h= thì dùng K = 300, h = 0.2: mỗi mảnh dao động mạnh rồi sụp
 
 Ví dụ:
   gleam run -- quan-the chuot-dong ran-rao
@@ -110,6 +115,11 @@ Ngẫu nhiên: chu kỳ tất định sống mãi, bản ngẫu nhiên thì khô
   gleam run -- quan-the chuot-dong ran-rao ngau-nhien
   gleam run -- quan-the chuot-dong ran-rao ngau-nhien quy-mo=4
   gleam run -- quan-the chuot-dong ran-rao ngau-nhien k=100      (xoắn về cân bằng: sống lâu hơn nhiều)
+
+Nhiều mảnh sống: chia nhỏ và nối lại sống lâu hơn gộp chung:
+  gleam run -- quan-the chuot-dong ran-rao manh-song
+  gleam run -- quan-the chuot-dong ran-rao manh-song di-cu=0       (các mảnh tách biệt)
+  gleam run -- quan-the chuot-dong ran-rao manh-song quet
 
 Nghịch lý làm giàu (Holling II + sức chứa K):
   gleam run -- quan-the chuot-dong ran-rao h=0.2 k=100 pha   (ổn định)
@@ -140,6 +150,11 @@ type TuyChon {
     pha: Bool,
     quet_k: Bool,
     ngau_nhien: Bool,
+    manh_song: Bool,
+    so_manh: Int,
+    di_cu: Float,
+    quet: Bool,
+    /// Âm: dùng mặc định của chế độ (1 cho ngau-nhien, 0.5 cho manh-song).
     quy_mo: Float,
     lan: Int,
     hat: Int,
@@ -163,6 +178,8 @@ fn ap_tuy_chon(tc: TuyChon, arg: String) -> Result(TuyChon, String) {
         "pha" -> Ok(TuyChon(..tc, pha: True))
         "quet-k" -> Ok(TuyChon(..tc, quet_k: True))
         "ngau-nhien" -> Ok(TuyChon(..tc, ngau_nhien: True))
+        "manh-song" -> Ok(TuyChon(..tc, manh_song: True))
+        "quet" -> Ok(TuyChon(..tc, quet: True))
         "ag" ->
           Ok(
             TuyChon(..tc, kb: KichBan(..kb, tham_so: ThamSo(..p, ty_le: True))),
@@ -197,6 +214,11 @@ fn ap_tuy_chon(tc: TuyChon, arg: String) -> Result(TuyChon, String) {
               Ok(TuyChon(..tc, lan: float.round(v)))
             "lan" -> Error("'lan' phải trong khoảng [10, 5000].")
             "hat" -> Ok(TuyChon(..tc, hat: float.round(v)))
+            "manh" if v >=. 2.0 && v <=. 30.0 ->
+              Ok(TuyChon(..tc, so_manh: float.round(v)))
+            "manh" -> Error("'manh' phải trong khoảng [2, 30].")
+            "di-cu" if v <=. 10.0 -> Ok(TuyChon(..tc, di_cu: v))
+            "di-cu" -> Error("'di-cu' phải trong khoảng [0, 10].")
             "x0" -> Ok(TuyChon(..tc, kb: KichBan(..kb, x0: v)))
             "y0" -> Ok(TuyChon(..tc, kb: KichBan(..kb, y0: v)))
             "k" if v >. 0.0 -> doi(ThamSo(..p, k: Some(v)))
@@ -263,12 +285,58 @@ pub fn chay(
       case
         list.try_fold(
           tuy_chon,
-          TuyChon(kb0, False, False, False, 1.0, 200, 1, ""),
+          TuyChon(
+            kb0,
+            False,
+            False,
+            False,
+            False,
+            8,
+            0.1,
+            False,
+            -1.0,
+            -1,
+            1,
+            "",
+          ),
           ap_tuy_chon,
         )
         |> result.try(kiem_ag)
       {
         Error(loi) -> "❌ " <> loi <> "\nXem các tùy chọn: gleam run -- quan-the"
+        Ok(TuyChon(manh_song: True, ..) as tc) -> {
+          let p = tc.kb.tham_so
+          let mac_dinh = p.k == None && p.h == 0.0
+          let p = case mac_dinh {
+            True ->
+              ThamSo(
+                ..p,
+                k: Some(lenh_manh_song.k_mac_dinh),
+                h: lenh_manh_song.h_mac_dinh,
+              )
+            False -> p
+          }
+          ghi_chu
+          <> lenh_manh_song.bao_cao(
+            lenh_manh_song.CaiDat(
+              ten_moi: moi.ten,
+              ten_san: san.ten,
+              p: p,
+              mac_dinh_kh: mac_dinh,
+              x0: tc.kb.x0,
+              y0: tc.kb.y0,
+              nam: tc.kb.nam *. 2.5,
+              quy_mo: mac_dinh_so(tc.quy_mo, 0.5),
+              so_manh: tc.so_manh,
+              di_cu: tc.di_cu,
+              lan: float.round(mac_dinh_so(int.to_float(tc.lan), 20.0)),
+              hat: tc.hat,
+              quet: tc.quet,
+              svg: tc.svg,
+            ),
+            hien_thi.co_mau(),
+          )
+        }
         Ok(TuyChon(ngau_nhien: True, ..) as tc) ->
           ghi_chu
           <> lenh_san_moi_ngau_nhien.bao_cao(
@@ -279,8 +347,8 @@ pub fn chay(
               x0: tc.kb.x0,
               y0: tc.kb.y0,
               nam: tc.kb.nam,
-              quy_mo: tc.quy_mo,
-              lan: tc.lan,
+              quy_mo: mac_dinh_so(tc.quy_mo, 1.0),
+              lan: float.round(mac_dinh_so(int.to_float(tc.lan), 200.0)),
               hat: tc.hat,
               svg: tc.svg,
             ),
@@ -291,6 +359,13 @@ pub fn chay(
         Ok(tc) -> ghi_chu <> bao_cao(moi, san, tc)
       }
     }
+  }
+}
+
+fn mac_dinh_so(v: Float, md: Float) -> Float {
+  case v <. 0.0 {
+    True -> md
+    False -> v
   }
 }
 

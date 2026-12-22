@@ -45,6 +45,7 @@ Megalodon).
 | Bảo tồn | `bao_ton.gleam` | Mối đe dọa nào lớn nhất? Loài nào cần ưu tiên theo chỉ số EDGE? |
 | Quần thể nhỏ | `gillespie.gleam` | 20 con vượn Cao vít, mỗi năm 5% có bão lớn: còn sống sau 100 năm không? |
 | Mồi – kẻ săn ngẫu nhiên | `gillespie_san_moi.gleam` | Chu kỳ chuột – rắn sống mãi trên giấy; thật ra bao lâu thì một loài mất? |
+| Nhiều mảnh sống | `manh_song.gleam` | Cùng 160 con chuột, 32 con rắn: một mảnh lớn hay 8 mảnh nhỏ nối nhau thì sống lâu hơn? |
 | Ổn định | `on_dinh_luoi.gleam` | Vì sao lưới thật ổn định dù lý thuyết ma trận ngẫu nhiên nói ngược lại? |
 
 <p align="center">
@@ -82,6 +83,7 @@ gleam test
 | | `ho-sinh <mã1> <mã2> [h=] [b=] [x0=] [y0=] [nam=]` | Động lực hai loài hỗ trợ nhau (xem bên dưới) |
 | | `quan-the <mồi> <kẻ săn> [tùy chọn]` | Lotka–Volterra cho một cặp (xem bên dưới) |
 | | `quan-the <mồi> <kẻ săn> ngau-nhien [quy-mo=] [lan=] [hat=] [svg=<tệp>]` | Bản ngẫu nhiên (Gillespie) của cặp đó: bao lâu thì mất một loài |
+| | `quan-the <mồi> <kẻ săn> manh-song [manh=] [di-cu=] [quet] [svg=<tệp>]` | Nhiều mảnh sống nối nhau bằng di cư (thí nghiệm Huffaker) |
 | | `luoi-dong [bo=<mã>] [san=<mã>:<e>] [h=<số>] [xn=<số>] [c=<số>] [ag] [hs=<γ>] [hsh=<h>]` | Lotka–Volterra cho cả lưới thức ăn (xem bên dưới) |
 | | `on-dinh [tùy chọn luoi-dong] [quet] [svg=<tệp>]` | Ổn định của lưới: điểm cân bằng, trị riêng, May, định luật elip |
 | | `ngau-nhien [mã] [n=] [k=] [b=] [d=] [mt=] [th=] [thm=] [svg=<tệp>]` | Quần thể nhỏ & may rủi (Gillespie), quần thể tối thiểu (MVP) |
@@ -777,6 +779,55 @@ Kết quả (chuột đồng ← rắn ráo, 40 chuột, 8 rắn, 200 lần, 400
   môi trường thành nhiều mảnh cho mồi trốn; các đảo nhỏ của hồ Guri (Terborgh
   và cộng sự 2001) mất kẻ săn trước tiên.
 
+### 🍊 Nhiều mảnh sống (`quan-the ... manh-song`)
+
+Huffaker (1958) nuôi ve ăn cam và ve săn mồi trên những quả cam. Trên vài quả
+cam, kẻ săn xóa sạch mồi rồi chết theo. Trên 120 quả cam ngăn bằng rào
+vaseline (làm chậm kẻ săn) và que gỗ (cho mồi thả tơ bay đi), hai loài dao
+động ba đợt trong khoảng 70 tuần. Lệnh này lặp lại thí nghiệm đó.
+
+```bash
+gleam run -- quan-the chuot-dong ran-rao manh-song
+gleam run -- quan-the chuot-dong ran-rao manh-song di-cu=0     # các mảnh tách biệt
+gleam run -- quan-the chuot-dong ran-rao manh-song quet         # quét tốc độ di cư (~30 giây)
+```
+
+- **M mảnh xếp thành vòng** (mặc định 8). Trong mỗi mảnh là bốn sự kiện của
+  `gillespie_san_moi`; thêm hai sự kiện di cư: một con mồi rời mảnh với tốc độ
+  m·Xᵢ, một kẻ săn với m·Yᵢ, sang mảnh bên trái hoặc bên phải.
+- **Các mảnh bắt đầu lệch pha** (rải đều trên một chu kỳ tất định).
+- **Không đặt `k=`, `h=` thì dùng K = 300, h = 0.2**: mỗi mảnh dao động mạnh
+  (nghịch lý làm giàu), như ve trên một quả cam. Không có K thì vô nghĩa: mảnh
+  mất kẻ săn sẽ có mồi tăng vô hạn.
+- **Kết cục toàn cục**: một loài mất khỏi MỌI mảnh.
+- **Tối ưu**: mỗi mảnh nhớ sẵn tốc độ của nó; một sự kiện chỉ tính lại một
+  hoặc hai mảnh.
+
+<p align="center"><img src="docs/hinh/manh-song.svg" width="760" alt="Ba biểu đồ: tổng số chuột và rắn trên 8 mảnh dao động suốt 100 năm; bản đồ nhiệt chuột trên từng mảnh cho thấy các mảnh lệch pha, mảnh này trống thì mảnh bên cạnh còn; xác suất cả hai loài còn sau 100 năm theo tốc độ di cư có hình cái bướu, cao nhất khoảng 85% ở di cư 0,1"></p>
+
+Kết quả (chuột đồng ← rắn ráo, mỗi mảnh 20 chuột, 4 rắn, 20 lần, 100 năm):
+
+| Thiết kế | Mất một loài | Trung vị năm |
+|---|---|---|
+| Một mảnh (20 chuột, 4 rắn) | 20/20 | 13 |
+| Một mảnh lớn (cùng tổng số: 160 chuột, 32 rắn) | 20/20 | 31 |
+| 8 mảnh tách biệt (không di cư) | 20/20 | 22 |
+| **8 mảnh nối nhau (di cư 0,1)** | **3/20** | **> 100** |
+
+Quét tốc độ di cư (`quet`), P(cả hai còn sau 100 năm):
+
+| Di cư | 0,003 | 0,01 | 0,03 | 0,1 | 0,3 | 1 | 3 |
+|---|---|---|---|---|---|---|---|
+| P | 0% | 5% | 80% | 85% | 80% | 20% | 10% |
+
+- **Gộp chung gần như không giúp gì**: một mảnh lớn có cùng hình dạng chu kỳ,
+  nên vẫn sụp (31 năm so với 13).
+- **Di cư quá ít**: mỗi mảnh tự mất, không ai tái định cư.
+- **Di cư quá nhiều**: các mảnh đồng bộ, cả hệ thành một mảnh lớn.
+- **Ở giữa**: các mảnh lệch pha (bản đồ nhiệt), mảnh này trống thì mồi từ mảnh
+  bên cạnh tái định cư trước khi kẻ săn tìm tới. Đây là cơ sở của lý thuyết
+  quần thể nhiều mảnh (Levins 1969) và của hành lang sinh thái trong bảo tồn.
+
 ## 🖼 Giao diện và hình ảnh
 
 Mọi biểu đồ được mô tả **một lần** (`bieu_do.gleam`) rồi vẽ ra hai nơi.
@@ -975,7 +1026,7 @@ Kết quả (Holling I, 300 năm):
 6. **Phép toán số thực có toán tử riêng:** `+.`, `/.`, `<.`. Gleam không tự đổi
    `Int` sang `Float`.
 7. **FFI:** `sinh_quyen_ffi.mjs` đọc `process.argv`, kiểm tra `isTTY` để quyết định tô màu, và ghi tệp SVG qua `@external`.
-8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 134 test,
+8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 138 test,
    một số test kiểm tra *toàn vẹn dữ liệu*: các kỷ phải liên tục, loài bị đe
    dọa phải ghi mối đe dọa, loài tuyệt chủng phải mang nhãn EX…
 
@@ -1015,7 +1066,8 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [x] Thêm yếu tố ngẫu nhiên (Gillespie): nhân khẩu, môi trường, thảm họa; MVP; công thức chính xác thời gian tới tuyệt chủng
 - [x] Biểu đồ braille có màu trong terminal và ảnh SVG sáng / tối
 - [x] Gillespie cho cặp mồi – kẻ săn: chu kỳ Lotka–Volterra tất định sống mãi, bản ngẫu nhiên sớm muộn cũng mất một loài
-- [ ] Mồi – kẻ săn ngẫu nhiên trên nhiều mảnh sống có di cư (metapopulation, như thí nghiệm Huffaker)
+- [x] Mồi – kẻ săn ngẫu nhiên trên nhiều mảnh sống có di cư (metapopulation, như thí nghiệm Huffaker)
+- [ ] Nhiều mảnh trên lưới 2 chiều (sóng xoắn ốc) và mảnh có chất lượng khác nhau (nguồn – hút)
 - [ ] Suy thoái cận huyết (giảm b khi N nhỏ kéo dài) và vòng xoáy tuyệt chủng
 - [x] Trang HTML tương tác (kéo thanh trượt b, d, K, th rồi xem quỹ đạo ngay)
 - [ ] Tính ED thật từ cây phát sinh chủng loại có chiều dài nhánh
@@ -1053,8 +1105,10 @@ src/
     gillespie.gleam             Chuỗi sinh – tử: Gillespie, thảm họa, thời gian tuyệt chủng chính xác
     gillespie_san_moi.gleam     Gillespie cho cặp mồi – kẻ săn (mọi phản ứng chức năng), quy mô Ω
     lenh_san_moi_ngau_nhien.gleam  quan-the ... ngau-nhien: quỹ đạo, mặt phẳng pha, quét quy mô
+    manh_song.gleam             Nhiều mảnh sống: Gillespie trên vòng M mảnh có di cư
+    lenh_manh_song.gleam        quan-the ... manh-song: so sánh cách chia, bản đồ nhiệt, quét di cư
     lenh_ngau_nhien.gleam       Lệnh CLI ngau-nhien: quỹ đạo, nguy cơ, MVP
-    bieu_do.gleam               Biểu đồ: braille + ANSI cho terminal, SVG sáng / tối
+    bieu_do.gleam               Biểu đồ: braille + ANSI cho terminal, SVG sáng / tối, bản đồ nhiệt
     dia_chat.gleam              Các kỷ, đại tuyệt chủng, cùng thời, đồng hồ 24h
     bao_ton.gleam               Thống kê Sách Đỏ, mối đe dọa, EDGE
     hien_thi.gleam              Định dạng dùng chung
@@ -1063,7 +1117,7 @@ src/
     cong_sinh.gleam             Phân loại quan hệ, tuyệt chủng đồng hành, mạng thụ phấn, NODF
     ho_sinh.gleam               Mô hình hai loài hỗ sinh: RK4, cân bằng, ngưỡng Allee
     lenh_cong_sinh.gleam        Lệnh CLI cong-sinh, thu-phan, ho-sinh
-test/sinh_quyen_test.gleam      134 test (gleeunit)
+test/sinh_quyen_test.gleam      138 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 docs/hinh/                      Ảnh SVG / PNG do chính chương trình vẽ
 docs/web/                       Trang tương tác: index.html, app.js, js/ (mã Gleam đã biên dịch)

@@ -21,6 +21,7 @@ import sinh_quyen/loai
 import sinh_quyen/luoi_dong as ld
 import sinh_quyen/luoi_thuc_an as lta
 import sinh_quyen/ma_tran as mt
+import sinh_quyen/manh_song as msg
 import sinh_quyen/ngau_so
 import sinh_quyen/on_dinh_luoi as od
 import sinh_quyen/phan_loai
@@ -1658,5 +1659,84 @@ pub fn san_moi_ngau_nhien_cli_test() {
       "quan-the", "chuot-dong", "ran-rao", "ngau-nhien", "quy-mo=99",
     ]),
     "'quy-mo' phải trong khoảng",
+  )
+}
+
+// ── Nhiều mảnh sống (Huffaker) ───────────────────────────────────────
+
+fn huffaker(di_cu: Float) -> msg.CauHinh {
+  let p = ThamSo(..lv_co_dien(), k: Some(300.0), h: 0.2)
+  msg.CauHinh(p, 0.5, 8, di_cu, di_cu)
+}
+
+pub fn manh_song_huffaker_test() {
+  // Chia nhỏ và nối lại sống lâu hơn gộp chung.
+  let c = huffaker(0.1)
+  let s = msg.ban_dau(c, 40.0, 8.0, True)
+  assert list.length(s) == 8
+  let st = msg.nhieu_lan(c, s, 100.0, 10, ngau_so.tao(4))
+  assert st.so_lan - list.length(st.thoi_diem) >= 6
+  // Một mảnh lớn cùng tổng số cá thể (Ω = 8 × 0.5).
+  let lon =
+    gsm.nhieu_lan(huffaker(0.0).p, 4.0, 160, 32, 100.0, 10, ngau_so.tao(4))
+  assert gsm.so_mat(lon) >= 9
+  // Các mảnh tách biệt: cũng mất.
+  let c0 = huffaker(0.0)
+  let st0 =
+    msg.nhieu_lan(
+      c0,
+      msg.ban_dau(c0, 40.0, 8.0, True),
+      100.0,
+      10,
+      ngau_so.tao(4),
+    )
+  assert list.length(st0.thoi_diem) >= 9
+}
+
+pub fn manh_song_quy_dao_test() {
+  let c = huffaker(0.3)
+  let qd =
+    msg.quy_dao(c, msg.ban_dau(c, 40.0, 8.0, True), 20.0, 1.0, ngau_so.tao(1))
+  assert list.all(qd.diem, fn(d) {
+    list.length(d.1) == 8 && list.all(d.1, fn(m) { m.0 >= 0 && m.1 >= 0 })
+  })
+  let ts = list.map(qd.diem, fn(d) { d.0 })
+  assert list.sort(ts, float.compare) == ts
+  // Không lệch pha: mọi mảnh bắt đầu giống nhau.
+  let s = msg.ban_dau(c, 40.0, 8.0, False)
+  assert list.unique(s) == [#(20, 4)]
+}
+
+pub fn ban_do_nhiet_test() {
+  let b =
+    bd.BanNhiet(
+      "Thử",
+      "ghi chú",
+      bd.Truc("năm", 0.0, 10.0, False),
+      "mảnh",
+      ["a", "b"],
+      [[0.0, 5.0, 10.0], [10.0, 0.0, 2.0]],
+      10.0,
+      0,
+      "mồi",
+    )
+  let t = bd.nhiet_terminal(b, 6, False) |> string.join("\n")
+  assert string.contains(t, "a │  ▓▓██")
+  assert string.contains(t, "b │██  ▒▒")
+  let s = bd.svg("Thử", [bd.Nhiet(b)])
+  assert string.contains(s, "<rect class=\"f0\"")
+  assert string.contains(s, "<title>b · năm")
+}
+
+pub fn manh_song_cli_test() {
+  let ra =
+    sinh_quyen.chay(["quan-the", "chuot-dong", "ran-rao", "manh-song", "lan=10"])
+  assert string.contains(ra, "NHIỀU MẢNH SỐNG: Chuột đồng ← Rắn ráo")
+  assert string.contains(ra, "Con mồi trên từng mảnh")
+  assert string.contains(ra, "8 mảnh nối nhau")
+  assert string.contains(ra, "Một mảnh lớn")
+  assert string.contains(
+    sinh_quyen.chay(["quan-the", "chuot-dong", "ran-rao", "manh-song", "manh=1"]),
+    "'manh' phải trong khoảng",
   )
 }

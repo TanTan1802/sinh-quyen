@@ -69,9 +69,32 @@ pub type Cot {
   )
 }
 
+/// Bản đồ nhiệt: mỗi hàng một đối tượng (vd. một mảnh sống), mỗi cột một
+/// thời điểm. Một màu duy nhất, đậm nhạt theo giá trị (thang tuần tự).
+pub type BanNhiet {
+  BanNhiet(
+    tieu_de: String,
+    ghi_chu: String,
+    /// Trục thời gian (ngang).
+    x: Truc,
+    nhan_y: String,
+    /// Nhãn từng hàng, từ trên xuống.
+    hang: List(String),
+    /// Giá trị: mỗi hàng một danh sách, các cột cách đều trên trục x.
+    o: List(List(Float)),
+    /// Giá trị ứng với màu đậm nhất.
+    tran: Float,
+    /// Ô màu 0..2.
+    mau: Int,
+    /// Tên đại lượng (cho chú giải và chú thích khi rê chuột).
+    ten: String,
+  )
+}
+
 pub type Hinh {
   Duong(BieuDo)
   Thanh(Cot)
+  Nhiet(BanNhiet)
 }
 
 // ── Bảng màu ─────────────────────────────────────────────────────────
@@ -557,6 +580,7 @@ pub fn svg(tieu_de: String, hinh: List(Hinh)) -> String {
       <> case h {
         Duong(bd) -> svg_duong(bd)
         Thanh(c) -> svg_cot(c)
+        Nhiet(b) -> svg_nhiet(b)
       }
       <> "</g>"
     })
@@ -705,7 +729,11 @@ fn svg_duong(bd: BieuDo) -> String {
       <> "\"/><text text-anchor=\"end\" x=\""
       <> f(x0 +. w -. 4.0)
       <> "\" y=\""
-      <> f(py(m.0) +. 16.0)
+      // Sát đáy thì nhãn đặt phía trên đường, khỏi đè nhãn trục ngang.
+      <> f(case ti_le(bd.y, m.0) <. 0.12 {
+        True -> py(m.0) -. 8.0
+        False -> py(m.0) +. 16.0
+      })
       <> "\">"
       <> bien(m.1)
       <> "</text>"
@@ -777,6 +805,213 @@ fn chu_giai_svg(ds: List(Chuoi)) -> String {
       })
       |> fn(p) { p.1 }
   }
+}
+
+fn svg_nhiet(b: BanNhiet) -> String {
+  let #(x0, y0, w, h) = vung()
+  let so_hang = int.max(list.length(b.o), 1)
+  let cao_o = h /. int.to_float(so_hang)
+  let mau = int.to_string(int.clamp(b.mau, 0, 2))
+  let tran = float.max(b.tran, 1.0e-12)
+  let o =
+    list.index_map(b.o, fn(hang, i) {
+      let n = int.max(list.length(hang), 1)
+      let rong_o = w /. int.to_float(n)
+      let y = y0 +. int.to_float(i) *. cao_o
+      let ten_hang =
+        list.drop(b.hang, i) |> list.first |> result.unwrap(int.to_string(i))
+      list.index_map(hang, fn(v, j) {
+        let do_dam = float.clamp(v /. tran, 0.0, 1.0)
+        case do_dam >. 0.0 {
+          False -> ""
+          True ->
+            "<rect class=\"f"
+            <> mau
+            <> "\" x=\""
+            <> f(x0 +. int.to_float(j) *. rong_o)
+            <> "\" y=\""
+            <> f(y)
+            <> "\" width=\""
+            <> f(rong_o +. 0.3)
+            <> "\" height=\""
+            <> f(cao_o -. 1.0)
+            <> "\" fill-opacity=\""
+            <> f(0.08 +. 0.92 *. do_dam)
+            <> "\"><title>"
+            <> bien(ten_hang)
+            <> " · "
+            <> bien(b.x.nhan)
+            <> " "
+            <> so_gon(
+              int.to_float(float.round(
+                {
+                  b.x.tu
+                  +. { b.x.den -. b.x.tu }
+                  *. { int.to_float(j) +. 0.5 }
+                  /. int.to_float(n)
+                }
+                *. 10.0,
+              ))
+              /. 10.0,
+            )
+            <> ": "
+            <> bien(b.ten)
+            <> " "
+            <> so_gon(int.to_float(float.round(v)))
+            <> "</title></rect>"
+        }
+      })
+      |> string.concat
+      <> "<text text-anchor=\"end\" x=\""
+      <> f(x0 -. 8.0)
+      <> "\" y=\""
+      <> f(y +. cao_o /. 2.0 +. 4.0)
+      <> "\">"
+      <> bien(ten_hang)
+      <> "</text>"
+    })
+    |> string.concat
+  let px = fn(v) { x0 +. ti_le(b.x, v) *. w }
+  let vach_x =
+    vach(b.x)
+    |> list.map(fn(v) {
+      "<line class=\"truc\" x1=\""
+      <> f(px(v))
+      <> "\" x2=\""
+      <> f(px(v))
+      <> "\" y1=\""
+      <> f(y0 +. h)
+      <> "\" y2=\""
+      <> f(y0 +. h +. 4.0)
+      <> "\"/><text text-anchor=\"middle\" x=\""
+      <> f(px(v))
+      <> "\" y=\""
+      <> f(y0 +. h +. 18.0)
+      <> "\">"
+      <> so_gon(v)
+      <> "</text>"
+    })
+    |> string.concat
+  // Chú giải: dải 5 ô từ nhạt tới đậm.
+  let chu_giai =
+    "<text class=\"nhan\" x=\"24\" y=\"76\">"
+    <> bien(b.ten)
+    <> ": 0</text>"
+    <> {
+      [0.0, 0.25, 0.5, 0.75, 1.0]
+      |> list.index_map(fn(d, i) {
+        "<rect class=\"f"
+        <> mau
+        <> "\" x=\""
+        <> f(
+          24.0
+          +. int.to_float(string.length(b.ten))
+          *. 6.6
+          +. 34.0
+          +. int.to_float(i)
+          *. 22.0,
+        )
+        <> "\" y=\"66\" width=\"20\" height=\"12\" rx=\"2\" fill-opacity=\""
+        <> f(0.08 +. 0.92 *. d)
+        <> "\"/>"
+      })
+      |> string.concat
+    }
+    <> "<text class=\"nhan\" x=\""
+    <> f(24.0 +. int.to_float(string.length(b.ten)) *. 6.6 +. 34.0 +. 114.0)
+    <> "\" y=\"76\">"
+    <> so_gon(b.tran)
+    <> " trở lên</text>"
+  khung(b.tieu_de, b.ghi_chu)
+  <> chu_giai
+  <> o
+  <> "<line class=\"truc\" x1=\""
+  <> f(x0)
+  <> "\" x2=\""
+  <> f(x0 +. w)
+  <> "\" y1=\""
+  <> f(y0 +. h)
+  <> "\" y2=\""
+  <> f(y0 +. h)
+  <> "\"/>"
+  <> vach_x
+  <> nhan_truc(b.x.nhan, b.nhan_y)
+}
+
+/// Bản đồ nhiệt trong terminal: mỗi hàng một dòng, độ đậm bằng ░▒▓█.
+pub fn nhiet_terminal(b: BanNhiet, rong: Int, mau: Bool) -> List(String) {
+  let rong_nhan =
+    list.fold(b.hang, 1, fn(m, s) { int.max(m, string.length(s)) })
+  let muc = [" ", "░", "▒", "▓", "█"]
+  let tran = float.max(b.tran, 1.0e-12)
+  let ky = fn(v: Float) {
+    let i = case v <=. 0.0 {
+      True -> 0
+      False -> int.clamp(float.round(v /. tran *. 3.0) + 1, 1, 4)
+    }
+    list.drop(muc, i) |> list.first |> result.unwrap(" ")
+  }
+  let to = fn(s: String) {
+    case mau {
+      True ->
+        "\u{1b}[38;2;"
+        <> rgb(lay_mau(mau_toi, b.mau))
+        <> "m"
+        <> s
+        <> "\u{1b}[0m"
+      False -> s
+    }
+  }
+  let dong =
+    list.index_map(b.o, fn(hang, i) {
+      let n = int.max(list.length(hang), 1)
+      let mang = hang
+      let o =
+        int.range(0, rong, [], fn(acc, c) {
+          let j = c * n / rong
+          let v = list.drop(mang, j) |> list.first |> result.unwrap(0.0)
+          [ky(v), ..acc]
+        })
+        |> list.reverse
+        |> string.concat
+      "  "
+      <> string.pad_start(
+        list.drop(b.hang, i) |> list.first |> result.unwrap(""),
+        rong_nhan,
+        " ",
+      )
+      <> " │"
+      <> to(o)
+    })
+  list.flatten([
+    [tieu_de_terminal(b.tieu_de, mau), "  " <> mo_chu(b.ghi_chu, mau)],
+    dong,
+    [
+      "  " <> string.repeat(" ", rong_nhan) <> " └" <> string.repeat("─", rong),
+      "  "
+        <> string.repeat(" ", rong_nhan)
+        <> "  "
+        <> string.pad_end(
+        so_gon(b.x.tu),
+        rong - string.length(so_gon(b.x.den)),
+        " ",
+      )
+        <> so_gon(b.x.den),
+      "  "
+        <> string.repeat(" ", rong_nhan)
+        <> "  "
+        <> mo_chu(
+        b.x.nhan
+          <> " · mỗi dòng: "
+          <> b.nhan_y
+          <> " · "
+          <> b.ten
+          <> ": ░ ít → █ ≥ "
+          <> so_gon(b.tran),
+        mau,
+      ),
+    ],
+  ])
 }
 
 fn svg_cot(c: Cot) -> String {
