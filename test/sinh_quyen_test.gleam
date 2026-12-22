@@ -21,6 +21,7 @@ import sinh_quyen/lenh_quan_the
 import sinh_quyen/loai
 import sinh_quyen/luoi_2d as l2
 import sinh_quyen/luoi_dong as ld
+import sinh_quyen/luoi_ngau_nhien as lnn
 import sinh_quyen/luoi_thuc_an as lta
 import sinh_quyen/ma_tran as mt
 import sinh_quyen/manh_song as msg
@@ -1826,4 +1827,71 @@ pub fn luoi_2d_cli_test() {
     sinh_quyen.chay(["quan-the", "chuot-dong", "ran-rao", "luoi", "dau=xyz"]),
     "'dau' phải là",
   )
+}
+
+// ── Lưới 2 chiều ngẫu nhiên ──────────────────────────────────────────
+
+pub fn poisson_test() {
+  // Trung bình và phương sai đều bằng λ (cả nhánh Knuth lẫn nhánh chuẩn).
+  list.each([0.5, 3.0, 50.0], fn(l) {
+    let #(ds, _) =
+      int.range(0, 4000, #([], ngau_so.tao(7)), fn(acc, _) {
+        let #(ds, h) = acc
+        let #(k, h) = ngau_so.poisson(h, l)
+        #([int.to_float(k), ..ds], h)
+      })
+    let n = 4000.0
+    let tb = list.fold(ds, 0.0, fn(a, x) { a +. x }) /. n
+    let pv =
+      list.fold(ds, 0.0, fn(a, x) { a +. { x -. tb } *. { x -. tb } }) /. n
+    assert float.absolute_value(tb -. l) <. 0.08 *. l +. 0.05
+    assert float.absolute_value(pv -. l) <. 0.15 *. l +. 0.1
+  })
+  assert ngau_so.poisson(ngau_so.tao(1), 0.0).0 == 0
+}
+
+pub fn luoi_ngau_nhien_di_cu_bao_toan_test() {
+  // Không sinh, không chết: di cư chỉ chuyển cá thể, ở biên không mất ai.
+  let p = ThamSo(..lv_co_dien(), alpha: 0.0, beta: 0.0, delta: 0.0, gamma: 0.0)
+  let c = lnn.CauHinh(p, 6, 1.0, 2.0, 2.0, 0.1)
+  let l0 =
+    list.repeat(list.repeat(#(0, 0), 6), 5)
+    |> list.append([[#(0, 0), #(0, 0), #(300, 40), #(0, 0), #(0, 0), #(0, 0)]])
+  let kq = lnn.chay(c, l0, 20.0, 1.0, [20.0], ngau_so.tao(3))
+  let assert [#(_, l)] = kq.khung
+  let tong =
+    list.fold(list.flatten(l), #(0, 0), fn(a, o) { #(a.0 + o.0, a.1 + o.1) })
+  assert tong == #(300, 40)
+  // Đã lan ra: ô góc đối diện có người tới.
+  assert l2.o_tai(lnn.mat_do(c, l), 0, 0).0 >. 0.0
+}
+
+pub fn luoi_ngau_nhien_sinh_xoan_oc_test() {
+  // Đồng bộ: tất định không có lõi nào; có nhiễu thì sinh ra lõi.
+  let p = ThamSo(..lv_co_dien(), k: Some(300.0), h: 0.2)
+  let c = lnn.CauHinh(p, 24, 1.0, 0.1, 0.1, 0.1)
+  let assert Ok(l0) = lnn.ban_dau(c, l2.DongBo)
+  let kq = lnn.chay(c, l0, 60.0, 1.0, [60.0], ngau_so.tao(1))
+  assert kq.ket_cuc == gsm.CaHaiCon
+  let assert [#(_, l)] = kq.khung
+  let #(a, b) = lnn.loi_xoay(c, l)
+  assert a + b >= 2
+  let ct = l2.CauHinh(p, 24, 0.1, 0.1, 0.1)
+  let assert Ok(t0) = l2.ban_dau(ct, l2.DongBo)
+  let td = l2.chay(ct, t0, 60.0, 1.0, [60.0])
+  let assert [#(_, lt)] = td.khung
+  assert l2.loi_xoay(lt, td.can_bang) == #(0, 0)
+  // Làm mịn một lưới đều thì vẫn đều.
+  assert l2.lam_min([[#(2.0, 1.0), #(2.0, 1.0)], [#(2.0, 1.0), #(2.0, 1.0)]])
+    == [[#(2.0, 1.0), #(2.0, 1.0)], [#(2.0, 1.0), #(2.0, 1.0)]]
+}
+
+pub fn luoi_ngau_nhien_cli_test() {
+  let ra =
+    sinh_quyen.chay([
+      "quan-the", "chuot-dong", "ran-rao", "luoi", "ngau-nhien", "n=16",
+    ])
+  assert string.contains(ra, "LƯỚI 2 CHIỀU NGẪU NHIÊN: Chuột đồng ← Rắn ráo")
+  assert string.contains(ra, "Có nhiễu   Tất định")
+  assert string.contains(ra, "tau-leap")
 }

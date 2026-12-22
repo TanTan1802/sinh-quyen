@@ -38,6 +38,10 @@ export class MotDiem extends $CustomType {}
 export const KhoiDau$MotDiem = () => new MotDiem();
 export const KhoiDau$isMotDiem = (value) => value instanceof MotDiem;
 
+export class DongBo extends $CustomType {}
+export const KhoiDau$DongBo = () => new DongBo();
+export const KhoiDau$isDongBo = (value) => value instanceof DongBo;
+
 export class CauHinh extends $CustomType {
   constructor(p, n, di_cu_moi, di_cu_san, dt) {
     super();
@@ -174,7 +178,7 @@ export function ban_dau(c, kd) {
               v = $6[0];
               h$3 = $6[1];
               _block$1 = [[xs * (0.5 + u), ys * (0.5 + v)], h$3];
-            } else {
+            } else if (kd instanceof MotDiem) {
               let di = $int.to_float(i) - giua;
               let dj = $int.to_float(j) - giua;
               let trong = ((di * di) + (dj * dj)) <= (ban_kinh * ban_kinh);
@@ -191,6 +195,8 @@ export function ban_dau(c, kd) {
                 ],
                 h$1,
               ];
+            } else {
+              _block$1 = [[2.0 * xs, 0.5 * ys], h$1];
             }
             let $4 = _block$1;
             let cap;
@@ -476,6 +482,84 @@ export function chay(c, l0, nam, buoc_mau, moc) {
   chuoi = $1[2];
   
   return new KetQua(cb, $list.reverse(khung), $list.reverse(chuoi));
+}
+
+function cong3(hang) {
+  let rong = [0.0, 0.0, 0.0];
+  let _block;
+  let _pipe = listPrepend(rong, hang);
+  _block = $list.take(_pipe, $list.length(hang));
+  let trai = _block;
+  let phai = $list.append($list.drop(hang, 1), toList([rong]));
+  let _pipe$1 = $list.zip(hang, $list.zip(trai, phai));
+  return $list.map(
+    _pipe$1,
+    (o) => {
+      let a;
+      let b;
+      let c;
+      a = o[0];
+      b = o[1][0];
+      c = o[1][1];
+      return [(a[0] + b[0]) + c[0], (a[1] + b[1]) + c[1], (a[2] + b[2]) + c[2]];
+    },
+  );
+}
+
+/**
+ * Trung bình 3 × 3 quanh mỗi mảnh (ở biên chỉ lấy các mảnh có thật).
+ * Dùng trước khi đếm lõi xoáy trên lưới ngẫu nhiên: số cá thể nhỏ làm pha
+ * của từng mảnh nhảy lung tung, sinh ra lõi giả.
+ */
+export function lam_min(l) {
+  let ngang = $list.map(
+    l,
+    (hang) => {
+      return cong3($list.map(hang, (o) => { return [o[0], o[1], 1.0]; }));
+    },
+  );
+  let _block;
+  if (ngang instanceof $Empty) {
+    _block = ngang;
+  } else {
+    let d = ngang.head;
+    _block = $list.map(d, (_) => { return [0.0, 0.0, 0.0]; });
+  }
+  let rong = _block;
+  let _block$1;
+  let _pipe = listPrepend(rong, ngang);
+  _block$1 = $list.take(_pipe, $list.length(ngang));
+  let tren = _block$1;
+  let duoi = $list.append($list.drop(ngang, 1), toList([rong]));
+  let _pipe$1 = $list.zip(ngang, $list.zip(tren, duoi));
+  return $list.map(
+    _pipe$1,
+    (b) => {
+      let giua;
+      let t;
+      let d;
+      giua = b[0];
+      t = b[1][0];
+      d = b[1][1];
+      let _pipe$2 = $list.zip(giua, $list.zip(t, d));
+      return $list.map(
+        _pipe$2,
+        (o) => {
+          let a;
+          let b$1;
+          let c;
+          a = o[0];
+          b$1 = o[1][0];
+          c = o[1][1];
+          let n = (a[2] + b$1[2]) + c[2];
+          return [
+            divideFloat(((a[0] + b$1[0]) + c[0]), n),
+            divideFloat(((a[1] + b$1[1]) + c[1]), n),
+          ];
+        },
+      );
+    },
+  );
 }
 
 /**

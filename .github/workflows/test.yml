@@ -62,6 +62,8 @@ jobs:
           gleam run -- quan-the chuot-dong ran-rao manh-song | grep "Một mảnh lớn          20/20"
           gleam run -- quan-the chuot-dong ran-rao luoi | grep "năm 100       2 lõi  (1 quay thuận, 1 quay nghịch)"
           gleam run -- quan-the chuot-dong ran-rao luoi dau=ngau-nhien | grep "năm 100      45 lõi"
+          gleam run -- quan-the chuot-dong ran-rao luoi ngau-nhien | grep "   100           47          2"
+          gleam run -- quan-the chuot-dong ran-rao luoi ngau-nhien dau=dong | grep "Nhiễu SINH RA xoắn ốc"
       - name: Trang web tương tác (docs/web)
         run: |
           node scripts/xay_web.mjs

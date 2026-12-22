@@ -121,6 +121,7 @@ SINH THÁI
   quan-the <mồi> <kẻ săn> ngau-nhien     Bản ngẫu nhiên (Gillespie): bao lâu thì mất một loài
   quan-the <mồi> <kẻ săn> manh-song      Nhiều mảnh sống nối nhau bằng di cư (Huffaker)
   quan-the <mồi> <kẻ săn> luoi           Lưới 2 chiều: sóng xoắn ốc của mồi và kẻ săn
+  quan-the <mồi> <kẻ săn> luoi ngau-nhien  Lưới 2 chiều có nhiễu: nhiễu phá vỡ hay sinh ra xoắn ốc
   luoi-dong [bo=<mã>] [san=<mã>:<e>]     Lotka–Volterra cho CẢ lưới thức ăn
   on-dinh [hs=<γ>] [quet]                Ổn định của lưới: trị riêng, May, định luật elip
   ngau-nhien [mã] [n=] [th=] [svg=]     Quần thể nhỏ & may rủi (Gillespie), MVP, ảnh SVG

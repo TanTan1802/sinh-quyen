@@ -8,6 +8,7 @@ import gleam/result
 import gleam/string
 import sinh_quyen/hien_thi.{so_2}
 import sinh_quyen/lenh_luoi_2d
+import sinh_quyen/lenh_luoi_ngau_nhien
 import sinh_quyen/lenh_manh_song
 import sinh_quyen/lenh_san_moi_ngau_nhien
 import sinh_quyen/loai.{type Loai}
@@ -107,7 +108,8 @@ Tùy chọn (dạng khóa=giá-trị):
     Không đặt k=, h= thì dùng K = 300, h = 0.2: mỗi mảnh dao động mạnh rồi sụp
   luoi           lưới N × N mảnh (tất định): sóng tròn, sóng xoắn ốc, lõi xoáy
     n=60           cạnh lưới [10, 120] · di-cu=0.1 · svg=<tệp>.svg
-    dau=xoay       khởi đầu: xoay (mặt sóng gãy), ngau-nhien (dùng hat=), diem
+    dau=xoay       khởi đầu: xoay (mặt sóng gãy), ngau-nhien (dùng hat=), diem, dong
+    ngau-nhien     thêm nhiễu (tau-leap): n=40, quy-mo=1 mỗi ô · quet: quét Ω (~1 phút)
 
 Ví dụ:
   gleam run -- quan-the chuot-dong ran-rao
@@ -128,6 +130,8 @@ Nhiều mảnh sống: chia nhỏ và nối lại sống lâu hơn gộp chung:
 Lưới 2 chiều: sóng xoắn ốc:
   gleam run -- quan-the chuot-dong ran-rao luoi
   gleam run -- quan-the chuot-dong ran-rao luoi dau=ngau-nhien
+  gleam run -- quan-the chuot-dong ran-rao luoi ngau-nhien         (nhiễu phá vỡ xoắn ốc)
+  gleam run -- quan-the chuot-dong ran-rao luoi ngau-nhien dau=dong (nhiễu sinh ra xoắn ốc)
 
 Nghịch lý làm giàu (Holling II + sức chứa K):
   gleam run -- quan-the chuot-dong ran-rao h=0.2 k=100 pha   (ổn định)
@@ -313,8 +317,8 @@ pub fn chay(
             False,
             False,
             False,
-            lenh_luoi_2d.n_mac_dinh,
-            "xoay",
+            -1,
+            "",
             8,
             0.1,
             False,
@@ -328,9 +332,36 @@ pub fn chay(
         |> result.try(kiem_ag)
       {
         Error(loi) -> "❌ " <> loi <> "\nXem các tùy chọn: gleam run -- quan-the"
+        Ok(TuyChon(luoi: True, ngau_nhien: True, ..) as tc) -> {
+          let #(p, mac_dinh) = kh_mac_dinh(tc.kb.tham_so)
+          let assert Ok(kd) =
+            lenh_luoi_2d.doc_khoi_dau(chu_mac_dinh(tc.dau, "xoay"), tc.hat)
+          ghi_chu
+          <> lenh_luoi_ngau_nhien.bao_cao(
+            lenh_luoi_ngau_nhien.CaiDat(
+              ten_moi: moi.ten,
+              ten_san: san.ten,
+              p: p,
+              mac_dinh_kh: mac_dinh,
+              n: so_mac_dinh(tc.n, lenh_luoi_ngau_nhien.n_mac_dinh),
+              di_cu: tc.di_cu,
+              khoi_dau: kd,
+              nam: tc.kb.nam *. 2.5,
+              quy_mo: mac_dinh_so(
+                tc.quy_mo,
+                lenh_luoi_ngau_nhien.quy_mo_mac_dinh,
+              ),
+              hat: tc.hat,
+              quet: tc.quet,
+              svg: tc.svg,
+            ),
+            hien_thi.co_mau(),
+          )
+        }
         Ok(TuyChon(luoi: True, ..) as tc) -> {
           let #(p, mac_dinh) = kh_mac_dinh(tc.kb.tham_so)
-          let assert Ok(kd) = lenh_luoi_2d.doc_khoi_dau(tc.dau, tc.hat)
+          let assert Ok(kd) =
+            lenh_luoi_2d.doc_khoi_dau(chu_mac_dinh(tc.dau, "xoay"), tc.hat)
           ghi_chu
           <> lenh_luoi_2d.bao_cao(
             lenh_luoi_2d.CaiDat(
@@ -338,7 +369,7 @@ pub fn chay(
               ten_san: san.ten,
               p: p,
               mac_dinh_kh: mac_dinh,
-              n: tc.n,
+              n: so_mac_dinh(tc.n, lenh_luoi_2d.n_mac_dinh),
               di_cu: tc.di_cu,
               khoi_dau: kd,
               nam: tc.kb.nam *. 2.5,
@@ -407,6 +438,20 @@ fn kh_mac_dinh(p: ThamSo) -> #(ThamSo, Bool) {
       True,
     )
     False -> #(p, False)
+  }
+}
+
+fn so_mac_dinh(v: Int, md: Int) -> Int {
+  case v < 0 {
+    True -> md
+    False -> v
+  }
+}
+
+fn chu_mac_dinh(v: String, md: String) -> String {
+  case v {
+    "" -> md
+    _ -> v
   }
 }
 

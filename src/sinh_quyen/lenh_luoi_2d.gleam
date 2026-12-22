@@ -10,7 +10,7 @@ import sinh_quyen/bieu_do.{
   type Hinh, BanLuoi, BieuDo, Chuoi, Dam, Duong, Mo, Truc,
 }
 import sinh_quyen/hien_thi
-import sinh_quyen/luoi_2d.{type KhoiDau, GaySong, MotDiem, NgauNhien} as l2
+import sinh_quyen/luoi_2d.{type KhoiDau, DongBo, GaySong, MotDiem, NgauNhien} as l2
 import sinh_quyen/quan_the.{type ThamSo} as qt
 
 pub type CaiDat {
@@ -35,9 +35,10 @@ pub fn doc_khoi_dau(s: String, hat: Int) -> Result(KhoiDau, String) {
     "xoay" | "gay-song" -> Ok(GaySong)
     "ngau-nhien" -> Ok(NgauNhien(hat))
     "diem" -> Ok(MotDiem)
+    "dong" | "dong-bo" -> Ok(DongBo)
     _ ->
       Error(
-        "'dau' phải là xoay (mặt sóng gãy), ngau-nhien hoặc diem (kẻ săn xâm nhập ở giữa).",
+        "'dau' phải là xoay (mặt sóng gãy), ngau-nhien, diem (kẻ săn xâm nhập ở giữa) hoặc dong (mọi mảnh đồng bộ).",
       )
   }
 }
@@ -63,6 +64,7 @@ fn ten_khoi_dau(kd: KhoiDau) -> String {
     NgauNhien(h) ->
       "mỗi mảnh một pha ngẫu nhiên (hạt " <> int.to_string(h) <> ")"
     MotDiem -> "mồi phủ kín, kẻ săn xâm nhập ở giữa"
+    DongBo -> "mọi mảnh giống hệt nhau (đồng bộ)"
   }
 }
 
@@ -286,6 +288,12 @@ fn giai_thich(c: CaiDat, loi: List(#(Float, #(Int, Int)))) -> List(String) {
         <> " lõi ở năm "
         <> so_nguyen(c.nam)
         <> ".",
+    ]
+    DongBo -> [
+      "   • Ở đây: mọi mảnh giống hệt nhau nên dao động cùng nhịp mãi mãi, không có",
+      "     sóng ("
+        <> int.to_string(cuoi)
+        <> " lõi). Thêm `ngau-nhien` để xem nhiễu phá vỡ sự đồng bộ này.",
     ]
   }
   list.flatten([

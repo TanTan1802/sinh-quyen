@@ -31,6 +31,8 @@ pub type KhoiDau {
   NgauNhien(hat: Int)
   /// Mồi phủ kín, kẻ săn xâm nhập ở giữa: sóng tròn lan ra.
   MotDiem
+  /// Mọi mảnh giống hệt nhau: bản tất định dao động đồng bộ mãi mãi.
+  DongBo
 }
 
 pub type CauHinh {
@@ -117,6 +119,7 @@ pub fn ban_dau(c: CauHinh, kd: KhoiDau) -> Result(Luoi, Nil) {
                   let #(v, h) = ngau_so.deu(h)
                   #(#(xs *. { 0.5 +. u }, ys *. { 0.5 +. v }), h)
                 }
+                DongBo -> #(#(2.0 *. xs, 0.5 *. ys), h)
                 MotDiem -> {
                   let di = int.to_float(i) -. giua
                   let dj = int.to_float(j) -. giua
@@ -298,6 +301,42 @@ pub fn o_tai(l: Luoi, i: Int, j: Int) -> #(Float, Float) {
 }
 
 // ── Lõi xoáy ─────────────────────────────────────────────────────────
+
+/// Trung bình 3 × 3 quanh mỗi mảnh (ở biên chỉ lấy các mảnh có thật).
+/// Dùng trước khi đếm lõi xoáy trên lưới ngẫu nhiên: số cá thể nhỏ làm pha
+/// của từng mảnh nhảy lung tung, sinh ra lõi giả.
+pub fn lam_min(l: Luoi) -> Luoi {
+  let ngang =
+    list.map(l, fn(hang) { cong3(list.map(hang, fn(o) { #(o.0, o.1, 1.0) })) })
+  // Cộng dọc: hàng trên + hàng này + hàng dưới.
+  let rong = case ngang {
+    [d, ..] -> list.map(d, fn(_) { #(0.0, 0.0, 0.0) })
+    [] -> []
+  }
+  let tren = [rong, ..ngang] |> list.take(list.length(ngang))
+  let duoi = list.append(list.drop(ngang, 1), [rong])
+  list.zip(ngang, list.zip(tren, duoi))
+  |> list.map(fn(b) {
+    let #(giua, #(t, d)) = b
+    list.zip(giua, list.zip(t, d))
+    |> list.map(fn(o) {
+      let #(a, #(b, c)) = o
+      let n = a.2 +. b.2 +. c.2
+      #({ a.0 +. b.0 +. c.0 } /. n, { a.1 +. b.1 +. c.1 } /. n)
+    })
+  })
+}
+
+fn cong3(hang: List(#(Float, Float, Float))) -> List(#(Float, Float, Float)) {
+  let rong = #(0.0, 0.0, 0.0)
+  let trai = [rong, ..hang] |> list.take(list.length(hang))
+  let phai = list.append(list.drop(hang, 1), [rong])
+  list.zip(hang, list.zip(trai, phai))
+  |> list.map(fn(o) {
+    let #(a, #(b, c)) = o
+    #(a.0 +. b.0 +. c.0, a.1 +. b.1 +. c.1, a.2 +. b.2 +. c.2)
+  })
+}
 
 /// Số lõi xoáy: những ô 2 × 2 mà pha (góc quanh điểm cân bằng trong mặt
 /// phẳng mồi – kẻ săn) quay trọn một vòng khi đi quanh bốn góc.

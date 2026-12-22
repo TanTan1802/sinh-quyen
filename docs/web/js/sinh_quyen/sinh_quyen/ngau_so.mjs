@@ -75,6 +75,56 @@ export function chuan(h) {
   return [r * cos(6.283185307179586 * u2), h$2];
 }
 
+function knuth(loop$h, loop$nguong, loop$p, loop$k) {
+  while (true) {
+    let h = loop$h;
+    let nguong = loop$nguong;
+    let p = loop$p;
+    let k = loop$k;
+    let $ = deu(h);
+    let u;
+    let h$1;
+    u = $[0];
+    h$1 = $[1];
+    let p$1 = p * u;
+    let $1 = p$1 <= nguong;
+    if ($1) {
+      return [k, h$1];
+    } else {
+      loop$h = h$1;
+      loop$nguong = nguong;
+      loop$p = p$1;
+      loop$k = k + 1;
+    }
+  }
+}
+
+/**
+ * Số Poisson với trung bình `l`. Dưới 10: cách nhân của Knuth (chính xác);
+ * từ 10 trở lên: xấp xỉ chuẩn làm tròn (độ lệch phân phối cỡ 1/√l, đủ
+ * cho tau-leap; Knuth cần tới l số ngẫu nhiên nên chậm khi l lớn).
+ */
+export function poisson(h, l) {
+  let $ = l <= 0.0;
+  let $1 = l < 10.0;
+  if ($) {
+    return [0, h];
+  } else if ($1) {
+    return knuth(h, $float.exponential(0.0 - l), 1.0, 0);
+  } else {
+    let $2 = chuan(h);
+    let z;
+    let h$1;
+    z = $2[0];
+    h$1 = $2[1];
+    let _block;
+    let _pipe = $float.square_root(l);
+    _block = $result.unwrap(_pipe, 0.0);
+    let can = _block;
+    return [$int.max(0, $float.round(l + (can * z))), h$1];
+  }
+}
+
 /**
  * Tách một hạt mới cho một luồng độc lập (vd. lần mô phỏng thứ i).
  */
