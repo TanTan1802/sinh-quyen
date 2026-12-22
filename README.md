@@ -1321,8 +1321,11 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [x] Nhiều mảnh trên lưới 2 chiều (sóng xoắn ốc)
 - [x] Lưới 2 chiều ngẫu nhiên (tau-leap): nhiễu phá vỡ và sinh ra xoắn ốc
 - [x] Mảnh có chất lượng khác nhau (nguồn – hút)
-- [x] Ảnh thật cho từng loài (iNaturalist, Wikimedia Commons, giấy phép Creative Commons)
-- [x] Bài viết chi tiết cho từng loài
+- [x] Ảnh thật cho từng loài (iNaturalist, Smithsonian, Wikimedia Commons, giấy phép mở)
+- [x] Bài viết chi tiết cho từng loài, một trang Markdown cho mỗi loài
+- [x] Tìm trong bài viết, đố vui (web và dòng lệnh), dòng thời gian 538 triệu năm
+- [x] Dùng khi mất mạng (PWA)
+- [ ] Ảnh cho 9 loài còn thiếu (bò xám, trai lý, 7 hoá thạch): cần nguồn mở có ảnh mẫu vật
 - [ ] Suy thoái cận huyết (giảm b khi N nhỏ kéo dài) và vòng xoáy tuyệt chủng
 - [x] Trang HTML tương tác (kéo thanh trượt b, d, K, th rồi xem quỹ đạo ngay)
 - [ ] Tính ED thật từ cây phát sinh chủng loại có chiều dài nhánh
