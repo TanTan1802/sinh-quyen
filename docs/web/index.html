@@ -145,6 +145,9 @@ svg.bd text{fill:var(--ink2);font-size:12px;font-family:inherit}
 .dv-anh{margin:0;background:#111;border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;position:relative}
 .dv-anh img{width:100%;height:100%;object-fit:contain}
 .dv-cap label{margin:0}
+.dv-kho{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+.dv-kho input{width:auto;margin:0}
+.dv.kho .dv-chon button:not(:disabled) i{display:none}
 .dv-cap select{width:auto;flex:0 1 auto}
 .dv-anh figcaption{position:absolute;left:0;right:0;bottom:0;padding:6px 10px;font-size:12px;color:#ddd;background:linear-gradient(transparent,#000a)}
 .dv-anh figcaption a{color:#bfe3cf}
@@ -720,6 +723,7 @@ footer p{margin:0 0 6px;max-width:80ch}
         <option value="vn">Đặc hữu và bị đe doạ ở Việt Nam</option>
         <option value="tien-su">Tiền sử (mẫu vật)</option>
       </select>
+      <label class="dv-kho"><input type="checkbox" id="dv-kho"> Khó: ẩn tên khoa học</label>
       <button type="button" id="dv-moi">↻ Lượt mới</button>
     </div>
     <figure class="dv-anh"><img id="dv-img" alt="Ảnh loài cần đoán"><figcaption id="dv-ghi"></figcaption></figure>

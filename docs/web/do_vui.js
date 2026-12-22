@@ -109,6 +109,14 @@ import { esc } from "./ve.js";
   };
 
   $("dv-nhom").addEventListener("change", bat_dau);
+  // Chế độ khó: tên khoa học chỉ hiện sau khi trả lời. Nhớ lựa chọn trên máy.
+  const kho = () => document.querySelector(".dv").classList.toggle("kho", $("dv-kho").checked);
+  $("dv-kho").checked = localStorage.getItem("sq-do-vui-kho") === "1";
+  kho();
+  $("dv-kho").addEventListener("change", () => {
+    localStorage.setItem("sq-do-vui-kho", $("dv-kho").checked ? "1" : "0");
+    kho();
+  });
   $("dv-moi").addEventListener("click", bat_dau);
   window.addEventListener("tab", (e) => {
     if (e.detail === 5 && !luot) bat_dau();

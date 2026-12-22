@@ -108,7 +108,7 @@ hồ sơ có đường dẫn riêng, ví dụ
 Thẻ **🎯 Đố vui** hỏi mười câu một lượt: nhìn ảnh thật, chọn đúng loài trong bốn
 lựa chọn (các lựa chọn sai lấy từ cùng lớp nên không dễ), rồi đọc tóm tắt và mở
 bài viết. Chọn nhóm: mọi loài, động vật, thực vật và nấm, loài Việt Nam bị đe
-doạ, hay mẫu vật tiền sử. Kỷ lục lưu trên máy.
+doạ, hay mẫu vật tiền sử; chế độ khó ẩn tên khoa học. Kỷ lục lưu trên máy.
 
 <!-- anh:bat-dau -->
 <table>
