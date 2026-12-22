@@ -897,6 +897,13 @@ quả với dòng lệnh** (trang hiện sẵn lệnh tương ứng, có nút sa
   `gillespie_san_moi.gleam`, nên ra đúng 139 / 61 lần như dòng lệnh.
 
   <p align="center"><img src="docs/hinh/web-moi-san.jpg" width="760" alt="Thẻ mồi – kẻ săn: 100% mất một loài trong 400 năm, trung vị năm 12, 69,5% con mồi mất trước, chu kỳ tất định 8,9 năm; quỹ đạo chuột và rắn, mặt phẳng pha, biểu đồ cột năm mất loài và đường quét quy mô"></p>
+- **Thẻ thứ ba, "Nhiều mảnh"** (`#manh-song`): kéo số mảnh, tốc độ di cư, Ω,
+  K, h. Có tổng số cá thể, bản đồ nhiệt mồi từng mảnh (di chuột xem từng ô),
+  bốn cách chia cùng số cá thể, đường quét di cư so với một mảnh lớn. Gọi
+  thẳng `manh_song.gleam`, nên ra đúng 17/20 như dòng lệnh. Chạy hết khoảng
+  25 giây, các con số hiện dần.
+
+  <p align="center"><img src="docs/hinh/web-manh-song.jpg" width="760" alt="Thẻ nhiều mảnh: 8 mảnh nối nhau còn đủ hai loài 17/20 lần, một mảnh lớn cùng tổng số 0/20; tổng số chuột và rắn theo thời gian, bản đồ nhiệt chuột trên 8 mảnh, thanh so sánh bốn cách chia và đường quét di cư hình cái bướu"></p>
 - Sáng / tối theo hệ thống, dùng được trên điện thoại.
 
 ```bash
@@ -1120,6 +1127,6 @@ src/
 test/sinh_quyen_test.gleam      138 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 docs/hinh/                      Ảnh SVG / PNG do chính chương trình vẽ
-docs/web/                       Trang tương tác: index.html, app.js, js/ (mã Gleam đã biên dịch)
+docs/web/                       Trang tương tác: index.html, app.js, moi_san.js, manh.js, tabs.js, js/ (mã Gleam đã biên dịch)
 scripts/                        xay_web.mjs (chép module cho trang), kiem_tra_web.mjs
 ```

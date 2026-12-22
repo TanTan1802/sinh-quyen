@@ -9,45 +9,19 @@ import * as dl from "./js/sinh_quyen/sinh_quyen/du_lieu.mjs";
 import { Some, None } from "./js/gleam_stdlib/gleam/option.mjs";
 import { Ok, toList } from "./js/sinh_quyen/gleam.mjs";
 import { so, pt, esc, tran_dep, khung, duong, chu_giai, tip } from "./ve.js";
+import { KB } from "./kich_ban.js";
 
 {
   const $ = (id) => document.getElementById(id);
 
-  // ── Thẻ (tab) ────────────────────────────────────────────────────
-  const tabs = [
-    [$("tab-1"), $("trang-1"), $("dau-1")],
-    [$("tab-2"), $("trang-2"), $("dau-2")],
-  ];
+  // Mở thẻ lần đầu thì mới chạy (tabs.js phát sự kiện "tab").
   let da_mo = false;
-  const chon_tab = (i, ghi = true) => {
-    tabs.forEach(([b, p, d], j) => {
-      b.setAttribute("aria-selected", String(i === j));
-      b.tabIndex = i === j ? 0 : -1;
-      p.hidden = i !== j;
-      d.hidden = i !== j;
-    });
-    if (ghi) history.replaceState(null, "", i === 1 ? "#moi-san" : location.pathname + location.search);
-    if (i === 1 && !da_mo) { da_mo = true; khoi_dong(); }
-    else if (i === 1) ve_tat_ca();
-  };
-  tabs.forEach(([b], i) => {
-    b.addEventListener("click", () => chon_tab(i));
-    b.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-        const j = (i + 1) % 2;
-        chon_tab(j);
-        tabs[j][0].focus();
-      }
-    });
+  window.addEventListener("tab", (e) => {
+    if (e.detail !== 1) return;
+    if (!da_mo) { da_mo = true; khoi_dong(); }
+    else ve_tat_ca();
   });
 
-  // ── Kịch bản: giống kich_ban() trong lenh_quan_the.gleam ─────────
-  const KB = [
-    { moi: "chuot-dong", san: "ran-rao", alpha: 1.0, beta: 0.1, delta: 0.02, gamma: 0.5, x0: 40, y0: 8, nam: 40 },
-    { moi: "huou-sao", san: "ho", alpha: 0.4, beta: 0.05, delta: 0.004, gamma: 0.2, x0: 80, y0: 5, nam: 100 },
-    { moi: "chau-chau", san: "ech-dong", alpha: 2.0, beta: 0.05, delta: 0.01, gamma: 1.0, x0: 150, y0: 30, nam: 20 },
-    { moi: "ca-chep", san: "co-trang", alpha: 0.8, beta: 0.04, delta: 0.01, gamma: 0.4, x0: 60, y0: 15, nam: 50 },
-  ];
   const loai = dl.tat_ca().toArray();
   const ten = (ma) => loai.find((l) => l.ma === ma)?.ten ?? ma;
   const OM = [0.25, 0.5, 1, 2, 3, 5, 8, 10];
@@ -393,5 +367,4 @@ import { so, pt, esc, tran_dep, khung, duong, chu_giai, tip } from "./ve.js";
     chay();
   }
 
-  if (location.hash === "#moi-san") chon_tab(1, false);
 }

@@ -20,3 +20,11 @@ const [m, s] = [sm.moi_truoc.toArray().length, sm.san_truoc.toArray().length];
 if (m !== 139 || s !== 61) throw new Error(`Mồi – kẻ săn: mong đợi 139/61, được ${m}/${s}`);
 console.log(`Trang web, mồi – kẻ săn: ${m} lần mồi mất trước, ${s} lần kẻ săn mất trước, khớp dòng lệnh`);
 console.log(`Trang web: ${tk.so_tuyet_chung}/500 lần tuyệt chủng, khớp dòng lệnh`);
+// Nhiều mảnh sống: như `quan-the chuot-dong ran-rao manh-song` (8 mảnh nối nhau: 3/20 mất, 1 / 2).
+import * as ms from "../docs/web/js/sinh_quyen/sinh_quyen/manh_song.mjs";
+import { Some } from "../docs/web/js/gleam_stdlib/gleam/option.mjs";
+const pm = new qt.ThamSo(1.0, 0.1, 0.02, 0.5, new Some(300), 0, 0.2, 0, 0, false);
+const ch = new ms.CauHinh(pm, 0.5, 8, 0.1, 0.1);
+const mm = ms.nhieu_lan(ch, ms.ban_dau(ch, 40, 8, true), 100, 20, ns.tach(ns.tao(1), 4));
+if (mm.moi_truoc !== 1 || mm.san_truoc !== 2) throw new Error(`Nhiều mảnh: mong đợi 1/2, được ${mm.moi_truoc}/${mm.san_truoc}`);
+console.log(`Trang web, nhiều mảnh: ${mm.moi_truoc + mm.san_truoc}/20 lần mất một loài, khớp dòng lệnh`);

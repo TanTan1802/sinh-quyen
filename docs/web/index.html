@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quần thể nhỏ và may rủi</title>
-<meta name="claude:search" content="Trình mô phỏng tương tác quần thể động vật nhỏ bằng thuật toán Gillespie: kéo thanh trượt số cá thể, tốc độ sinh, tốc độ chết, biến động môi trường và thảm họa để xem các quỹ đạo ngẫu nhiên, xác suất tuyệt chủng và quần thể tối thiểu để tồn tại (MVP). Nền xanh rừng thẫm, biểu đồ đường và cột có chú thích khi rê chuột. Thẻ thứ hai: cặp mồi – kẻ săn Lotka–Volterra ngẫu nhiên (chuột đồng và rắn ráo, hươu sao và hổ), mặt phẳng pha, năm mất loài, quét quy mô quần thể có và không có sức chứa. Còn gọi là phân tích khả năng tồn tại của quần thể (PVA), mô hình sinh – tử ngẫu nhiên.">
+<meta name="claude:search" content="Trình mô phỏng tương tác quần thể động vật nhỏ bằng thuật toán Gillespie: kéo thanh trượt số cá thể, tốc độ sinh, tốc độ chết, biến động môi trường và thảm họa để xem các quỹ đạo ngẫu nhiên, xác suất tuyệt chủng và quần thể tối thiểu để tồn tại (MVP). Nền xanh rừng thẫm, biểu đồ đường và cột có chú thích khi rê chuột. Thẻ thứ ba: nhiều mảnh sống nối nhau bằng di cư (thí nghiệm ve trên quả cam của Huffaker), bản đồ nhiệt từng mảnh, so sánh một mảnh lớn với nhiều mảnh nhỏ, quét tốc độ di cư. Thẻ thứ hai: cặp mồi – kẻ săn Lotka–Volterra ngẫu nhiên (chuột đồng và rắn ráo, hươu sao và hổ), mặt phẳng pha, năm mất loài, quét quy mô quần thể có và không có sức chứa. Còn gọi là phân tích khả năng tồn tại của quần thể (PVA), mô hình sinh – tử ngẫu nhiên.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -114,6 +114,7 @@ footer p{margin:0 0 6px;max-width:80ch}
     <nav class="the-tab" role="tablist" aria-label="Chọn mô phỏng">
       <button type="button" role="tab" id="tab-1" aria-controls="trang-1" aria-selected="true">🎲 Một quần thể</button>
       <button type="button" role="tab" id="tab-2" aria-controls="trang-2" aria-selected="false">🐇🐍 Mồi – kẻ săn</button>
+      <button type="button" role="tab" id="tab-3" aria-controls="trang-3" aria-selected="false">🍊 Nhiều mảnh</button>
     </nav>
     <div id="dau-1">
     <h1 id="tieu-de">Quần thể nhỏ và may rủi</h1>
@@ -133,6 +134,16 @@ footer p{margin:0 0 6px;max-width:80ch}
         <div><b id="m-trung-vi">—</b><span>trung vị năm mất loài đầu tiên</span><small id="m-som">&nbsp;</small></div>
         <div><b id="m-ai">—</b><span>con mồi mất trước</span><small id="m-ai-ghi">&nbsp;</small></div>
         <div><b id="m-chu-ky">—</b><span id="m-chu-ky-nhan">chu kỳ tất định</span><small id="m-chu-ky-ghi">&nbsp;</small></div>
+      </div>
+    </div>
+    <div id="dau-3" hidden>
+      <h1>Chia nhỏ, nối lại</h1>
+      <p class="lede">Huffaker (1958) nuôi ve ăn cam và ve săn mồi trên những quả cam. Vài quả cam: kẻ săn xóa sạch mồi rồi chết theo. 120 quả cam ngăn bằng rào vaseline, nối bằng que gỗ: hai loài dao động ba đợt trong khoảng 70 tuần. Cùng số cá thể, cách chia quyết định ai sống.</p>
+      <div class="so" aria-live="polite">
+        <div><b class="nong" id="n-noi">—</b><span id="n-noi-nhan">mảnh nối nhau còn đủ hai loài</span><small id="n-noi-ghi">&nbsp;</small></div>
+        <div><b id="n-lon">—</b><span>một mảnh lớn cùng tổng số</span><small id="n-lon-ghi">&nbsp;</small></div>
+        <div><b id="n-tach">—</b><span>các mảnh tách biệt</span><small>không di cư</small></div>
+        <div><b id="n-mot">—</b><span>một mảnh nhỏ</span><small id="n-mot-ghi">&nbsp;</small></div>
       </div>
     </div>
   </div>
@@ -325,15 +336,103 @@ footer p{margin:0 0 6px;max-width:80ch}
 </section>
 </div>
 
+<div id="trang-3" role="tabpanel" aria-labelledby="tab-3" hidden>
+<main class="band">
+  <div class="wrap">
+    <div class="luoi-chinh">
+      <aside aria-label="Thiết lập nhiều mảnh">
+        <h2>Thiết lập</h2>
+        <div class="dk">
+          <label for="n-cap">Cặp mồi – kẻ săn</label>
+          <select id="n-cap"></select>
+        </div>
+        <div class="dk"><div class="hang"><label for="n-manh">Số mảnh (xếp thành vòng)</label><output id="n-manh-ra"></output></div><input type="range" id="n-manh" min="2" max="16" step="1"></div>
+        <div class="dk"><div class="hang"><label for="n-dc">Di cư (mỗi cá thể / năm)</label><output id="n-dc-ra"></output></div><input type="range" id="n-dc" min="0" max="7" step="1"></div>
+        <div class="dk"><div class="hang"><label for="n-om">Quy mô Ω của mỗi mảnh</label><output id="n-om-ra"></output></div><input type="range" id="n-om" min="0" max="3" step="1"></div>
+        <p class="ghi-nho" id="n-n0">&nbsp;</p>
+        <div class="dk"><div class="hang"><label for="n-k">Sức chứa K của mỗi mảnh</label><output id="n-k-ra"></output></div><input type="range" id="n-k" min="0" max="100" step="1"></div>
+        <div class="dk"><div class="hang"><label for="n-h">Thời gian xử lý h (Holling II)</label><output id="n-h-ra"></output></div><input type="range" id="n-h" min="0" max="0.5" step="0.01"></div>
+        <p class="ghi-nho">K lớn và h &gt; 0 làm mỗi mảnh dao động mạnh rồi sụp (nghịch lý làm giàu), như ve trên một quả cam.</p>
+        <div class="dk">
+          <label for="n-hat">Hạt giống ngẫu nhiên</label>
+          <div class="gop"><input type="number" id="n-hat" min="0" max="999999999" step="1"><button type="button" id="n-hat-moi">Hạt mới</button></div>
+        </div>
+        <div class="nut"><button type="button" id="n-hoan-tac" disabled>Hoàn tác</button><button type="button" id="n-dat-lai">Đặt lại</button></div>
+      </aside>
+
+      <div class="cot-phai">
+        <section class="the" aria-labelledby="nt1">
+          <h2 id="nt1">Tổng số cá thể trên mọi mảnh</h2>
+          <p class="ghi" id="ng1">&nbsp;</p>
+          <div class="chu-giai" id="ncg1"></div>
+          <svg class="bd" id="nbd1" role="img" aria-labelledby="nt1"></svg>
+          <div class="tip" id="ntip1"></div>
+        </section>
+        <section class="the" aria-labelledby="nt2" style="margin-top:24px">
+          <h2 id="nt2">Con mồi trên từng mảnh</h2>
+          <p class="ghi" id="ng2">Cùng quỹ đạo ở trên · ô trống: mảnh đã mất hết mồi · các vệt chéo là "sóng" mồi lan quanh vòng</p>
+          <div class="chu-giai" id="ncg2"></div>
+          <svg class="bd" id="nbd2" role="img" aria-labelledby="nt2"></svg>
+          <div class="tip" id="ntip2"></div>
+        </section>
+        <div class="duoi">
+          <section class="the" aria-labelledby="nt3">
+            <h2 id="nt3">Cùng số cá thể, khác cách chia</h2>
+            <p class="ghi" id="ng3">&nbsp;</p>
+            <svg class="bd" id="nbd3" role="img" aria-labelledby="nt3"></svg>
+            <div class="tip" id="ntip3"></div>
+          </section>
+          <section class="the" aria-labelledby="nt4">
+            <h2 id="nt4">Di cư bao nhiêu là vừa?</h2>
+            <p class="ghi" id="ng4">&nbsp;</p>
+            <div class="chu-giai" id="ncg4"></div>
+            <svg class="bd" id="nbd4" role="img" aria-labelledby="nt4"></svg>
+            <div class="tip" id="ntip4"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+    <details>
+      <summary>Bảng số liệu</summary>
+      <div class="scroll" id="n-bang"></div>
+    </details>
+  </div>
+</main>
+
+<section class="band giai" aria-labelledby="nt5">
+  <div class="wrap">
+    <h2 id="nt5" style="font-size:24px;margin:0 0 18px">Vì sao nhiều mảnh nhỏ sống lâu hơn một mảnh lớn</h2>
+    <div class="ba">
+      <div><span class="muc" style="width:30%"></span><h3>Di cư quá ít</h3><p>Mỗi mảnh tự dao động rồi tự sụp. Mảnh trống không có ai tới tái định cư, nên các mảnh lần lượt mất cho tới hết.</p></div>
+      <div><span class="muc" style="width:100%"></span><h3>Vừa phải</h3><p>Các mảnh lệch pha: mảnh này vừa mất mồi thì mảnh bên cạnh vẫn còn. Mồi tràn sang mảnh trống trước khi kẻ săn tìm tới. Cục bộ mất rồi lại có, toàn cục thì tồn tại (Levins 1969).</p></div>
+      <div><span class="muc" style="width:45%"></span><h3>Di cư quá nhiều</h3><p>Cá thể trộn đều giữa các mảnh nên các mảnh đồng bộ, dao động cùng nhịp. Cả hệ thành một mảnh lớn, và một mảnh lớn vẫn sụp như mảnh nhỏ.</p></div>
+    </div>
+    <div class="ba" style="margin-top:28px">
+      <div>
+        <h3>Trong bảo tồn</h3>
+        <p style="color:var(--ink2);margin:0">Đây là cơ sở của hành lang sinh thái: nối các khu rừng bị chia cắt để quần thể ở mảnh này cứu được mảnh kia. Nhưng hành lang cũng mở đường cho dịch bệnh và kẻ săn, nên "nối nhiều nhất" không phải lúc nào cũng tốt nhất.</p>
+      </div>
+      <div>
+        <h3>Chạy đúng mô phỏng này trên dòng lệnh</h3>
+        <p style="color:var(--ink2);margin:0">Trang gọi thẳng <code>manh_song.gleam</code> đã biên dịch. Cùng hạt giống thì bảng so sánh trùng với lệnh:</p>
+        <div class="lenh"><pre><code id="n-lenh"></code></pre><button type="button" id="n-sao-chep">Sao chép</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
 <footer class="band">
   <div class="wrap">
     <p>Tham số sinh – tử dùng chung cho mọi loài, chỉ để minh họa, không phải số đo của loài thật. N₀ theo loài là ngưỡng phân hạng tiêu chí D của IUCN (CR &lt; 50, EN &lt; 250, VU &lt; 1000 cá thể trưởng thành), không phải số đếm thực tế.</p>
     <p>Tham số mồi – kẻ săn là các kịch bản minh họa của lệnh <code>quan-the</code>, chọn để thấy rõ dao động, không phải số đo thực địa.</p>
-    <p>Mã nguồn: <a href="https://github.com/TanTan1802/sinh-quyen">github.com/TanTan1802/sinh-quyen</a> (<code>src/sinh_quyen/gillespie.gleam</code>, <code>gillespie_san_moi.gleam</code>, <code>docs/web</code>).</p>
+    <p>Mã nguồn: <a href="https://github.com/TanTan1802/sinh-quyen">github.com/TanTan1802/sinh-quyen</a> (<code>src/sinh_quyen/gillespie.gleam</code>, <code>gillespie_san_moi.gleam</code>, <code>manh_song.gleam</code>, <code>docs/web</code>).</p>
   </div>
 </footer>
 
 <script type="module" src="app.js"></script>
 <script type="module" src="moi_san.js"></script>
+<script type="module" src="manh.js"></script>
+<script type="module" src="tabs.js"></script>
 </body>
 </html>

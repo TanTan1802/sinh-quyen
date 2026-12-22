@@ -11,6 +11,7 @@ const dich = "docs/web/js";
 const diem_vao = [
   "sinh_quyen/sinh_quyen/gillespie.mjs",
   "sinh_quyen/sinh_quyen/gillespie_san_moi.mjs",
+  "sinh_quyen/sinh_quyen/manh_song.mjs",
   "sinh_quyen/sinh_quyen/quan_the.mjs",
   "sinh_quyen/sinh_quyen/ngau_so.mjs",
   "sinh_quyen/sinh_quyen/du_lieu.mjs",
