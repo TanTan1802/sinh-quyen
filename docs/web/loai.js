@@ -187,12 +187,42 @@ import { esc } from "./ve.js";
     for (const b of $("tg").querySelectorAll(".tg-nhan")) b.addEventListener("click", () => mo(b.dataset.ma));
   };
 
+  // Loài hôm nay: chọn theo ngày (giờ địa phương) trong số loài có ảnh,
+  // nên cả ngày ai mở trang cũng thấy cùng một loài; "Loài khác" xem ngẫu nhiên.
+  const co_anh = ds.filter((l) => dd(l.ma));
+  const ve_hom_nay = (l) => {
+    const a = dd(l.ma), b = theo_bai[l.ma];
+    const muc = b ? b.muc.toArray() : [];
+    const thu_vi = (muc.find((m) => m[0] === "Có thể bạn chưa biết") ?? muc[muc.length - 1])?.[1];
+    const [ma_muc, ten_muc] = MUC[tt(l)];
+    $("hom-nay").innerHTML = `
+      <img src="${GOC}${esc(a.tep)}" alt="${esc(l.ten)}">
+      <div class="nd">
+        <div class="nhan">🌱 Loài hôm nay</div>
+        <h2>${esc(l.ten)}</h2>
+        <p class="kh">${esc(lo.ten_khoa_hoc(l))} · <span class="muc muc-${ma_muc === "?" ? "DD" : ma_muc}">${ma_muc}</span> ${esc(ten_muc)}</p>
+        ${b ? `<p>${esc(b.tom_tat)}</p>` : ""}
+        ${thu_vi ? `<blockquote>💡 ${esc(thu_vi)}</blockquote>` : ""}
+        <div class="hang"><button type="button" id="hn-doc">Đọc bài đầy đủ</button><button type="button" id="hn-khac">↻ Loài khác</button></div>
+        <p class="ghi-nho">Ảnh: ${esc(a.tac_gia)} · ${esc(a.giay_phep)}</p>
+      </div>`;
+    $("hn-doc").addEventListener("click", () => mo(l.ma));
+    $("hn-khac").addEventListener("click", () => ve_hom_nay(co_anh[Math.floor(Math.random() * co_anh.length)]));
+  };
+  const hom_nay = () => {
+    const d = new Date();
+    const so = d.getFullYear() * 1000 + Math.floor((d - new Date(d.getFullYear(), 0, 1)) / 864e5);
+    // Trộn số ngày để hai ngày liền nhau không ra hai loài liền nhau trong danh sách.
+    return co_anh[(so * 2654435761) % 4294967296 % co_anh.length];
+  };
+
   let da_mo = false;
   window.addEventListener("tab", (e) => {
     if (e.detail !== 4 || da_mo) return;
     da_mo = true;
     ve();
     ve_dong_tg();
+    ve_hom_nay(hom_nay());
     mo_theo_hash();
   });
 }

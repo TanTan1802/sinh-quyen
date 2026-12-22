@@ -88,7 +88,8 @@ Lịch sử Tự nhiên Smithsonian (CC0). Kèm liên kết Wikipedia và Nation
 gleam run -- xem ho        # hồ sơ, bài viết, rồi ảnh, tác giả, giấy phép, liên kết
 ```
 
-Trang tương tác có thẻ **📷 Các loài**: lưới ảnh, lọc theo giới, Sách Đỏ, đặc
+Trang tương tác có thẻ **📷 Các loài**: mở đầu bằng **loài hôm nay** (đổi mỗi
+ngày, kèm một điều thú vị từ bài viết), rồi lưới ảnh, lọc theo giới, Sách Đỏ, đặc
 hữu, tìm theo tên; bấm một loài để xem hồ sơ, bộ ảnh (phím ← →), bài viết và nguồn.
 Cuối thẻ là **dòng thời gian sự sống** 538,8 triệu năm (dùng `dia_chat.gleam`):
 mỗi loài tiền sử và dòng dõi “hoá thạch sống” một vạch, kèm năm lần đại tuyệt chủng.

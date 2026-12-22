@@ -171,6 +171,16 @@ svg.bd text{fill:var(--ink2);font-size:12px;font-family:inherit}
 @media (max-width:900px){.tg-vuot{display:inline}}
 .tg-chu{flex-wrap:wrap}
 .tg-chu i{display:inline-block;width:18px;height:8px;border-radius:4px;margin-right:5px;vertical-align:middle}
+.hom-nay{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;border:1px solid var(--vien);border-radius:16px;overflow:hidden;margin:0 0 28px;background:var(--panel)}
+.hom-nay img{width:100%;height:0;min-height:100%;object-fit:cover;display:block}
+.hom-nay .hang+.ghi-nho{margin-top:10px}
+.hom-nay .nd{padding:20px 24px}
+.hom-nay .nhan{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:light-dark(#1f7a4a,#7fd1a3)}
+.hom-nay h2{margin:.25em 0 .1em}
+.hom-nay .kh{color:var(--ink2);font-style:italic;margin:0 0 .6em}
+.hom-nay blockquote{margin:.8em 0;padding:.2em 0 .2em 12px;border-left:3px solid light-dark(#1f7a4a,#7fd1a3)}
+.hom-nay .hang{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media (max-width:720px){.hom-nay{grid-template-columns:1fr}.hom-nay img{min-height:0;height:240px}}
 .lk-loai{all:unset;cursor:pointer;color:light-dark(#1f7a4a,#7fd1a3);text-decoration:underline;text-underline-offset:2px}
 .lk-loai:focus-visible{outline:2px solid var(--s0)}
 .bai h3{font-size:16px;margin:18px 0 4px;color:var(--s0)}
@@ -656,6 +666,7 @@ footer p{margin:0 0 6px;max-width:80ch}
 <div id="trang-5" role="tabpanel" aria-labelledby="tab-5" hidden>
 <main class="band">
   <div class="wrap">
+    <article class="hom-nay" id="hom-nay" aria-label="Loài hôm nay"></article>
     <div class="lo-loc">
       <span class="chon-loai" id="lo-gioi" role="group" aria-label="Lọc theo giới">
         <button type="button" data-gioi="tat-ca" aria-pressed="true">Tất cả</button><button type="button" data-gioi="DongVat" aria-pressed="false">🐾 Động vật</button><button type="button" data-gioi="ThucVat" aria-pressed="false">🌿 Thực vật</button><button type="button" data-gioi="Nam" aria-pressed="false">🍄 Nấm</button><button type="button" data-gioi="tien-su" aria-pressed="false">🦴 Tiền sử</button>
