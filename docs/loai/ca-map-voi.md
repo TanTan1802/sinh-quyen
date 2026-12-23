@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Chondrichthyes › Orectolobiformes › Rhincodontidae |
+| Bảo vệ tại VN | Không có tên trong Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf) |
 | Dinh dưỡng | Ăn thịt |
 | Khác biệt tiến hóa (ED) | 57.3 triệu năm [36.1–102], hơn 89.5% trong 1192 loài trên cây cá sụn (Stein và cộng sự 2018, 100 cây) |
 

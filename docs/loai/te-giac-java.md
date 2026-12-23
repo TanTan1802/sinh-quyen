@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Perissodactyla › Rhinocerotidae |
+| Bảo vệ tại VN | Nhóm I · ưu tiên bảo vệ · IB, động vật mục 100 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)) |
 | Dinh dưỡng | Ăn thực vật |
 | Khác biệt tiến hóa (ED) | 12.9 triệu năm [10.1–16.1], hơn 94.0% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 

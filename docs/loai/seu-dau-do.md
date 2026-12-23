@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Aves › Gruiformes › Gruidae |
+| Bảo vệ tại VN | Nhóm I · ưu tiên bảo vệ · IB, động vật mục 32 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)); văn bản dùng tên cũ Grus antigone (nay là Antigone antigone) |
 | Dinh dưỡng | Ăn tạp |
 | Ăn | [Năng kim](co-nang.md) |
 | Khác biệt tiến hóa (ED) | 6.60 triệu năm [5.11–9.07], hơn 48.8% trong 9993 loài trên cây chim (Jetz và cộng sự 2012, 100 cây); Jetz 2012 vẫn xếp sếu đầu đỏ vào chi Grus (nay tách thành Antigone) |

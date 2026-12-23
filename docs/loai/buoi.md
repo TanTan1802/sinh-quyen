@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Magnoliopsida › Sapindales › Rutaceae |
+| Bảo vệ tại VN | Không có tên trong Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf) |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
 | Khác biệt tiến hóa (ED) | 5.53 triệu năm [1.41–12.0], hơn 42.5% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |
 

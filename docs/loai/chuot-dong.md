@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Rodentia › Muridae |
+| Bảo vệ tại VN | Không có tên trong Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf) |
 | Dinh dưỡng | Ăn tạp |
 | Ăn | [Lúa](lua.md) |
 | Bị ăn bởi | [Diều hâu](dieu-hau.md), [Rắn ráo](ran-rao.md) |

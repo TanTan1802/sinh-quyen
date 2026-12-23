@@ -9,6 +9,7 @@ _Chưa tìm được ảnh có giấy phép mở._
 | | |
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Magnoliopsida › Malpighiales › Clusiaceae |
+| Bảo vệ tại VN | Nhóm II · IIA, thực vật mục 24 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)) |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
 | Bị ăn bởi | [Voọc mông trắng](vooc-mong-trang.md), [Voọc Hà Tĩnh](vooc-ha-tinh.md) |
 

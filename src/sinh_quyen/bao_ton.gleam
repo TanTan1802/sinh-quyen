@@ -7,6 +7,7 @@ import gleam/list
 import gleam/option
 import gleam/order
 import gleam/string
+import sinh_quyen/du_lieu/bao_ve_vn.{type BaoVe, type MucBaoVe}
 import sinh_quyen/du_lieu/ed_cay.{type EdLoai, type NguonCay}
 import sinh_quyen/loai.{type Loai, type MoiDeDoa, type TinhTrang}
 
@@ -228,4 +229,60 @@ pub fn spearman(cap: List(#(Float, Float))) -> Float {
     }
     False -> 0.0
   }
+}
+
+// ── Bảo vệ theo pháp luật Việt Nam (Thông tư 85/2025/TT-BNNMT, Phụ lục I) ──
+
+/// Mục của loài trong Phụ lục I, nếu có tên.
+pub fn bao_ve_vn(l: Loai) -> Result(BaoVe, Nil) {
+  list.find(bao_ve_vn.tat_ca(), fn(b) { b.ma_loai == l.ma })
+}
+
+/// Nhóm chặt nhất của loài (1 = Nhóm I), khi loài có nhiều mục.
+pub fn nhom_bao_ve(b: BaoVe) -> Int {
+  list.fold(b.muc, 3, fn(n, m) { int.min(n, m.nhom) })
+}
+
+pub fn la_ma(n: Int) -> String {
+  case n {
+    1 -> "I"
+    _ -> "II"
+  }
+}
+
+/// Ví dụ "Nhóm I · ưu tiên bảo vệ · IA (từ rừng tự nhiên)".
+pub fn mo_ta_muc(m: MucBaoVe) -> String {
+  let phan =
+    ["Nhóm " <> la_ma(m.nhom)]
+    |> list.append(case m.uu_tien {
+      True -> ["ưu tiên bảo vệ"]
+      False -> []
+    })
+    |> list.append(case m.rung {
+      "" -> []
+      r -> [r]
+    })
+    |> string.join(" · ")
+  case m.dieu_kien {
+    "" -> phan
+    d -> phan <> " (" <> d <> ")"
+  }
+}
+
+/// Các mục của các loài trong `ds`, xếp theo nhóm, phần (động vật trước), số thứ tự.
+pub fn muc_bao_ve(ds: List(Loai)) -> List(#(Loai, MucBaoVe)) {
+  ds
+  |> list.flat_map(fn(l) {
+    case bao_ve_vn(l) {
+      Ok(b) -> list.map(b.muc, fn(m) { #(l, m) })
+      Error(Nil) -> []
+    }
+  })
+  |> list.sort(fn(a, b) {
+    let #(_, x) = a
+    let #(_, y) = b
+    int.compare(x.nhom, y.nhom)
+    |> order.break_tie(string.compare(x.phan, y.phan) |> order.negate)
+    |> order.break_tie(int.compare(x.tt, y.tt))
+  })
 }

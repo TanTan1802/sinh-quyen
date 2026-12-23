@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Thực vật (Plantae) › Bryophyta › Sphagnopsida › Sphagnales › Sphagnaceae |
+| Bảo vệ tại VN | Không có tên trong Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf) |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
 | Niên đại | Dòng dõi có từ khoảng 470 triệu năm trước (hoá thạch sống) |
 

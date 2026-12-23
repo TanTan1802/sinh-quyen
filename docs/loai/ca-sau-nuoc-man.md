@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Reptilia › Crocodylia › Crocodylidae |
+| Bảo vệ tại VN | Nhóm I · IB, động vật mục 1 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)) |
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Khỉ đuôi dài](khi-duoi-dai.md), [Rái cá lông mũi](rai-ca-long-mui.md), [Cá thòi lòi](ca-thoi-loi.md) |
 

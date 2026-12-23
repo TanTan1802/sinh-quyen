@@ -76,6 +76,12 @@ jobs:
           gleam run -- uu-tien | grep "  9. Sao la                      CR    8.60 \[4.16–11.5\]        84.3%    5.03"
           gleam run -- uu-tien | grep "Thú (Mammalia)                                 31 loài   ρ = 0.58"
           gleam run -- uu-tien tat-ca | grep " 64. "
+          gleam run -- bao-ve | grep "  Sao la                      CR    X        IB     111     10"
+          gleam run -- bao-ve | grep "(Nhóm I: 38, Nhóm II: 13)"
+          gleam run -- xem sam-ngoc-linh | grep "Bảo vệ VN      : Nhóm I · ưu tiên bảo vệ · IA (từ rừng tự nhiên), thực vật mục 21; Nhóm II"
+          node scripts/bao_ve/xuat_loai.mjs > "$RUNNER_TEMP/loai.tsv"
+          python3 -I scripts/bao_ve/tao_bao_ve.py docs/du_lieu/tt-85-2025-phu-luc-1.txt "$RUNNER_TEMP/loai.tsv"
+          gleam format src/sinh_quyen/du_lieu/bao_ve_vn.gleam && git diff --exit-code src/sinh_quyen/du_lieu/bao_ve_vn.gleam
           gleam run -- xem ho | grep "📷 ẢNH VÀ NGUỒN"
           gleam run -- xem sao-la | grep "▸ Phân bố và sinh cảnh"
           gleam run -- tim đá vôi | grep "📖 TRONG BÀI VIẾT"

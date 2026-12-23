@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Magnoliopsida › Rosales › Moraceae |
+| Bảo vệ tại VN | Không có tên trong Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf) |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
 | Bị ăn bởi | [Gấu ngựa](gau-ngua.md), [Sao la](sao-la.md), [Voọc Cát Bà](vooc-cat-ba.md), [Voọc mũi hếch](vooc-mui-hech.md), [Chà vá chân nâu](cha-va-chan-nau.md), [Vượn Cao vít](vuon-cao-vit.md) |
 | Khác biệt tiến hóa (ED) | 4.72 triệu năm [2.81–10.4], hơn 41.4% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |

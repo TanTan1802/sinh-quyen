@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Chiroptera › Pteropodidae |
+| Bảo vệ tại VN | Không có tên trong Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf) |
 | Dinh dưỡng | Ăn thực vật |
 | Khác biệt tiến hóa (ED) | 8.91 triệu năm [6.73–11.8], hơn 86.6% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 

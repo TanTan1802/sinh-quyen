@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Magnoliopsida › Malvales › Dipterocarpaceae |
+| Bảo vệ tại VN | Không có tên trong Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf) |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
 | Bị ăn bởi | [Nai](nai.md), [Mối đất](moi.md) |
 | Khác biệt tiến hóa (ED) | 4.69 triệu năm [2.63–6.83], hơn 36.1% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |

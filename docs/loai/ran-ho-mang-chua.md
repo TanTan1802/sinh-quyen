@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Reptilia › Squamata › Elapidae |
+| Bảo vệ tại VN | Nhóm I · ưu tiên bảo vệ · IB, động vật mục 6 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)) |
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Rắn ráo](ran-rao.md) |
 | Khác biệt tiến hóa (ED) | 23.1 triệu năm [11.6–32.5], hơn 89.3% trong 9755 loài trên cây bò sát có vảy (Tonini và cộng sự 2016, 100 cây) |

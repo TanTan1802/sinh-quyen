@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Artiodactyla › Cervidae |
+| Bảo vệ tại VN | Nhóm I · ưu tiên bảo vệ · IB, động vật mục 105 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)) |
 | Dinh dưỡng | Ăn thực vật |
 | Khác biệt tiến hóa (ED) | 2.00 triệu năm [1.36–2.77], hơn 8.3% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 

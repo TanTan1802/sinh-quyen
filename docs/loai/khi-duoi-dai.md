@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Primates › Cercopithecidae |
+| Bảo vệ tại VN | Nhóm II · IIB, động vật mục 172 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)) |
 | Dinh dưỡng | Ăn tạp |
 | Ăn | [Cua ăn lá đước](cua-la-duoc.md), [Đước](duoc.md) |
 | Bị ăn bởi | [Cá sấu nước mặn](ca-sau-nuoc-man.md) |

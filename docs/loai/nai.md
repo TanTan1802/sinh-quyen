@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Artiodactyla › Cervidae |
+| Bảo vệ tại VN | Nhóm II · IIB, động vật mục 177 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)) |
 | Dinh dưỡng | Ăn thực vật |
 | Ăn | [Cỏ lau](co-lau.md), [Dầu trà beng](dau-tra-beng.md) |
 | Bị ăn bởi | [Chó sói lửa](cho-soi-lua.md), [Trăn đất](tran-dat.md) |

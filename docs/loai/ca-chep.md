@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Actinopterygii › Cypriniformes › Cyprinidae |
+| Bảo vệ tại VN | Không có tên trong Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf) |
 | Dinh dưỡng | Ăn tạp |
 | Ăn | [Rau muống](rau-muong.md) |
 | Bị ăn bởi | [Cò trắng](co-trang.md), [Giải Sin-hoe (Rùa Hồ Gươm)](rua-hoan-kiem.md), [Cá sấu Xiêm](ca-sau-xiem.md) |

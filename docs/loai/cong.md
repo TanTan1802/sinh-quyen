@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Aves › Galliformes › Phasianidae |
+| Bảo vệ tại VN | Nhóm I · ưu tiên bảo vệ · IB, động vật mục 23 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)) |
 | Dinh dưỡng | Ăn tạp |
 | Ăn | [Cỏ lau](co-lau.md) |
 | Khác biệt tiến hóa (ED) | 8.17 triệu năm [5.54–12.5], hơn 61.9% trong 9993 loài trên cây chim (Jetz và cộng sự 2012, 100 cây) |

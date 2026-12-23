@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Proboscidea › Elephantidae |
+| Bảo vệ tại VN | Nhóm I · ưu tiên bảo vệ · IB, động vật mục 99 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)) |
 | Dinh dưỡng | Ăn thực vật |
 | Ăn | [Tre gai](tre-gai.md), [Cỏ tranh](co-tranh.md) |
 | Khác biệt tiến hóa (ED) | 11.7 triệu năm [8.67–14.6], hơn 91.9% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |

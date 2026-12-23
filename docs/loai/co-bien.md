@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Liliopsida › Alismatales › Hydrocharitaceae |
+| Bảo vệ tại VN | Không có tên trong Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf) |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
 | Bị ăn bởi | [Bò biển](bo-bien.md), [Rùa xanh](rua-xanh.md) |
 | Khác biệt tiến hóa (ED) | 30.8 triệu năm [27.2–32.5], hơn 95.7% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |

@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Nấm (Fungi) › Basidiomycota › Agaricomycetes › Agaricales › Amanitaceae |
+| Bảo vệ tại VN | Không có tên trong Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf) |
 | Dinh dưỡng | Phân giải (hoại sinh, ký sinh hoặc cộng sinh) |
 
 ## Nhận dạng

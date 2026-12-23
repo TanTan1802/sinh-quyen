@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Artiodactyla › Cervidae |
+| Bảo vệ tại VN | Không có tên trong Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf) |
 | Dinh dưỡng | Ăn thực vật |
 | Ăn | [Cỏ tranh](co-tranh.md), [Tre gai](tre-gai.md) |
 | Bị ăn bởi | [Hổ](ho.md), [Báo hoa mai](bao-hoa-mai.md) |

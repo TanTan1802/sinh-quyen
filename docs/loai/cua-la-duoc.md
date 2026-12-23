@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Arthropoda › Malacostraca › Decapoda › Sesarmidae |
+| Bảo vệ tại VN | Không có tên trong Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf) |
 | Dinh dưỡng | Ăn thực vật |
 | Ăn | [Đước](duoc.md), [Mắm trắng](mam-trang.md) |
 | Bị ăn bởi | [Khỉ đuôi dài](khi-duoi-dai.md), [Rái cá lông mũi](rai-ca-long-mui.md), [Cò thìa](co-thia.md), [Cá thòi lòi](ca-thoi-loi.md) |

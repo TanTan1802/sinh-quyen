@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Liliopsida › Asparagales › Orchidaceae |
+| Bảo vệ tại VN | Nhóm I · ưu tiên bảo vệ · IA (từ rừng tự nhiên), thực vật mục 29 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)); văn bản gọi P. delenatii là 'Lan hài đỏ'; 'Lan hài hồng' trong văn bản là loài khác, P. micranthum |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
 | Khác biệt tiến hóa (ED) | 7.69 triệu năm [4.18–9.92], hơn 57.2% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |
 

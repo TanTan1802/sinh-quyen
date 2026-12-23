@@ -11,6 +11,8 @@ import * as dc from "../build/dev/javascript/sinh_quyen/sinh_quyen/dia_chat.mjs"
 import * as anh from "../build/dev/javascript/sinh_quyen/sinh_quyen/du_lieu/anh.mjs";
 import * as bv from "../build/dev/javascript/sinh_quyen/sinh_quyen/du_lieu/bai_viet.mjs";
 import * as ed from "../build/dev/javascript/sinh_quyen/sinh_quyen/du_lieu/ed_cay.mjs";
+import * as bvn from "../build/dev/javascript/sinh_quyen/sinh_quyen/du_lieu/bao_ve_vn.mjs";
+import * as bt from "../build/dev/javascript/sinh_quyen/sinh_quyen/bao_ton.mjs";
 
 const ds = dl.tat_ca().toArray();
 const theo_ma = Object.fromEntries(ds.map((l) => [l.ma, l]));
@@ -33,6 +35,16 @@ const dong_ed = (l) => {
   const khoang = e.tren > e.duoi ? ` [${so3(e.duoi)}–${so3(e.tren)}]` : "";
   const pt = e.hang * 100 >= 99.9 ? (Math.floor(e.hang * 1e5) / 1e3).toString() : (e.hang * 100).toFixed(1);
   return `| Khác biệt tiến hóa (ED) | ${so3(e.trung_vi)} triệu năm${khoang}, hơn ${pt}% trong ${n.so_la} loài trên cây ${n.ten.split(" (")[0].toLowerCase()} (${tac_gia_ngan(n.trich_dan)}${n.so_cay > 1 ? `, ${n.so_cay} cây` : ""})${e.ghi_chu ? `; ${e.ghi_chu}` : ""} |`;
+};
+const bao_ve_cua = Object.fromEntries(bvn.tat_ca().toArray().map((b) => [b.ma_loai, b]));
+const VB = bvn.nguon();
+const dong_bao_ve = (l) => {
+  if (!lo.dang_song(l)) return "";
+  const b = bao_ve_cua[l.ma];
+  const nguon = `[TT ${VB.so}](${VB.tep_phu_luc})`;
+  if (!b) return `| Bảo vệ tại VN | Không có tên trong Phụ lục I, ${nguon} |`;
+  const muc = b.muc.toArray().map((m) => `${bt.mo_ta_muc(m)}, ${m.phan.toLowerCase()} mục ${m.tt}`).join("; ");
+  return `| Bảo vệ tại VN | ${muc} (Phụ lục I, ${nguon})${b.ghi_chu ? `; ${b.ghi_chu}` : ""} |`;
 };
 const TRANG = "https://tantan1802.github.io/sinh-quyen/";
 const lien = (ma) => `[${theo_ma[ma]?.ten ?? ma}](${ma}.md)`;
@@ -69,6 +81,7 @@ for (const l of ds) {
     "|---|---|",
     ...[
     `| Phân loại | ${lo.gioi_sang_chuoi(p.gioi)} › ${p.nganh} › ${p.lop} › ${p.bo} › ${p.ho} |`,
+    dong_bao_ve(l),
     `| Dinh dưỡng | ${lo.che_do_an_sang_chuoi(l.che_do_an)} |`,
     an.length ? `| Ăn | ${an.map(lien).join(", ")} |` : "",
     bi_an.length ? `| Bị ăn bởi | ${bi_an.map(lien).join(", ")} |` : "",

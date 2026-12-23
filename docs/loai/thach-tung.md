@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Lycopodiopsida › Lycopodiales › Lycopodiaceae |
+| Bảo vệ tại VN | Nhóm II · IIA, thực vật mục 1 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)) |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
 | Niên đại | Dòng dõi có từ khoảng 410 triệu năm trước (hoá thạch sống) |
 

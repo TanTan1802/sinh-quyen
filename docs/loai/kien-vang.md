@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Arthropoda › Insecta › Hymenoptera › Formicidae |
+| Bảo vệ tại VN | Không có tên trong Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf) |
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Châu chấu](chau-chau.md) |
 | Bị ăn bởi | [Tê tê Java](te-te.md), [Ếch đồng](ech-dong.md) |

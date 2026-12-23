@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Carnivora › Ursidae |
+| Bảo vệ tại VN | Nhóm I · ưu tiên bảo vệ · IB, động vật mục 84 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)) |
 | Dinh dưỡng | Ăn tạp |
 | Ăn | [Ong nội](ong-mat.md), [Sung](sung.md) |
 | Khác biệt tiến hóa (ED) | 4.91 triệu năm [3.64–5.99], hơn 59.6% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |

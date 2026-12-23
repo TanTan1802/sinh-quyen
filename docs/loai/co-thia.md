@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Aves › Pelecaniformes › Threskiornithidae |
+| Bảo vệ tại VN | Nhóm I · ưu tiên bảo vệ · IB, động vật mục 40 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)) |
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Cua ăn lá đước](cua-la-duoc.md) |
 | Khác biệt tiến hóa (ED) | 15.8 triệu năm [9.75–26.5], hơn 89.8% trong 9993 loài trên cây chim (Jetz và cộng sự 2012, 100 cây) |

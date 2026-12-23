@@ -201,6 +201,7 @@ gleam test
 | Bảo tồn | `bao-ton` | Tổng quan Sách Đỏ |
 | | `sach-do [cr\|en\|vu\|lc\|dd]` | Danh sách theo mức |
 | | `de-doa` | Thống kê 8 nhóm mối đe dọa |
+| | `bao-ve` | Nhóm bảo vệ theo pháp luật Việt Nam (Thông tư 85/2025/TT-BNNMT) |
 | | `uu-tien [tat-ca]` | Xếp hạng EDGE với ED thật từ cây phát sinh có định tuổi |
 | | `tuyet-chung-vn` | Loài đã mất tại Việt Nam, loài đặc hữu cực kỳ nguy cấp |
 
@@ -1481,6 +1482,76 @@ Cách tính được kiểm chứng ba lớp:
 
 Cách tạo lại dữ liệu: xem [`scripts/cay/README.md`](scripts/cay/README.md).
 
+## 🛡 Nhóm bảo vệ theo pháp luật Việt Nam (`bao-ve`)
+
+Danh lục Đỏ IUCN cho biết loài nguy cấp đến đâu **trên toàn cầu**. Còn ở Việt Nam,
+việc được khai thác hay buôn bán một loài phụ thuộc vào việc loài có tên trong danh
+mục loài nguy cấp, quý, hiếm của Nhà nước hay không. Danh mục hiện hành là **Phụ lục
+I của Thông tư 85/2025/TT-BNNMT** (Bộ Nông nghiệp và Môi trường, ký 31/12/2025, hiệu
+lực 01/01/2026; Thông tư 27/2025/TT-BNNMT hết hiệu lực từ ngày đó). Phụ lục này đặt hai
+danh mục vào cùng một bảng. Trước đây hai danh mục ấy được ban hành kèm Nghị định
+64/2019/NĐ-CP và Nghị định 84/2021/NĐ-CP:
+
+- **Nhóm I**: nghiêm cấm khai thác và sử dụng mẫu vật khai thác từ tự nhiên vì
+  mục đích thương mại. **Nhóm II**: hạn chế.
+- Cột **X**: Danh mục loài nguy cấp, quý, hiếm được ưu tiên bảo vệ (Luật Đa dạng
+  sinh học). Cột **IA/IB/IIA/IIB**: Danh mục thực vật rừng (A), động vật rừng (B)
+  nguy cấp, quý, hiếm (Luật Lâm nghiệp).
+
+```
+$ gleam run -- bao-ve
+🛡  BẢO VỆ THEO PHÁP LUẬT VIỆT NAM
+Phụ lục I "Loài nguy cấp, quý, hiếm", Thông tư 85/2025/TT-BNNMT (ký 31/12/2025, hiệu lực 01/01/2026)
+
+Nhóm I : nghiêm cấm khai thác và sử dụng mẫu vật khai thác từ tự nhiên vì mục đích thương mại.
+Nhóm II: hạn chế khai thác và sử dụng mẫu vật khai thác từ tự nhiên vì mục đích thương mại.
+X      : có tên trong Danh mục loài nguy cấp, quý, hiếm được ưu tiên bảo vệ.
+IA–IIB : Danh mục thực vật rừng (A), động vật rừng (B) nguy cấp, quý, hiếm.
+
+  Loài                        IUCN  Ưu tiên  Rừng    TT  Trang
+
+Nhóm I · Động vật (33)
+  Cá sấu nước mặn             LC    –        IB       1      4
+  Cá sấu Xiêm                 CR    –        IB       2      4
+  Rắn hổ mang chúa            VU    X        IB       6      4
+  Giải Sin-hoe (Rùa Hồ Gươm)  CR    X        IB      15      5
+  Rùa xanh                    EN    X        –       17      5
+  …
+Tổng: 51/103 loài đang sống có tên (Nhóm I: 38, Nhóm II: 13). TT = số thứ tự trong văn bản, Trang = trang bản PDF Phụ lục I, ?? = IUCN chưa xác minh.
+
+Luật VN khác IUCN:
+  • Nhóm I dù IUCN chưa xếp vào nhóm bị đe dọa: Mang Trường Sơn (DD), Cá sấu nước mặn (LC)
+  • IUCN bị đe dọa (CR/EN/VU) nhưng không có tên: Bò xám (Kouprey) (CR), Cá chép (VU), Sam ba gai (EN), Cá mập voi (EN), Trầm hương (Dó bầu) (CR), Bạch quả (Ginkgo) (EN), Dầu rái (VU)
+```
+
+Bảng không bị gõ tay. `scripts/bao_ve/tao_bao_ve.py` đọc chữ của bản PDF chính thức
+([Phụ lục I](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf),
+bản chữ trích ra nằm trong `docs/du_lieu/tt-85-2025-phu-luc-1.txt`) và sinh
+`du_lieu/bao_ve_vn.gleam`. Script tìm từng loài theo tên khoa học, sau đó tìm theo mục
+chung cả chi (`Cycas spp.`). Tên lệch chỉ được ghép khi có lý do ghi rõ, chẳng hạn sếu
+đầu đỏ (văn bản ghi *Grus antigone*) hay cu li nhỏ (*Xanthonycticebus pygmaeus*). Kết quả
+đã được đối chiếu bằng mắt với ảnh các trang PDF. Một số điều đáng chú ý:
+
+- **Cá sấu nước mặn** chỉ ở mức LC trên Danh lục Đỏ, nhưng ở Việt Nam thuộc Nhóm I.
+  Ngược lại, **bò xám** CR mà không có tên. Bò xám từng có tên ở mục 50 của danh mục
+  ưu tiên bảo vệ kèm Nghị định 64/2019.
+- **Sâm Ngọc Linh** có hai mục: Nhóm I nếu từ rừng tự nhiên, Nhóm II nếu trồng cấy nhân tạo.
+- Rùa biển và bò biển chỉ có trong danh mục ưu tiên bảo vệ. Chúng không thuộc
+  danh mục động vật **rừng**.
+- Giống lúa, giống lợn địa phương trong Phụ lục I là giống cây trồng và vật nuôi,
+  không phải loài hoang dã, nên không được tính cho lúa hay lợn rừng.
+- Theo văn bản, tên gọi chính thức của loài là tên khoa học; tên tiếng Việt chỉ để
+  tham khảo. Vì vậy *Paphiopedilum delenatii* trong văn bản là "Lan hài đỏ".
+
+Lệnh `xem <mã>`, trang Markdown của từng loài (`docs/loai/`) và trang web đều có dòng
+"Bảo vệ tại VN". Trên web, thẻ loài có huy hiệu VN I / VN II, và ô lọc có thêm hai mục
+theo danh mục này.
+
+**Sách Đỏ Việt Nam (2007)** là một cuốn sách, không phải văn bản pháp luật. Bậc đánh giá
+của sách chưa được điền vì chưa tìm được bản chính thức trực tuyến để đối chiếu. Các
+trang Wikipedia đang dùng lẫn thang cũ (E/V/R/T) với thang mới và hầu như không dẫn
+trang sách, nên không được dùng làm nguồn.
+
 ## 🦐 Ước lượng phản ứng chức năng từ thí nghiệm thật (`phan-ung`)
 
 Mọi phần trên đều **giả định** sẵn phản ứng Holling. `phan-ung` làm ngược lại:
@@ -1678,14 +1749,16 @@ Bộ dữ liệu chỉ phục vụ việc học:
   án chưa kiểm chứng số liệu, không có nghĩa là IUCN chưa đánh giá.
 - **Niên đại hóa thạch là khoảng gần đúng.**
 - Trước khi trích dẫn, hãy kiểm tra trên [iucnredlist.org](https://www.iucnredlist.org)
-  và Sách Đỏ Việt Nam.
+  và Sách Đỏ Việt Nam. Danh mục bảo vệ của Việt Nam được sửa đổi định kỳ, nên hãy xem
+  văn bản hiện hành trên [vanban.chinhphu.vn](https://vanban.chinhphu.vn).
 
 ## Hướng nghiên cứu tiếp
 
 - [x] Bổ sung thức ăn cho sao la, voọc, chà vá
 - [x] Thêm sinh vật tiền sử & thời gian địa chất
 - [x] Mở rộng Sách Đỏ: mối đe dọa, nơi bảo tồn, EDGE, tuyệt chủng cục bộ
-- [ ] Thêm cột Sách Đỏ Việt Nam và nhóm bảo vệ theo Nghị định (cần nguồn chính thức)
+- [x] Thêm nhóm bảo vệ theo pháp luật VN (Phụ lục I, Thông tư 85/2025/TT-BNNMT): `bao-ve`
+- [ ] Thêm bậc Sách Đỏ Việt Nam 2007 (cần bản chính thức để đối chiếu)
 - [x] Đọc dữ liệu từ file JSON/CSV bằng `gleam/dynamic/decode` (`phan-ung tep=`)
 - [x] Thêm quan hệ **cộng sinh** và **thụ phấn**: phân loại +/+, +/0, +/−, tuyệt chủng đồng hành, mạng thụ phấn (NODF), mô hình hỗ sinh có ngưỡng Allee
 - [x] Đưa quan hệ hỗ sinh vào `luoi-dong`: lợi ích bão hòa theo thang tốc độ, tuyệt chủng đồng hành động, bùng nổ thời gian hữu hạn
@@ -1737,6 +1810,7 @@ src/
       quan_he.gleam             18 quan hệ hỗ trợ giữa các loài
       tien_su.gleam             21 sinh vật tiền sử
       cho_an.gleam              Thí nghiệm cho ăn thật (gói R frair): Gammarus, Bythotrephes
+      bao_ve_vn.gleam           51 loài có tên trong Phụ lục I TT 85/2025/TT-BNNMT (sinh bởi scripts/bao_ve/tao_bao_ve.py)
       ed_cay.gleam              ED thật của 75 loài trên 7 cây có định tuổi (sinh bởi scripts/cay/tinh_ed.mjs)
     phan_loai.gleam             Cây phân loại, họ hàng
     luoi_thuc_an.gleam          Bậc dinh dưỡng, BFS, DFS, tuyệt chủng dây chuyền
@@ -1780,10 +1854,10 @@ src/
     cong_sinh.gleam             Phân loại quan hệ, tuyệt chủng đồng hành, mạng thụ phấn, NODF
     ho_sinh.gleam               Mô hình hai loài hỗ sinh: RK4, cân bằng, ngưỡng Allee
     lenh_cong_sinh.gleam        Lệnh CLI cong-sinh, thu-phan, ho-sinh
-test/sinh_quyen_test.gleam      185 test (gleeunit)
+test/sinh_quyen_test.gleam      187 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 docs/hinh/                      Ảnh SVG / PNG do chính chương trình vẽ
-docs/du_lieu/                   Thí nghiệm cho ăn mẫu (CSV, JSON) cho phan-ung tep=
+docs/du_lieu/                   Thí nghiệm cho ăn mẫu (CSV, JSON) cho phan-ung tep=; chữ của Phụ lục I TT 85/2025
 docs/web/                       Trang tương tác: index.html, app.js, moi_san.js, on_dinh.js, cau_truc.js, phan_ung.js, manh.js, luoi.js, loai.js, do_vui.js, tabs.js, sw.js, js/ (mã Gleam đã biên dịch)
 docs/anh/                       Ảnh thật của các loài + nguon.json (tác giả, giấy phép, trang gốc)
 docs/bai/                       Bài viết chi tiết từng loài (JSON, theo nhóm)

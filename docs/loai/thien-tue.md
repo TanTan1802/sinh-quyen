@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Cycadopsida › Cycadales › Cycadaceae |
+| Bảo vệ tại VN | Nhóm II · IIA, thực vật mục 16 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)); thuộc mục chung cả chi Cycas ('Cycas spp.') |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
 | Niên đại | Dòng dõi có từ khoảng 280 triệu năm trước (hoá thạch sống) |
 | Khác biệt tiến hóa (ED) | 15.4 triệu năm [13.1–56.5], hơn 92.6% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |

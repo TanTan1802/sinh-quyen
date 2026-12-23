@@ -8,6 +8,7 @@ import gleam/option.{None, Some}
 import gleam/result
 import gleam/string
 import sinh_quyen/bao_ton
+import sinh_quyen/du_lieu/bao_ve_vn
 import sinh_quyen/du_lieu/ed_cay
 import sinh_quyen/hien_thi
 import sinh_quyen/loai.{type Loai}
@@ -316,4 +317,166 @@ pub fn tuyet_chung_vn(ds: List(Loai)) -> String {
   ])
   |> list.append(list.map(nguy, fn(l) { "  • " <> l.ten }))
   |> string.join("\n")
+}
+
+// ── Bảo vệ theo pháp luật Việt Nam ──
+
+/// Lệnh `bao-ve`: loài có tên trong Phụ lục I Thông tư 85/2025/TT-BNNMT.
+pub fn bao_ve(ds: List(Loai)) -> String {
+  let vb = bao_ve_vn.nguon()
+  let song = list.filter(ds, loai.dang_song)
+  let muc = bao_ton.muc_bao_ve(song)
+  let bang =
+    muc
+    |> list.chunk(fn(c) { #({ c.1 }.nhom, { c.1 }.phan) })
+    |> list.map(fn(nhom) {
+      let assert [#(_, dau), ..] = nhom
+      [
+        "",
+        "Nhóm "
+          <> bao_ton.la_ma(dau.nhom)
+          <> " · "
+          <> dau.phan
+          <> " ("
+          <> int.to_string(list.length(nhom))
+          <> ")",
+        ..list.map(nhom, fn(c) {
+          let #(l, m) = c
+          "  "
+          <> string.pad_end(l.ten, 28, " ")
+          <> string.pad_end(loai.tinh_trang_ma(l.tinh_trang), 6, " ")
+          <> string.pad_end(
+            case m.uu_tien {
+              True -> "X"
+              False -> "–"
+            },
+            9,
+            " ",
+          )
+          <> string.pad_end(
+            case m.rung {
+              "" -> "–"
+              r -> r
+            },
+            6,
+            " ",
+          )
+          <> string.pad_start(int.to_string(m.tt), 4, " ")
+          <> string.pad_start(int.to_string(m.trang), 7, " ")
+          <> case m.dieu_kien {
+            "" -> ""
+            d -> "   " <> d
+          }
+        })
+      ]
+    })
+    |> list.flatten
+  let co = list.filter(song, fn(l) { result.is_ok(bao_ton.bao_ve_vn(l)) })
+  let dem = fn(n) {
+    list.count(co, fn(l) {
+      let assert Ok(b) = bao_ton.bao_ve_vn(l)
+      bao_ton.nhom_bao_ve(b) == n
+    })
+  }
+  let ten = fn(xs: List(Loai)) {
+    xs
+    |> list.map(fn(l) {
+      l.ten <> " (" <> loai.tinh_trang_ma(l.tinh_trang) <> ")"
+    })
+    |> string.join(", ")
+  }
+  let it_lo_nhom_i =
+    list.filter(co, fn(l) {
+      let assert Ok(b) = bao_ton.bao_ve_vn(l)
+      bao_ton.nhom_bao_ve(b) == 1 && !loai.bi_de_doa(l.tinh_trang)
+    })
+  let de_doa_khong_co =
+    list.filter(song, fn(l) {
+      loai.bi_de_doa(l.tinh_trang) && result.is_error(bao_ton.bao_ve_vn(l))
+    })
+  let ghi =
+    bao_ve_vn.tat_ca()
+    |> list.filter(fn(b) { b.ghi_chu != "" })
+    |> list.map(fn(b) {
+      let ten = case list.find(ds, fn(l) { l.ma == b.ma_loai }) {
+        Ok(l) -> l.ten
+        Error(Nil) -> b.ma_loai
+      }
+      "  • " <> ten <> ": " <> b.ghi_chu
+    })
+  [
+    "🛡  BẢO VỆ THEO PHÁP LUẬT VIỆT NAM",
+    "Phụ lục I \"Loài nguy cấp, quý, hiếm\", Thông tư "
+      <> vb.so
+      <> " (ký "
+      <> vb.ngay_ky
+      <> ", hiệu lực "
+      <> vb.hieu_luc
+      <> ")",
+    "",
+    "Nhóm I : nghiêm cấm khai thác và sử dụng mẫu vật khai thác từ tự nhiên vì mục đích thương mại.",
+    "Nhóm II: hạn chế khai thác và sử dụng mẫu vật khai thác từ tự nhiên vì mục đích thương mại.",
+    "X      : có tên trong Danh mục loài nguy cấp, quý, hiếm được ưu tiên bảo vệ.",
+    "IA–IIB : Danh mục thực vật rừng (A), động vật rừng (B) nguy cấp, quý, hiếm.",
+    "",
+    "  Loài                        IUCN  Ưu tiên  Rừng    TT  Trang",
+    ..bang
+  ]
+  |> list.append([
+    "",
+    "Tổng: "
+      <> int.to_string(list.length(co))
+      <> "/"
+      <> int.to_string(list.length(song))
+      <> " loài đang sống có tên (Nhóm I: "
+      <> int.to_string(dem(1))
+      <> ", Nhóm II: "
+      <> int.to_string(dem(2))
+      <> "). TT = số thứ tự trong văn bản, Trang = trang bản PDF Phụ lục I, ?? = IUCN chưa xác minh.",
+    "",
+    "Luật VN khác IUCN:",
+    "  • Nhóm I dù IUCN chưa xếp vào nhóm bị đe dọa: " <> ten(it_lo_nhom_i),
+    "  • IUCN bị đe dọa (CR/EN/VU) nhưng không có tên: " <> ten(de_doa_khong_co),
+    "",
+    "Ghi chú tên:",
+    ..ghi
+  ])
+  |> list.append([
+    "",
+    "Không gồm: giống cây trồng, giống vật nuôi địa phương (lúa, lợn…) của Phụ lục I.",
+    "Văn bản: " <> vb.trang_van_ban,
+    "Phụ lục: " <> vb.tep_phu_luc,
+    "Theo văn bản, tên gọi chính thức là tên khoa học; tên tiếng Việt chỉ để tham khảo.",
+    "Bậc Sách Đỏ Việt Nam 2007 chưa được điền: chưa có bản chính thức trực tuyến để đối chiếu.",
+  ])
+  |> string.join("\n")
+}
+
+/// Dòng "Bảo vệ VN" cho lệnh `xem` (chỉ loài đang sống).
+pub fn dong_bao_ve(l: Loai) -> List(String) {
+  case loai.dang_song(l), bao_ton.bao_ve_vn(l) {
+    False, _ -> []
+    True, Error(Nil) -> [
+      hien_thi.nhan("Bảo vệ VN")
+      <> "không có tên trong Phụ lục I, TT "
+      <> bao_ve_vn.nguon().so,
+    ]
+    True, Ok(b) -> [
+      hien_thi.nhan("Bảo vệ VN")
+      <> {
+        b.muc
+        |> list.map(fn(m) {
+          bao_ton.mo_ta_muc(m)
+          <> ", "
+          <> string.lowercase(m.phan)
+          <> " mục "
+          <> int.to_string(m.tt)
+        })
+        |> string.join("; ")
+      }
+      <> " (TT "
+      <> bao_ve_vn.nguon().so
+      <> ")",
+    ]
+  }
 }

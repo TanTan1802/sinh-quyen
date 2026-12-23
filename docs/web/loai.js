@@ -6,6 +6,7 @@ import * as dl from "./js/sinh_quyen/sinh_quyen/du_lieu.mjs";
 import * as lo from "./js/sinh_quyen/sinh_quyen/loai.mjs";
 import * as anh from "./js/sinh_quyen/sinh_quyen/du_lieu/anh.mjs";
 import * as bv from "./js/sinh_quyen/sinh_quyen/du_lieu/bai_viet.mjs";
+import * as bvn from "./js/sinh_quyen/sinh_quyen/du_lieu/bao_ve_vn.mjs";
 import * as dc from "./js/sinh_quyen/sinh_quyen/dia_chat.mjs";
 import { esc } from "./ve.js";
 
@@ -15,6 +16,17 @@ import { esc } from "./ve.js";
   const theo_anh = Object.fromEntries(anh.tat_ca().toArray().map((a) => [a.ma, { ...a, anh: a.anh.toArray() }]));
   const theo_bai = Object.fromEntries(bv.tat_ca().toArray().map((b) => [b.ma, b]));
   const dd = (ma) => theo_anh[ma]?.anh[0];
+  // Nhóm bảo vệ theo Phụ lục I, Thông tư 85/2025/TT-BNNMT (du_lieu/bao_ve_vn.gleam).
+  const VB = bvn.nguon();
+  const theo_bvn = Object.fromEntries(bvn.tat_ca().toArray().map((b) => [b.ma_loai, { ...b, muc: b.muc.toArray() }]));
+  const nhom_vn = (ma) => {
+    const b = theo_bvn[ma];
+    return b ? Math.min(...b.muc.map((m) => m.nhom)) : 0;
+  };
+  const LA_MA = { 1: "I", 2: "II" };
+  const mo_ta_muc = (m) =>
+    [`Nhóm ${LA_MA[m.nhom]}`, m.uu_tien && "ưu tiên bảo vệ", m.rung].filter(Boolean).join(" · ") +
+    (m.dieu_kien ? ` (${m.dieu_kien})` : "") + `, ${m.phan.toLowerCase()} mục ${m.tt}`;
   // Toàn văn bài viết (viết thường) để ô tìm khớp cả nội dung.
   const chu_bai = (ma) => {
     const b = theo_bai[ma];
@@ -40,6 +52,8 @@ import { esc } from "./ve.js";
     if (loc.gioi !== "tien-su" && loc.gioi !== "tat-ca" && !song(l)) return false;
     if (loc.muc === "de-doa" && !["CucKyNguyCap", "NguyCap", "SapNguyCap"].includes(tt(l))) return false;
     if (loc.muc === "dac-huu" && !l.dac_huu_vn) return false;
+    if (loc.muc === "vn-1" && nhom_vn(l.ma) !== 1) return false;
+    if (loc.muc === "vn-12" && !nhom_vn(l.ma)) return false;
     if (loc.muc === "co-anh" && !dd(l.ma)) return false;
     const q = loc.tu.trim().toLowerCase();
     if (q && !(`${l.ten} ${lo.ten_khoa_hoc(l)} ${l.ma} ${l.phan_loai.ho}`.toLowerCase().includes(q) || chu_bai(l.ma).includes(q))) return false;
@@ -55,7 +69,7 @@ import { esc } from "./ve.js";
       : `<span class="khong-anh" aria-hidden="true">${BIEU[gioi(l)]}</span>`;
     return `<button type="button" class="the-loai" data-ma="${esc(l.ma)}">
       <span class="khung-anh">${hinh}<span class="muc muc-${m === "?" ? "x" : m}" title="${esc(MUC[tt(l)][1])}">${m}</span></span>
-      <span class="ten-loai">${esc(l.ten)}${l.dac_huu_vn ? ' <span class="dh" title="Đặc hữu Việt Nam">★</span>' : ""}</span>
+      <span class="ten-loai">${esc(l.ten)}${l.dac_huu_vn ? ' <span class="dh" title="Đặc hữu Việt Nam">★</span>' : ""}${nhom_vn(l.ma) ? ` <span class="vn vn-${nhom_vn(l.ma)}" title="Nhóm ${LA_MA[nhom_vn(l.ma)]} bảo vệ tại Việt Nam (TT ${VB.so})">VN ${LA_MA[nhom_vn(l.ma)]}</span>` : ""}</span>
       <i>${esc(lo.ten_khoa_hoc(l))}</i></button>`;
   }
 
@@ -106,6 +120,9 @@ import { esc } from "./ve.js";
         <h2 id="lo-tieu-de">${esc(l.ten)}</h2>
         <p class="kh"><i>${esc(lo.ten_khoa_hoc(l))}</i> · ${esc(p.lop)} · họ ${esc(p.ho)}</p>
         <p><span class="muc muc-${m === "?" ? "x" : m}">${m}</span> ${esc(muc)}${l.dac_huu_vn ? " · ★ đặc hữu Việt Nam" : ""}</p>
+        ${song(l) ? `<p><b>Bảo vệ tại VN:</b> ${theo_bvn[ma]
+          ? esc(theo_bvn[ma].muc.map(mo_ta_muc).join("; ")) + (theo_bvn[ma].ghi_chu ? ` <small>(${esc(theo_bvn[ma].ghi_chu)})</small>` : "")
+          : "không có tên trong Phụ lục I"} · <a href="${esc(VB.tep_phu_luc)}" target="_blank" rel="noopener">TT ${esc(VB.so)}</a></p>` : ""}
         ${b ? `<p class="tom">${esc(b.tom_tat)}</p>` : ""}
         ${an.length ? `<p><b>Ăn:</b> ${nut_loai(an)}</p>` : ""}
         ${bi_an.length ? `<p><b>Bị ăn bởi:</b> ${nut_loai(bi_an)}</p>` : ""}

@@ -19,12 +19,14 @@ import sinh_quyen/doc_du_lieu as ddl
 import sinh_quyen/du_lieu
 import sinh_quyen/du_lieu/anh
 import sinh_quyen/du_lieu/bai_viet
+import sinh_quyen/du_lieu/bao_ve_vn.{MucBaoVe}
 import sinh_quyen/du_lieu/cho_an
 import sinh_quyen/du_lieu/ed_cay
 import sinh_quyen/gillespie as gil
 import sinh_quyen/gillespie_san_moi as gsm
 import sinh_quyen/hien_thi
 import sinh_quyen/ho_sinh as hs
+import sinh_quyen/lenh_bao_ton
 import sinh_quyen/lenh_luoi_dong
 import sinh_quyen/lenh_phan_ung
 import sinh_quyen/lenh_quan_the
@@ -2684,4 +2686,82 @@ pub fn edge_that_test() {
   )
   // Rùa Hồ Gươm không có trên cây nào: `xem` không in dòng ED.
   assert !string.contains(sinh_quyen.chay(["xem", "rua-hoan-kiem"]), "ED (")
+}
+
+pub fn bao_ve_vn_du_lieu_test() {
+  // Mỗi loài đang sống: có tên trong Phụ lục I, hoặc nằm trong danh sách không có.
+  list.each(du_lieu.dang_song(), fn(l) {
+    let co = list.count(bao_ve_vn.tat_ca(), fn(b) { b.ma_loai == l.ma })
+    let khong = list.count(bao_ve_vn.khong_co(), fn(x) { x == l.ma })
+    assert co + khong == 1
+  })
+  assert list.length(bao_ve_vn.tat_ca()) == 51
+  // Đối chiếu bằng mắt với bản PDF Phụ lục I, Thông tư 85/2025/TT-BNNMT.
+  let muc = fn(ma) {
+    let assert Ok(b) = list.find(bao_ve_vn.tat_ca(), fn(b) { b.ma_loai == ma })
+    b.muc
+  }
+  assert muc("sao-la")
+    == [
+      MucBaoVe(
+        1,
+        "Động vật",
+        111,
+        "Sao la",
+        "Pseudoryx nghetinhensis",
+        True,
+        "IB",
+        "",
+        10,
+      ),
+    ]
+  // Cá sấu: chỉ thuộc danh mục động vật rừng; rùa biển: chỉ thuộc danh mục ưu tiên.
+  let assert [ca_sau] = muc("ca-sau-nuoc-man")
+  assert ca_sau.uu_tien == False
+  assert ca_sau.rung == "IB"
+  let assert [doi_moi] = muc("doi-moi")
+  assert doi_moi.uu_tien
+  assert doi_moi.rung == ""
+  // Sâm Ngọc Linh: Nhóm I nếu từ rừng tự nhiên, Nhóm II nếu trồng.
+  let assert [tu_nhien, trong] = muc("sam-ngoc-linh")
+  assert tu_nhien.nhom == 1
+  assert tu_nhien.dieu_kien == "từ rừng tự nhiên"
+  assert trong.nhom == 2
+  assert trong.dieu_kien == "từ trồng cấy nhân tạo"
+  let assert [lan] = muc("lan-hai-hong")
+  assert lan.ten_viet == "Lan hài đỏ"
+  assert lan.trang == 3
+  let assert [tue] = muc("thien-tue")
+  assert tue.ten_khoa_hoc == "Cycas pectinata"
+  assert tue.rung == "IIA"
+  // Giống lúa, giống lợn địa phương không tính là loài hoang dã có tên.
+  assert list.contains(bao_ve_vn.khong_co(), "lua")
+  assert list.contains(bao_ve_vn.khong_co(), "heo-rung")
+  assert list.contains(bao_ve_vn.khong_co(), "bo-xam")
+}
+
+pub fn bao_ve_lenh_test() {
+  let ds = du_lieu.tat_ca()
+  let assert Ok(sam) = list.find(ds, fn(l) { l.ma == "sam-ngoc-linh" })
+  let assert Ok(b) = bao_ton.bao_ve_vn(sam)
+  assert bao_ton.nhom_bao_ve(b) == 1
+  let assert [m, ..] = b.muc
+  assert bao_ton.mo_ta_muc(m)
+    == "Nhóm I · ưu tiên bảo vệ · IA (từ rừng tự nhiên)"
+  let ra = lenh_bao_ton.bao_ve(ds)
+  assert string.contains(
+    ra,
+    "  Sao la                      CR    X        IB     111     10",
+  )
+  assert string.contains(ra, "(Nhóm I: 38, Nhóm II: 13)")
+  assert string.contains(ra, "Cá sấu nước mặn (LC)")
+  assert string.contains(ra, "Bò xám (Kouprey) (CR)")
+  let assert Ok(sao_la) = list.find(ds, fn(l) { l.ma == "sao-la" })
+  assert lenh_bao_ton.dong_bao_ve(sao_la)
+    == [
+      "Bảo vệ VN      : Nhóm I · ưu tiên bảo vệ · IB, động vật mục 111 (TT 85/2025/TT-BNNMT)",
+    ]
+  // Loài tiền sử không có dòng bảo vệ.
+  let assert Ok(tien_su) = list.find(ds, fn(l) { !loai.dang_song(l) })
+  assert lenh_bao_ton.dong_bao_ve(tien_su) == []
 }

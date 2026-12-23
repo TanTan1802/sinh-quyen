@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Aves › Bucerotiformes › Bucerotidae |
+| Bảo vệ tại VN | Nhóm I · ưu tiên bảo vệ · IB, động vật mục 53 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)) |
 | Dinh dưỡng | Ăn thực vật |
 | Khác biệt tiến hóa (ED) | 14.6 triệu năm [8.86–21.6], hơn 86.7% trong 9993 loài trên cây chim (Jetz và cộng sự 2012, 100 cây) |
 

@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Polypodiopsida › Polypodiales › Dennstaedtiaceae |
+| Bảo vệ tại VN | Không có tên trong Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf) |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
 | Niên đại | Dòng dõi có từ khoảng 360 triệu năm trước (hoá thạch sống) |
 | Khác biệt tiến hóa (ED) | 21.0 triệu năm [20.1–22.1], hơn 89.9% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |

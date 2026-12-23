@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Magnoliopsida › Apiales › Araliaceae |
+| Bảo vệ tại VN | Nhóm I · ưu tiên bảo vệ · IA (từ rừng tự nhiên), thực vật mục 21; Nhóm II · IIA (từ trồng cấy nhân tạo), thực vật mục 18 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)) |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
 | Khác biệt tiến hóa (ED) | 12.2 triệu năm [4.82–16.2], hơn 75.0% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |
 

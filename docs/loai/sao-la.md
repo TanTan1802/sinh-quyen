@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Artiodactyla › Bovidae |
+| Bảo vệ tại VN | Nhóm I · ưu tiên bảo vệ · IB, động vật mục 111 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)) |
 | Dinh dưỡng | Ăn thực vật |
 | Ăn | [Sung](sung.md) |
 | Khác biệt tiến hóa (ED) | 8.60 triệu năm [4.16–11.5], hơn 84.3% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |

@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Carnivora › Felidae |
+| Bảo vệ tại VN | Nhóm I · ưu tiên bảo vệ · IB, động vật mục 96 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)) |
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Hươu sao](huou-sao.md), [Bò tót](bo-tot.md) |
 | Khác biệt tiến hóa (ED) | 4.61 triệu năm [3.24–5.79], hơn 55.6% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |

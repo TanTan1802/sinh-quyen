@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Pholidota › Manidae |
+| Bảo vệ tại VN | Nhóm I · ưu tiên bảo vệ · IB, động vật mục 112 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)) |
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Kiến vàng](kien-vang.md) |
 | Khác biệt tiến hóa (ED) | 12.5 triệu năm [9.21–19.6], hơn 93.5% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |

@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Phân loại | Động vật (Animalia) › Arthropoda › Merostomata › Xiphosura › Limulidae |
+| Bảo vệ tại VN | Không có tên trong Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf) |
 | Dinh dưỡng | Ăn thịt |
 | Niên đại | Dòng dõi có từ khoảng 445 triệu năm trước (hoá thạch sống) |
 
