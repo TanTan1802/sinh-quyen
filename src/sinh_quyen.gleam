@@ -94,6 +94,9 @@ pub fn chay(args: List(String)) -> String {
     ["ngau-nhien", ..tuy_chon] ->
       lenh_ngau_nhien.chay(du_lieu.tat_ca(), tuy_chon)
     ["on-dinh", "tro-giup"] -> lenh_on_dinh.huong_dan()
+    ["on-dinh", "ngau-nhien", "tro-giup"] -> lenh_on_dinh.huong_dan_ngau_nhien()
+    ["on-dinh", "ngau-nhien", ..tuy_chon] ->
+      lenh_on_dinh.chay_ngau_nhien(tuy_chon)
     ["on-dinh", ..tuy_chon] -> lenh_on_dinh.chay(ds, luoi, qs, tuy_chon)
     ["luoi-dong", "tro-giup"] -> lenh_luoi_dong.huong_dan()
     ["luoi-dong", ..tuy_chon] -> lenh_luoi_dong.chay(ds, luoi, qs, tuy_chon)
@@ -138,7 +141,8 @@ SINH THÁI
   quan-the <mồi> <kẻ săn> luoi ngau-nhien  Lưới 2 chiều có nhiễu: nhiễu phá vỡ hay sinh ra xoắn ốc
   quan-the <mồi> <kẻ săn> nguon-hut      Mảnh nguồn – mảnh hút: phá mảnh nào thì mất nhiều nhất
   luoi-dong [bo=<mã>] [san=<mã>:<e>]     Lotka–Volterra cho CẢ lưới thức ăn
-  on-dinh [hs=<γ>] [quet]                Ổn định của lưới: trị riêng, May, định luật elip
+  on-dinh [hs=<γ>] [quet]                Ổn định của lưới: phổ trị riêng, May, định luật elip
+  on-dinh ngau-nhien [s=] [pm=]          Phổ trị riêng của ma trận ngẫu nhiên và elip
   ngau-nhien [mã] [n=] [th=] [svg=]     Quần thể nhỏ & may rủi (Gillespie), MVP, ảnh SVG
   can-huyet [mã] [B=] [ne=] [nhap=]     Cận huyết, vòng xoáy tuyệt chủng, cứu hộ di truyền
 CỘNG SINH & THỤ PHẤN

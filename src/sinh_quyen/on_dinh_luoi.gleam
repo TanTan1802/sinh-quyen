@@ -239,14 +239,10 @@ pub fn may(t: ThongKe) -> Float {
 }
 
 /// Dự đoán max Re λ theo định luật elip, cộng trị riêng "ngoại lai" do
-/// trung bình khác 0: max(√(S·V)·(1 + ρ), (S − 1)·μ) − d.
+/// trung bình khác 0: max(−d − μ + √(S·V)·(1 + ρ), (S − 1)·μ − d).
 pub fn elip(t: ThongKe) -> Float {
-  let s = int.to_float(t.s)
-  float.max(
-    can(s *. t.phuong_sai) *. { 1.0 +. t.rho },
-    { s -. 1.0 } *. t.trung_binh,
-  )
-  -. t.d
+  let e = elip_pho(t)
+  float.max(e.tam +. e.ngang, e.ngoai_lai)
 }
 
 fn can(x: Float) -> Float {
@@ -266,6 +262,8 @@ pub type PhanTich {
     /// âm nghĩa là không loài nào quay lại được (cân bằng chống xâm nhập).
     xam_nhap: Float,
     thong_ke: ThongKe,
+    /// Mọi trị riêng của J thu hẹp (QR), phần thực giảm dần.
+    pho: List(mt.Phuc),
   )
 }
 
@@ -284,11 +282,12 @@ pub fn phan_tich(he: List(Nut), x0: List(Float)) -> Result(PhanTich, Nil) {
   Ok(PhanTich(
     can_bang: cb,
     song:,
-    noi: mt.phai_nhat(j_song),
+    noi: mt.phai_nhat_qr(j_song),
     xam_nhap: list.fold(mat, -1.0e9, fn(m, i) {
       float.max(m, mt.phan_tu(j, i, i))
     }),
     thong_ke: thong_ke(j_song),
+    pho: mt.pho(j_song),
   ))
 }
 
@@ -377,12 +376,68 @@ pub fn du_doan_ngau_nhien(
   d: Float,
   p_m: Float,
 ) -> Float {
+  elip(thong_ke_ngau_nhien(s, c, sigma, d, p_m))
+}
+
+/// Thống kê kỳ vọng (μ, V, ρ) của tổ hợp ngẫu nhiên ở trên.
+pub fn thong_ke_ngau_nhien(
+  s: Int,
+  c: Float,
+  sigma: Float,
+  d: Float,
+  p_m: Float,
+) -> ThongKe {
   let hai_pi = 2.0 /. 3.141592653589793
   let mu = c *. p_m *. sigma *. can(hai_pi)
   let e_tich = c *. hai_pi *. sigma *. sigma *. { 2.0 *. p_m -. 1.0 }
   let v = c *. sigma *. sigma -. mu *. mu
   let rho = { e_tich -. mu *. mu } /. v
-  elip(ThongKe(s, c, mu, v, sigma, rho, d))
+  ThongKe(s, c, mu, v, sigma, rho, d)
+}
+
+// ── Elip trị riêng ───────────────────────────────────────────────────
+
+/// Định luật elip (Sommers và cộng sự 1988; Allesina & Tang 2012): trị
+/// riêng của ma trận ngẫu nhiên S×S, phần tử ngoài đường chéo trung bình μ,
+/// phương sai V, tương quan cặp ρ, nằm đều trong elip tâm −d − μ, bán trục
+/// ngang √(SV)·(1 + ρ), bán trục dọc √(SV)·(1 − ρ). Trung bình μ khác 0 đẩy
+/// một trị riêng "ngoại lai" ra ≈ (S − 1)·μ − d.
+pub type Elip {
+  Elip(tam: Float, ngang: Float, doc: Float, ngoai_lai: Float)
+}
+
+pub fn elip_pho(t: ThongKe) -> Elip {
+  let r = can(int.to_float(t.s) *. t.phuong_sai)
+  Elip(
+    tam: 0.0 -. t.d -. t.trung_binh,
+    ngang: r *. { 1.0 +. t.rho },
+    doc: r *. { 1.0 -. t.rho },
+    ngoai_lai: int.to_float(t.s - 1) *. t.trung_binh -. t.d,
+  )
+}
+
+/// Đường viền elip, `so_diem` + 1 điểm (khép kín).
+pub fn duong_elip(e: Elip, so_diem: Int) -> List(#(Float, Float)) {
+  mt.day(0, so_diem + 1)
+  |> list.map(fn(i) {
+    let g = 6.283185307179586 *. int.to_float(i) /. int.to_float(so_diem)
+    #(e.tam +. e.ngang *. cos(g), e.doc *. sin(g))
+  })
+}
+
+@external(javascript, "../sinh_quyen_ffi.mjs", "sin")
+fn sin(x: Float) -> Float
+
+/// Phần trăm trị riêng nằm trong elip (nới 5% để tính cả mép).
+pub fn ty_le_trong_elip(e: Elip, pho: List(mt.Phuc)) -> Float {
+  let n = int.max(list.length(pho), 1)
+  let trong =
+    list.count(pho, fn(z) {
+      let x = { z.0 -. e.tam } /. float.max(e.ngang, 1.0e-12)
+      let y = z.1 /. float.max(e.doc, 1.0e-12)
+      x *. x +. y *. y <=. 1.1025
+    })
+  int.to_float(trong) /. int.to_float(n)
 }
 
 fn lay(xs: List(Float), i: Int) -> Float {
@@ -433,4 +488,49 @@ pub fn xao_tron(j: MaTran, hat: Int) -> MaTran {
 
 fn dict_tu(ds: List(#(Int, Float))) -> dict.Dict(Int, Float) {
   dict.from_list(ds)
+}
+
+// ── Phổ của một ma trận ngẫu nhiên ───────────────────────────────────
+
+pub type PhoNgauNhien {
+  PhoNgauNhien(s: Int, c: Float, sigma: Float, pm: Float, d: Float, hat: Int)
+}
+
+pub fn pho_mac_dinh() -> PhoNgauNhien {
+  PhoNgauNhien(s: 50, c: 0.2, sigma: 0.5, pm: 0.0, d: 1.0, hat: 11)
+}
+
+/// Kết quả dùng chung cho dòng lệnh và trang web.
+pub type KetQuaPho {
+  KetQuaPho(
+    pho: List(mt.Phuc),
+    elip: Elip,
+    du_doan: Float,
+    trong_elip: Float,
+    so_duong: Int,
+    so_thuc: Int,
+  )
+}
+
+/// Phổ đầy đủ của một ma trận ngẫu nhiên và elip dự đoán (dùng chung cho
+/// lệnh `on-dinh ngau-nhien` và trang web).
+pub fn tinh_pho(p: PhoNgauNhien) -> KetQuaPho {
+  let j = ngau_nhien(p.s, p.c, p.sigma, p.d, p.pm, p.hat)
+  let pho = mt.pho(j)
+  let t = thong_ke_ngau_nhien(p.s, p.c, p.sigma, p.d, p.pm)
+  let e = elip_pho(t)
+  let thang =
+    list.fold(pho, 1.0e-12, fn(m, z) {
+      float.max(m, float.absolute_value(z.0) +. float.absolute_value(z.1))
+    })
+  KetQuaPho(
+    pho:,
+    elip: e,
+    du_doan: elip(t),
+    trong_elip: ty_le_trong_elip(e, pho),
+    so_duong: list.count(pho, fn(z) { z.0 >. 0.0 }),
+    so_thuc: list.count(pho, fn(z) {
+      float.absolute_value(z.1) <=. 1.0e-9 *. thang
+    }),
+  )
 }

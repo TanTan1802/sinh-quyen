@@ -27,6 +27,8 @@ pub type Kieu {
   Mo
   /// Tham chiếu: nét đứt, màu xám.
   NetDut
+  /// Chỉ chấm rời, không nối (biểu đồ tán xạ).
+  Cham
 }
 
 pub type Chuoi {
@@ -280,6 +282,7 @@ pub fn ve_terminal(bd: BieuDo, rong: Int, cao: Int, mau: Bool) -> List(String) {
     case c.kieu {
       Mo -> 0
       Dam -> 1
+      Cham -> 1
       NetDut -> 2
     }
   }
@@ -294,9 +297,10 @@ pub fn ve_terminal(bd: BieuDo, rong: Int, cao: Int, mau: Bool) -> List(String) {
       }
       let net =
         list.window_by_2(pts) |> list.flat_map(fn(ab) { doan(ab.0, ab.1) })
-      let net = case pts {
-        [p] -> [p]
-        _ -> net
+      let net = case pts, c.kieu {
+        _, Cham -> pts
+        [p], _ -> [p]
+        _, _ -> net
       }
       let net = case c.kieu {
         NetDut ->
@@ -479,6 +483,7 @@ fn chu_giai(ds: List(Chuoi), mau: Bool) -> String {
       Dam -> "━━"
       Mo -> "──"
       NetDut -> "┄┄"
+      Cham -> "••"
     }
     to_mau(ky, mau_c, False, mau) <> " " <> c.ten
   })
@@ -683,19 +688,26 @@ fn svg_duong(bd: BieuDo) -> String {
       Dam -> "dam c" <> int.to_string(c.mau)
       Mo -> "mo c" <> int.to_string(c.mau)
       NetDut -> "dut cx"
+      Cham -> "an"
     }
     let pts =
       c.diem
       |> list.map(fn(p) { f(px(p.0)) <> "," <> f(py(p.1)) })
       |> string.join(" ")
-    let cham = case c.cham {
+    let ban_kinh = case c.kieu {
+      Cham -> "3"
+      _ -> "4.5"
+    }
+    let cham = case c.cham || c.kieu == Cham {
       False -> ""
       True ->
         c.diem
         |> list.map(fn(p) {
           "<circle class=\"cham f"
           <> int.to_string(c.mau)
-          <> "\" r=\"4.5\" cx=\""
+          <> "\" r=\""
+          <> ban_kinh
+          <> "\" cx=\""
           <> f(px(p.0))
           <> "\" cy=\""
           <> f(py(p.1))
@@ -709,21 +721,18 @@ fn svg_duong(bd: BieuDo) -> String {
         })
         |> string.concat
     }
-    "<g><title>"
-    <> bien(c.ten)
-    <> "</title><polyline class=\""
-    <> lop
-    <> "\" points=\""
-    <> pts
-    <> "\"/>"
-    <> cham
-    <> "</g>"
+    let net = case c.kieu {
+      Cham -> ""
+      _ -> "<polyline class=\"" <> lop <> "\" points=\"" <> pts <> "\"/>"
+    }
+    "<g><title>" <> bien(c.ten) <> "</title>" <> net <> cham <> "</g>"
   }
   let thu_tu = fn(c: Chuoi) {
     case c.kieu {
       Mo -> 0
       NetDut -> 1
       Dam -> 2
+      Cham -> 3
     }
   }
   let cac_duong =
@@ -801,6 +810,7 @@ fn chu_giai_svg(ds: List(Chuoi)) -> String {
           Mo ->
             "dam c" <> int.to_string(c.mau) <> "\" style=\"stroke-opacity:.5"
           NetDut -> "dut cx"
+          Cham -> "dam c" <> int.to_string(c.mau) <> "\" stroke-dasharray=\"0 8"
         }
         let rong_chu = int.to_float(string.length(c.ten)) *. 6.6
         #(

@@ -55,3 +55,9 @@ const pc = new g.ThamSo(0.2, 0.12, 50, 0, 0, 0.5);
 const kc = chy.nhieu_lan(pc, new chy.DiTruyen(3, 0.5, 5, 2), 50, 200, 300, ns.tach(ns.tao(1), 5));
 if (kc.tk.so_tuyet_chung !== 138) throw new Error(`Cận huyết: mong đợi 138, được ${kc.tk.so_tuyet_chung}`);
 console.log(`Trang web, cận huyết: ${kc.tk.so_tuyet_chung}/300 lần tuyệt chủng khi có nhập cư, khớp dòng lệnh`);
+// Phổ trị riêng: như `on-dinh ngau-nhien pm=1` (λ₁ = 3.7395, 13 trị riêng có Re > 0).
+import * as odl from "../docs/web/js/sinh_quyen/sinh_quyen/on_dinh_luoi.mjs";
+const kp = odl.tinh_pho(new odl.PhoNgauNhien(50, 0.2, 0.5, 1, 1, 11));
+const l1 = kp.pho.toArray()[0][0];
+if (Math.abs(l1 - 3.7395) > 1e-4 || kp.so_duong !== 13) throw new Error(`Phổ: mong đợi λ₁ = 3.7395 và 13, được ${l1} và ${kp.so_duong}`);
+console.log(`Trang web, phổ trị riêng: λ₁ = ${l1.toFixed(4)}, ${kp.so_duong}/50 có Re > 0, khớp dòng lệnh`);

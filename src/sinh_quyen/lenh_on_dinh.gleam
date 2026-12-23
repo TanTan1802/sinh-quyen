@@ -4,8 +4,11 @@
 import gleam/float
 import gleam/int
 import gleam/list
+import gleam/result
 import gleam/string
-import sinh_quyen/bieu_do.{type Hinh, BieuDo, Chuoi, Dam, Duong, Truc}
+import sinh_quyen/bieu_do.{
+  type Hinh, BieuDo, Cham, Chuoi, Dam, Duong, NetDut, Truc,
+}
 import sinh_quyen/cong_sinh.{type QuanHe}
 import sinh_quyen/hien_thi
 import sinh_quyen/lenh_luoi_dong
@@ -32,10 +35,14 @@ So sánh với lý thuyết ma trận ngẫu nhiên:
 Tùy chọn: như luoi-dong (h=, xn=, c=, ag, hs=, hsh=, bo=, san=, nam=) và
   quet            Quét cường độ hỗ sinh γ = 0; 0.5; 1; 2 trên lưới thật (chậm)
 
+Lệnh con:
+  ngau-nhien      Phổ trị riêng của một ma trận ngẫu nhiên tự chọn S, C, σ…
+
 Ví dụ:
   gleam run -- on-dinh
   gleam run -- on-dinh hs=1
-  gleam run -- on-dinh hs=1 quet"
+  gleam run -- on-dinh hs=1 quet
+  gleam run -- on-dinh ngau-nhien pm=0.5"
 }
 
 pub fn chay(
@@ -64,6 +71,7 @@ pub fn chay(
         )
       }
       let #(phan_nn, hinh_nn) = ngau_nhien(mau)
+      let #(phan_pho_nn, hinh_pho_nn) = pho_ngau_nhien(mau)
       let luu = case tn.svg {
         "" -> [
           "",
@@ -73,7 +81,10 @@ pub fn chay(
           case
             hien_thi.ghi_tep(
               tep,
-              bieu_do.svg("Ổn định của lưới thức ăn", [hinh_nn, ..hinh_quet]),
+              bieu_do.svg(
+                "Ổn định của lưới thức ăn",
+                list.flatten([[hinh_nn], hinh_pho_nn, hinh_quet]),
+              ),
             )
           {
             Ok(Nil) -> ["", "🖼  Đã lưu ảnh: " <> tep]
@@ -97,9 +108,10 @@ pub fn chay(
             "",
             "❌ Newton không hội tụ: hệ chưa ở gần một điểm cân bằng (có thể đang dao động hoặc bùng nổ). Thử nam= lớn hơn.",
           ]
-          Ok(p) -> bao_cao(ds, he, p)
+          Ok(p) -> bao_cao(ds, he, p, mau)
         },
         phan_nn,
+        phan_pho_nn,
         phan_quet,
         luu,
         [
@@ -112,7 +124,12 @@ pub fn chay(
   }
 }
 
-fn bao_cao(ds: List(Loai), he: List(ld.Nut), p: od.PhanTich) -> List(String) {
+fn bao_cao(
+  ds: List(Loai),
+  he: List(ld.Nut),
+  p: od.PhanTich,
+  mau: Bool,
+) -> List(String) {
   let l1 = p.noi.phan_thuc
   let t = p.thong_ke
   let ma = list.map(he, fn(n) { n.ma })
@@ -165,6 +182,7 @@ fn bao_cao(ds: List(Loai), he: List(ld.Nut), p: od.PhanTich) -> List(String) {
         },
       ]
     },
+    phan_pho(p, mau),
     [
       "",
       "🎲 SO VỚI LÝ THUYẾT MA TRẬN NGẪU NHIÊN",
@@ -233,7 +251,7 @@ fn xao_tron(he: List(ld.Nut), p: od.PhanTich) -> List(Float) {
     list.map(p.song, fn(i) { list.map(p.song, fn(k) { mt.phan_tu(j, i, k) }) })
   mt.day(1, so_lan_xao + 1)
   |> list.map(fn(h) {
-    { mt.phai_nhat(od.xao_tron(j_song, h * 7919)) }.phan_thuc
+    { mt.phai_nhat_qr(od.xao_tron(j_song, h * 7919)) }.phan_thuc
   })
 }
 
@@ -250,7 +268,7 @@ fn ngau_nhien(mau: Bool) -> #(List(String), Hinh) {
       let do_ =
         [11, 23, 37]
         |> list.map(fn(h) {
-          { mt.phai_nhat(od.ngau_nhien(s, c, sigma, d, pm, h)) }.phan_thuc
+          { mt.phai_nhat_qr(od.ngau_nhien(s, c, sigma, d, pm, h)) }.phan_thuc
         })
       #(pm, float.sum(do_) /. 3.0, od.du_doan_ngau_nhien(s, c, sigma, d, pm))
     })
@@ -456,4 +474,348 @@ fn so_4(x: Float) -> String {
   <> int.to_string(k / 10_000)
   <> "."
   <> string.pad_start(int.to_string(k % 10_000), 4, "0")
+}
+
+// ── Phổ trị riêng đầy đủ ─────────────────────────────────────────────
+
+/// Biểu đồ mặt phẳng phức: mỗi trị riêng một chấm, cùng elip dự đoán và
+/// đường Re λ = 0.
+pub fn bieu_do_pho(
+  tieu_de: String,
+  ghi_chu: String,
+  pho: List(mt.Phuc),
+  e: od.Elip,
+) -> bieu_do.BieuDo {
+  let vien = od.duong_elip(e, 72)
+  let tat_ca = list.append(pho, vien)
+  let x_nho = list.fold(tat_ca, 0.0, fn(m, z) { float.min(m, z.0) })
+  let x_lon = list.fold(tat_ca, 0.0, fn(m, z) { float.max(m, z.0) })
+  let y_lon =
+    list.fold(tat_ca, 1.0e-6, fn(m, z) {
+      float.max(m, float.absolute_value(z.1))
+    })
+  let y_tran = bieu_do.tran_dep(y_lon *. 1.05)
+  let x_tu = 0.0 -. bieu_do.tran_dep({ 0.0 -. x_nho } *. 1.05)
+  let x_den = case x_lon >. 0.0 {
+    True -> bieu_do.tran_dep(x_lon *. 1.05)
+    False -> bieu_do.tran_dep({ x_den_toi_thieu(x_tu) })
+  }
+  BieuDo(
+    tieu_de:,
+    ghi_chu:,
+    x: Truc("phần thực Re λ (âm: nhiễu tắt dần)", x_tu, x_den, False),
+    y: Truc("phần ảo Im λ", 0.0 -. y_tran, y_tran, False),
+    chuoi: [
+      Chuoi("Elip dự đoán", -1, NetDut, False, vien),
+      Chuoi("Re λ = 0", -1, NetDut, False, [
+        #(0.0, 0.0 -. y_tran),
+        #(0.0, y_tran),
+      ]),
+      Chuoi("Trị riêng", 0, Cham, False, pho),
+    ],
+    moc: [],
+  )
+}
+
+fn x_den_toi_thieu(x_tu: Float) -> Float {
+  float.max({ 0.0 -. x_tu } *. 0.08, 1.0e-6)
+}
+
+fn phan_pho(p: od.PhanTich, mau: Bool) -> List(String) {
+  let pho = p.pho
+  let n = list.length(pho)
+  let thang =
+    list.fold(pho, 1.0e-12, fn(m, z) {
+      float.max(m, float.absolute_value(z.0) +. float.absolute_value(z.1))
+    })
+  let thuc =
+    list.count(pho, fn(z) { float.absolute_value(z.1) <=. 1.0e-9 *. thang })
+  let e = od.elip_pho(p.thong_ke)
+  let assert [dau, ..] = pho
+  let cuoi = list.last(pho) |> result.unwrap(dau)
+  let ao_lon =
+    list.fold(pho, 0.0, fn(m, z) { float.max(m, float.absolute_value(z.1)) })
+  let bd =
+    bieu_do_pho(
+      "Phổ trị riêng của ma trận Jacobi (" <> int.to_string(n) <> " loài)",
+      "QR có dịch chuyển · nét đứt: elip của định luật elip với cùng S, V, ρ, d",
+      pho,
+      e,
+    )
+  list.flatten([
+    [
+      "",
+      "🌌 PHỔ TRỊ RIÊNG ĐẦY ĐỦ (Hessenberg + QR có dịch chuyển)",
+      "   "
+        <> int.to_string(n)
+        <> " trị riêng: "
+        <> int.to_string(thuc)
+        <> " thực, "
+        <> int.to_string({ n - thuc } / 2)
+        <> " cặp phức liên hợp · phần thực từ "
+        <> so_4(cuoi.0)
+        <> " đến "
+        <> so_4(dau.0),
+      "   Chế độ chậm nhất λ₁ = "
+        <> so_phuc(dau)
+        <> case float.absolute_value(dau.1) >. 1.0e-9 *. thang {
+        True ->
+          ": nhiễu tắt dần trong khi dao động, chu kỳ ≈ "
+          <> so_1(6.283185307179586 /. float.absolute_value(dau.1))
+          <> " năm"
+        False -> ": nhiễu tắt dần không dao động"
+      },
+      "   Dao động nhanh nhất: |Im λ| = "
+        <> so_4(ao_lon)
+        <> case ao_lon >. 0.0 {
+        True ->
+          " → chu kỳ ≈ "
+          <> so_1(6.283185307179586 /. ao_lon)
+          <> " năm (thường là cặp mồi – kẻ săn mạnh)"
+        False -> ""
+      },
+      "   Elip của ma trận ngẫu nhiên cùng S, V, ρ, d: tâm "
+        <> so_4(e.tam)
+        <> ", bán trục ngang "
+        <> so_4(e.ngang)
+        <> ", dọc "
+        <> so_4(e.doc)
+        <> ".",
+      "   Mép phải của nó ở Re = "
+        <> so_4(e.tam +. e.ngang)
+        <> case e.tam +. e.ngang >. 0.0 {
+        True -> " > 0 (dự đoán bất ổn)"
+        False -> " < 0"
+      }
+        <> ", còn trị riêng thật xa nhất chỉ tới "
+        <> so_4(dau.0)
+        <> ".",
+      "",
+    ],
+    bieu_do.ve_terminal(bd, 60, 14, mau),
+    [
+      "   💡 Ma trận ngẫu nhiên thì trị riêng rải đều trong elip. Lưới thật thì",
+      "      không: phần lớn dồn sát trục thực gần −d của từng loài (tự điều",
+      "      chỉnh rất khác nhau giữa thực vật và động vật), vài cặp mạnh tách ra.",
+    ],
+  ])
+}
+
+fn so_phuc(z: mt.Phuc) -> String {
+  case float.absolute_value(z.1) <=. 1.0e-12 {
+    True -> so_4(z.0)
+    False -> so_4(z.0) <> " ± " <> so_4(float.absolute_value(z.1)) <> "i"
+  }
+}
+
+fn phan_tram(x: Float) -> String {
+  int.to_string(float.round(x *. 100.0)) <> "%"
+}
+
+/// Hai tổ hợp ngẫu nhiên thuần săn mồi / thuần hỗ sinh: phổ và elip.
+fn pho_ngau_nhien(mau: Bool) -> #(List(String), List(Hinh)) {
+  let s = 50
+  let c = 0.2
+  let sigma = 0.5
+  let d = 1.0
+  let cap = [
+    #(0.0, "Thuần săn mồi (+/−): ρ < 0, elip hẹp ngang, cao dọc"),
+    #(
+      1.0,
+      "Thuần hỗ sinh (+/+): ρ > 0, elip bè ngang, thêm một trị riêng ngoại lai",
+    ),
+  ]
+  let kq =
+    list.map(cap, fn(c2) {
+      let #(pm, ten) = c2
+      let j = od.ngau_nhien(s, c, sigma, d, pm, 11)
+      let pho = mt.pho(j)
+      let e = od.elip_pho(od.thong_ke_ngau_nhien(s, c, sigma, d, pm))
+      let bd =
+        bieu_do_pho(
+          ten,
+          "S = 50 · C = 0.2 · σ = 0.5 · d = 1 · một ma trận ngẫu nhiên",
+          pho,
+          e,
+        )
+      let assert [dau, ..] = pho
+      #(
+        list.flatten([
+          [
+            "",
+            "   λ₁ = "
+              <> so_4(dau.0)
+              <> " · elip dự đoán chứa "
+              <> phan_tram(od.ty_le_trong_elip(e, pho))
+              <> " trị riêng"
+              <> case pm >. 0.0 {
+              True -> " · ngoại lai dự đoán ≈ " <> so_4(e.ngoai_lai)
+              False -> ""
+            },
+          ],
+          bieu_do.ve_terminal(bd, 50, 10, mau),
+        ]),
+        Duong(bd),
+      )
+    })
+  #(
+    [
+      "",
+      "🌌 PHỔ CỦA MA TRẬN NGẪU NHIÊN: định luật elip (Allesina & Tang 2012)",
+      ..list.flat_map(kq, fn(c2) { c2.0 })
+    ],
+    list.map(kq, fn(c2) { c2.1 }),
+  )
+}
+
+fn so_1(x: Float) -> String {
+  bieu_do.so_gon(int.to_float(float.round(x *. 10.0)) /. 10.0)
+}
+
+// ── on-dinh ngau-nhien: phổ của một ma trận ngẫu nhiên ───────────────
+
+pub fn huong_dan_ngau_nhien() -> String {
+  "🌌 on-dinh ngau-nhien: phổ trị riêng của một ma trận cộng đồng ngẫu nhiên
+
+S loài, mỗi cặp tương tác với xác suất C. Một cặp là hỗ sinh (+/+) với xác
+suất pm, còn lại là săn mồi (+/−); độ mạnh |N(0, σ²)|. Mọi loài tự điều
+chỉnh −d. Tính đủ S trị riêng (Hessenberg + QR) và so với định luật elip.
+
+Tùy chọn:
+  s=50       số loài (2–150)
+  c=0.2      xác suất hai loài tương tác (0–1)
+  sigma=0.5  độ mạnh tương tác σ (0–5)
+  pm=0       tỉ lệ cặp là hỗ sinh (0–1)
+  d=1        tự điều chỉnh (0–10)
+  hat=11     hạt giống ngẫu nhiên
+
+Ví dụ:
+  gleam run -- on-dinh ngau-nhien
+  gleam run -- on-dinh ngau-nhien pm=1
+  gleam run -- on-dinh ngau-nhien s=100 c=0.1 sigma=0.3"
+}
+
+pub fn doc_ngau_nhien(args: List(String)) -> Result(od.PhoNgauNhien, String) {
+  list.try_fold(args, od.pho_mac_dinh(), fn(p, a) {
+    case string.split_once(a, "=") {
+      Ok(#("s", v)) ->
+        khoang("s", v, 2.0, 150.0)
+        |> result.map(fn(x) { od.PhoNgauNhien(..p, s: float.round(x)) })
+      Ok(#("c", v)) ->
+        khoang("c", v, 0.0, 1.0)
+        |> result.map(fn(x) { od.PhoNgauNhien(..p, c: x) })
+      Ok(#("sigma", v)) ->
+        khoang("sigma", v, 0.0, 5.0)
+        |> result.map(fn(x) { od.PhoNgauNhien(..p, sigma: x) })
+      Ok(#("pm", v)) ->
+        khoang("pm", v, 0.0, 1.0)
+        |> result.map(fn(x) { od.PhoNgauNhien(..p, pm: x) })
+      Ok(#("d", v)) ->
+        khoang("d", v, 0.0, 10.0)
+        |> result.map(fn(x) { od.PhoNgauNhien(..p, d: x) })
+      Ok(#("hat", v)) ->
+        case int.parse(v) {
+          Ok(h) if h >= 1 -> Ok(od.PhoNgauNhien(..p, hat: h))
+          _ -> Error("'hat' phải là số nguyên ≥ 1.")
+        }
+      _ -> Error("Không hiểu tùy chọn '" <> a <> "'.")
+    }
+  })
+}
+
+fn khoang(
+  ten: String,
+  v: String,
+  tu: Float,
+  den: Float,
+) -> Result(Float, String) {
+  let so = case float.parse(v) {
+    Ok(f) -> Ok(f)
+    Error(Nil) -> int.parse(v) |> result.map(int.to_float)
+  }
+  case so {
+    Ok(x) if x >=. tu && x <=. den -> Ok(x)
+    _ ->
+      Error(
+        "'"
+        <> ten
+        <> "' phải là số trong khoảng ["
+        <> bieu_do.so_gon(tu)
+        <> ", "
+        <> bieu_do.so_gon(den)
+        <> "].",
+      )
+  }
+}
+
+pub fn chay_ngau_nhien(args: List(String)) -> String {
+  case doc_ngau_nhien(args) {
+    Error(e) ->
+      "❌ " <> e <> "\nXem hướng dẫn: gleam run -- on-dinh ngau-nhien tro-giup"
+    Ok(p) -> bao_cao_ngau_nhien(p, hien_thi.co_mau())
+  }
+}
+
+fn bao_cao_ngau_nhien(p: od.PhoNgauNhien, mau: Bool) -> String {
+  let kq = od.tinh_pho(p)
+  let e = kq.elip
+  let assert [dau, ..] = kq.pho
+  let n = list.length(kq.pho)
+  let bd =
+    bieu_do_pho(
+      "Trị riêng trên mặt phẳng phức",
+      "nét đứt: elip dự đoán và đường Re λ = 0",
+      kq.pho,
+      e,
+    )
+  list.flatten([
+    [
+      "🌌 PHỔ TRỊ RIÊNG CỦA MA TRẬN NGẪU NHIÊN · S = "
+        <> int.to_string(p.s)
+        <> " · C = "
+        <> bieu_do.so_gon(p.c)
+        <> " · σ = "
+        <> bieu_do.so_gon(p.sigma)
+        <> " · hỗ sinh "
+        <> phan_tram(p.pm)
+        <> " · d = "
+        <> bieu_do.so_gon(p.d)
+        <> " · hạt "
+        <> int.to_string(p.hat),
+      "",
+      "   λ₁ = "
+        <> so_phuc(dau)
+        <> case dau.0 <. 0.0 {
+        True -> "  → ✅ ổn định"
+        False -> "  → ❌ không ổn định"
+      },
+      "   Định luật elip dự đoán λ₁ ≈ " <> so_4(kq.du_doan),
+      "   "
+        <> int.to_string(n)
+        <> " trị riêng: "
+        <> int.to_string(kq.so_thuc)
+        <> " thực, "
+        <> int.to_string({ n - kq.so_thuc } / 2)
+        <> " cặp phức · "
+        <> int.to_string(kq.so_duong)
+        <> " có phần thực dương",
+      "   Elip: tâm "
+        <> so_4(e.tam)
+        <> " · bán trục ngang "
+        <> so_4(e.ngang)
+        <> " · dọc "
+        <> so_4(e.doc)
+        <> " · chứa "
+        <> phan_tram(kq.trong_elip)
+        <> " trị riêng",
+    ],
+    case p.pm >. 0.0 {
+      True -> [
+        "   Trị riêng ngoại lai dự đoán ≈ (S − 1)·μ − d = " <> so_4(e.ngoai_lai),
+      ]
+      False -> []
+    },
+    ["", ..bieu_do.ve_terminal(bd, 60, 14, mau)],
+  ])
+  |> string.join("\n")
 }

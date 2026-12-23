@@ -187,7 +187,8 @@ gleam test
 | | `quan-the <mồi> <kẻ săn> luoi ngau-nhien [quy-mo=] [dau=] [hat=] [quet] [svg=<tệp>]` | Lưới 2 chiều có nhiễu nhân khẩu học (tau-leap) |
 | | `quan-the <mồi> <kẻ săn> nguon-hut [manh=] [nguon=] [hut=] [di-cu=] [svg=<tệp>]` | Mảnh nguồn – mảnh hút: phá / phục hồi mảnh, quét di cư |
 | | `luoi-dong [bo=<mã>] [san=<mã>:<e>] [h=<số>] [xn=<số>] [c=<số>] [ag] [hs=<γ>] [hsh=<h>]` | Lotka–Volterra cho cả lưới thức ăn (xem bên dưới) |
-| | `on-dinh [tùy chọn luoi-dong] [quet] [svg=<tệp>]` | Ổn định của lưới: điểm cân bằng, trị riêng, May, định luật elip |
+| | `on-dinh [tùy chọn luoi-dong] [quet] [svg=<tệp>]` | Ổn định của lưới: điểm cân bằng, phổ trị riêng đầy đủ, May, định luật elip |
+| | `on-dinh ngau-nhien [s=] [c=] [sigma=] [pm=] [d=] [hat=]` | Phổ trị riêng của một ma trận cộng đồng ngẫu nhiên, so với elip |
 | | `ngau-nhien [mã] [n=] [k=] [b=] [d=] [mt=] [th=] [thm=] [svg=<tệp>]` | Quần thể nhỏ & may rủi (Gillespie), quần thể tối thiểu (MVP) |
 | | `can-huyet [mã] [B=] [ne=] [g=] [nhap=] [n=] …` | Cận huyết, vòng xoáy tuyệt chủng, cứu hộ di truyền |
 | Tiền sử | `dong-thoi-gian` | 538 triệu năm sự sống, 5 lần đại tuyệt chủng, "đồng hồ 24 giờ" |
@@ -1135,7 +1136,7 @@ vạch chia "đẹp" (1, 2, 5 × 10ᵏ, hoặc lũy thừa của 10 trên thang 
 
 <p align="center"><img src="docs/hinh/luoi-dong-ong-sung.svg" width="760" alt="Hai biểu đồ: sinh khối ba bậc dinh dưỡng ổn định suốt 300 năm; và đường sinh khối của sung, chà vá chân nâu, voọc Cát Bà giảm theo hàm mũ tới ngưỡng biến mất sau khi bỏ ong sung"></p>
 
-<p align="center"><img src="docs/hinh/on-dinh.svg" width="760" alt="Hai biểu đồ: trị riêng phải nhất của ma trận ngẫu nhiên tăng theo tỉ lệ hỗ sinh, khớp định luật elip; và trị riêng của lưới thật theo cường độ hỗ sinh, thấp nhất ở γ = 0,5"></p>
+<p align="center"><img src="docs/hinh/on-dinh.svg" width="760" alt="Bốn biểu đồ: trị riêng phải nhất của ma trận ngẫu nhiên tăng theo tỉ lệ hỗ sinh, khớp định luật elip; phổ trị riêng của ma trận thuần săn mồi nằm trong một elip cao dọc, bên trái đường Re = 0; phổ của ma trận thuần hỗ sinh nằm trong elip bè ngang, vượt qua Re = 0, cùng một trị riêng ngoại lai ở khoảng +3,7; và trị riêng của lưới thật theo cường độ hỗ sinh, thấp nhất ở γ = 0,5 – 1"></p>
 
 ```bash
 gleam run -- luoi-dong hs=1 bo=ong-sung svg=docs/hinh/luoi-dong-ong-sung.svg
@@ -1209,12 +1210,8 @@ Mô phỏng chỉ cho biết lưới *có vẻ* đứng yên. `on-dinh` trả l�
    buộc một loài âm, loài đó không có chỗ ở cân bằng: đặt về 0 rồi giải lại
    (cân bằng biên).
 2. Ma trận Jacobi Jᵢⱼ = ∂fᵢ/∂xⱼ tại x* bằng sai phân trung tâm.
-3. **Trị riêng phải nhất** λ₁ (max Re λ). Lặp lũy thừa thẳng trên J chỉ
-   tìm λ có |λ| lớn nhất (với λ = 1 và −3 nó tìm −3). Ở đây lặp trên
-   exp(J·T): trị riêng của nó là e^{λT}, nên lớn nhất về modul đúng là λ có
-   phần thực lớn nhất. exp tính bằng Taylor + bình phương liên tiếp, chuẩn hóa
-   mỗi bước để không tràn số; cặp trị riêng phức được xử lý bằng trung bình
-   tốc độ tăng qua nhiều vòng.
+3. **Phổ trị riêng đầy đủ** bằng QR (xem mục dưới), rồi lấy trị riêng phải
+   nhất λ₁ (max Re λ). Véc-tơ riêng của λ₁ tính bằng lặp nghịch đảo.
 4. Loài đã mất: Jᵢᵢ chính là tốc độ tăng khi hiếm. Tất cả âm nghĩa là
    cân bằng **chống xâm nhập**.
 
@@ -1223,9 +1220,9 @@ Kết quả (Holling I, 300 năm):
 | | Lưới thức ăn thuần | Có hỗ sinh γ = 1 |
 |---|---|---|
 | Loài ở cân bằng | 61/62 (mất ếch đồng) | 75/76 |
-| λ₁ | −0,0022 → ổn định, hồi phục ≈ 452 năm | −0,0028, hồi phục ≈ 356 năm |
+| λ₁ | −0,0022 → ổn định, hồi phục ≈ 452 năm | −0,0024, hồi phục ≈ 418 năm |
 | May σ√(SC) − d | +0,54 → dự đoán **không** ổn định | +3,06 |
-| Định luật elip | λ₁ ≈ +0,56 | λ₁ ≈ +3,05 |
+| Định luật elip | λ₁ ≈ +0,57 | λ₁ ≈ +3,04 |
 | 5 bản xáo trộn | 0/5 bất ổn | 3/5 bất ổn |
 
 - **Nghịch lý của May.** May (1972) chứng minh hệ ngẫu nhiên lớn gần như chắc
@@ -1239,12 +1236,12 @@ Kết quả (Holling I, 300 năm):
   các cặp +/+ mạnh lên các loài tự điều chỉnh yếu thì lưới vỡ.
 - **Tổ hợp ngẫu nhiên** (S = 50, C = 0,2, σ = 0,5, d = 1, trung bình 3 ma
   trận), so với định luật elip của Allesina & Tang (2012),
-  λ₁ ≈ max(√(SV)(1+ρ), (S−1)μ) − d:
+  λ₁ ≈ max(−d − μ + √(SV)(1+ρ), (S−1)μ − d):
 
   | Tỉ lệ hỗ sinh | 0% | 25% | 50% | 75% | 100% |
   |---|---|---|---|---|---|
   | λ₁ đo | −0,55 | +0,02 | +0,86 | +2,14 | +3,40 |
-  | Lý thuyết | −0,43 | +0,06 | +0,95 | +1,93 | +2,91 |
+  | Lý thuyết | −0,43 | +0,04 | +0,95 | +1,93 | +2,91 |
 
   Ở ma trận ngẫu nhiên, hỗ sinh luôn phá ổn định, theo hướng đơn điệu.
 - **Quét γ trên lưới thật** (`on-dinh hs=1 quet`, ≈ 40 giây):
@@ -1252,12 +1249,13 @@ Kết quả (Holling I, 300 năm):
   | γ | 0 | 0,5 | 1 | 2 |
   |---|---|---|---|---|
   | Loài ở cân bằng | 61/62 | 75/76 | 75/76 | 75/76 |
-  | λ₁ | −0,0022 | **−0,0030** | −0,0028 | −0,0012 |
+  | λ₁ | −0,0022 | **−0,0024** | **−0,0024** | −0,0010 |
   | May | 0,54 | 2,24 | 3,06 | 5,15 |
   | Xáo trộn bất ổn | 0/5 | 3/5 | 3/5 | 3/5 |
 
-  Độ đàn hồi cao nhất ở **hỗ sinh vừa phải**, cao hơn cả lưới thuần lẫn hỗ
-  sinh mạnh: hình bướu như Mougi & Kondoh (2012) dự đoán. Ma trận ngẫu nhiên
+  Độ đàn hồi cao nhất ở **hỗ sinh vừa phải** (γ = 0,5 và 1 gần như bằng
+  nhau: −0,002388 và −0,002390), cao hơn lưới thuần khoảng 8% và gấp
+  đôi hỗ sinh mạnh: hình bướu như Mougi & Kondoh (2012) dự đoán, nhưng thấp. Ma trận ngẫu nhiên
   không cho thấy điều này. Nó cần bão hòa (lợi ích không tăng mãi) và cấu
   trúc (cặp khép kín).
 - **Hai lỗi đã sửa trong lúc làm:**
@@ -1266,6 +1264,60 @@ Kết quả (Holling I, 300 năm):
     cỡ mà loài vẫn âm.
   - Lời giải thích ban đầu luôn nói "xáo trộn thì mất ổn định", trong khi
     lưới thuần 0/5. Giờ lời giải thích đi theo đúng số liệu.
+  - Bản đầu tìm λ₁ bằng lặp lũy thừa trên exp(J·T). Lưới có hỗ sinh có hai
+    trị riêng chỉ cách nhau 6·10⁻⁵ (−0,00239 và −0,00245), lặp lũy thừa hội
+    tụ rất chậm và dừng ở một giá trị lẫn giữa hai chế độ: −0,0028 ở γ = 1,
+    −0,0030 ở γ = 0,5. Phổ QR (khớp numpy tới 10⁻¹⁴) cho −0,0024 ở cả hai.
+    "Bướu" ở γ = 0,5 từng trông rõ gấp bốn lần thực tế.
+
+### 🌌 Phổ trị riêng đầy đủ
+
+`ma_tran.pho` tính **mọi** trị riêng, không chỉ λ₁:
+
+1. **Dạng Hessenberg.** Biến đổi đồng dạng sơ cấp có chọn trụ (như `elmhes`
+   của EISPACK) đưa J về ma trận chỉ còn một đường chéo phụ dưới đường chéo
+   chính. Trị riêng không đổi.
+2. **QR có dịch chuyển trên số phức.** H − μI = QR, rồi H ← RQ + μI, với n − 1
+   phép quay Givens nên mỗi bước chỉ tốn O(n²). Dịch chuyển Wilkinson μ là
+   trị riêng của khối 2×2 góc dưới gần H[n−1][n−1] hơn: hội tụ bậc hai,
+   thường 2–3 bước cho mỗi trị riêng. Cứ 11 bước không tách được thì dùng
+   một dịch chuyển "ngoại lệ" để phá chu trình.
+3. **Tách khối.** Khi |H[k+1][k]| ≤ 10⁻¹⁵·(|H[k][k]| + |H[k+1][k+1]|), ma
+   trận tách thành hai khối độc lập, giải đệ quy. Khối 2×2 giải trực tiếp
+   bằng căn bậc hai phức.
+
+Kiểm chứng: ±i của phép quay 90°, nghiệm 1…5 của ma trận đồng hành,
+Σλ = vết J, Σλ² = vết J², và khớp `numpy.linalg.eigvals` tới 3·10⁻¹⁴ trên ma
+trận ngẫu nhiên 100×100 (≈ 1,2 giây trong Node).
+
+**Định luật elip** (Sommers và cộng sự 1988; Allesina & Tang 2012): trị riêng
+của ma trận ngẫu nhiên S×S, phần tử ngoài đường chéo trung bình μ, phương sai
+V, tương quan cặp ρ, rải đều trong elip tâm −d − μ, bán trục ngang
+√(SV)(1 + ρ), bán trục dọc √(SV)(1 − ρ). Trung bình μ > 0 đẩy thêm một trị
+riêng ngoại lai ra ≈ (S − 1)μ − d.
+
+```
+gleam run -- on-dinh ngau-nhien          # thuần săn mồi
+gleam run -- on-dinh ngau-nhien pm=1     # thuần hỗ sinh
+```
+
+| S = 50, C = 0,2, σ = 0,5, d = 1, hạt 11 | Thuần săn mồi | Thuần hỗ sinh |
+|---|---|---|
+| ρ | < 0: elip hẹp ngang (0,57), cao dọc (2,59) | > 0: bè ngang (2,34), dẹt dọc (0,62) |
+| λ₁ | −0,568 ± 0,528i → ổn định | +3,74 (ngoại lai, dự đoán +2,91) |
+| Trị riêng trong elip | 96% | 98% |
+| Re λ > 0 | 0/50 | 13/50 |
+
+**Lưới thật thì khác hẳn.** 61 trị riêng của lưới thức ăn (21 thực, 20 cặp
+phức) nằm gọn trong khoảng −0,74 … −0,0022, trong khi elip của một ma trận
+ngẫu nhiên cùng S, V, ρ, d có mép phải ở +0,57. Phần lớn trị riêng dồn sát
+trục thực gần −dᵢ của từng loài, chỉ vài cặp mồi – kẻ săn mạnh tạo dao động
+(nhanh nhất chu kỳ ≈ 13,5 năm). Cấu trúc, không phải độ lớn tương tác, quyết
+định phổ.
+
+Trên trang web, thẻ **Mồi – kẻ săn** có phần "elip trị riêng": kéo S, C, σ,
+tỉ lệ hỗ sinh, d và xem trị riêng (tính bằng chính `ma_tran.pho` đã biên
+dịch) di chuyển so với elip và đường Re λ = 0.
 
 ## Các khái niệm khoa học được mô hình hóa
 
@@ -1348,7 +1400,7 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [x] Mô phỏng quần thể Lotka–Volterra (RK4, sức chứa K, khai thác)
 - [x] Lotka–Volterra nhiều loài (ma trận tương tác cho cả lưới thức ăn)
 - [x] Tìm điểm cân bằng của GLV (Newton, cân bằng biên) và xét ổn định qua trị riêng ma trận Jacobi
-- [ ] Phổ trị riêng đầy đủ (QR) để vẽ elip trị riêng, không chỉ trị riêng phải nhất
+- [x] Phổ trị riêng đầy đủ (QR) để vẽ elip trị riêng, không chỉ trị riêng phải nhất
 - [ ] Ổn định theo cấu trúc mô-đun và lồng (Thébault & Fontaine 2010): mạng hỗ sinh lồng, lưới săn mồi mô-đun
 - [x] Phản ứng chức năng Holling loại II (kẻ săn "no" khi mồi nhiều), nghịch lý làm giàu, biểu đồ rẽ nhánh
 - [x] Phản ứng Holling loại III (chữ S, nơi trú ẩn, chuyển mồi), tiêu chí ổn định tổng quát qua độ đàn hồi η
@@ -1397,7 +1449,7 @@ src/
     lenh_quan_the.gleam         Lệnh CLI quan-the: kịch bản, tùy chọn, biểu đồ ASCII
     luoi_dong.gleam             GLV nhiều loài: ma trận thưa, RK4, hỗ sinh bão hòa, kim tự tháp sinh khối
     lenh_luoi_dong.gleam        Lệnh CLI luoi-dong: thí nghiệm, thác dinh dưỡng, so sánh tĩnh–động
-    ma_tran.gleam               Đại số tuyến tính: khử Gauss, exp(J·T), trị riêng phải nhất
+    ma_tran.gleam               Đại số tuyến tính: khử Gauss, exp(J·T), Hessenberg + QR (phổ đầy đủ)
     on_dinh_luoi.gleam          Cân bằng Newton, Jacobi, May, định luật elip, xáo trộn
     lenh_on_dinh.gleam          Lệnh CLI on-dinh
     ngau_so.gleam               Số giả ngẫu nhiên có hạt giống (Park–Miller), Box–Muller
@@ -1427,10 +1479,10 @@ src/
     cong_sinh.gleam             Phân loại quan hệ, tuyệt chủng đồng hành, mạng thụ phấn, NODF
     ho_sinh.gleam               Mô hình hai loài hỗ sinh: RK4, cân bằng, ngưỡng Allee
     lenh_cong_sinh.gleam        Lệnh CLI cong-sinh, thu-phan, ho-sinh
-test/sinh_quyen_test.gleam      157 test (gleeunit)
+test/sinh_quyen_test.gleam      162 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 docs/hinh/                      Ảnh SVG / PNG do chính chương trình vẽ
-docs/web/                       Trang tương tác: index.html, app.js, moi_san.js, manh.js, luoi.js, loai.js, do_vui.js, tabs.js, sw.js, js/ (mã Gleam đã biên dịch)
+docs/web/                       Trang tương tác: index.html, app.js, moi_san.js, on_dinh.js, manh.js, luoi.js, loai.js, do_vui.js, tabs.js, sw.js, js/ (mã Gleam đã biên dịch)
 docs/anh/                       Ảnh thật của các loài + nguon.json (tác giả, giấy phép, trang gốc)
 docs/bai/                       Bài viết chi tiết từng loài (JSON, theo nhóm)
 docs/loai/                      Một trang Markdown cho mỗi loài (sinh bởi scripts/tao_trang_loai.mjs)

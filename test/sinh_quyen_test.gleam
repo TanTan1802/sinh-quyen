@@ -557,6 +557,8 @@ pub fn on_dinh_dinh_luat_elip_test() {
 
 pub fn on_dinh_cli_test() {
   let ra = sinh_quyen.chay(["on-dinh"])
+  assert string.contains(ra, "PHỔ TRỊ RIÊNG ĐẦY ĐỦ")
+  assert string.contains(ra, "định luật elip (Allesina & Tang 2012)")
   assert string.contains(ra, "61 loài cùng tồn tại")
   assert string.contains(ra, "ỔN ĐỊNH cục bộ")
   assert string.contains(ra, "dự đoán KHÔNG ổn định")
@@ -2121,4 +2123,115 @@ pub fn can_huyet_cli_test() {
   assert string.contains(sinh_quyen.chay(["can-huyet", "tro-giup"]), "nhap=")
   // Tùy chọn sinh thái vẫn được kiểm như ngau-nhien.
   assert string.contains(sinh_quyen.chay(["can-huyet", "d=0.3"]), "Cần d < b")
+}
+
+fn co_tri_rieng(pho: List(mt.Phuc), z: mt.Phuc) -> Bool {
+  list.any(pho, fn(w) {
+    gan_tuyet_doi(w.0, z.0, 1.0e-9) && gan_tuyet_doi(w.1, z.1, 1.0e-9)
+  })
+}
+
+pub fn pho_ma_tran_biet_nghiem_test() {
+  // Quay 90°: ±i.
+  let p = mt.pho([[0.0, -1.0], [1.0, 0.0]])
+  assert co_tri_rieng(p, #(0.0, 1.0))
+  assert co_tri_rieng(p, #(0.0, -1.0))
+  // Ma trận đồng hành của (x−1)(x−2)(x−3)(x−4)(x−5).
+  let dh = [
+    [15.0, -85.0, 225.0, -274.0, 120.0],
+    [1.0, 0.0, 0.0, 0.0, 0.0],
+    [0.0, 1.0, 0.0, 0.0, 0.0],
+    [0.0, 0.0, 1.0, 0.0, 0.0],
+    [0.0, 0.0, 0.0, 1.0, 0.0],
+  ]
+  let p = mt.pho(dh)
+  assert list.length(p) == 5
+  assert list.all([1.0, 2.0, 3.0, 4.0, 5.0], fn(x) {
+    co_tri_rieng(p, #(x, 0.0))
+  })
+  // Hai khối quay: 1 ± 2i và −3 ± 5i, sắp theo phần thực giảm dần.
+  let p =
+    mt.pho([
+      [1.0, -2.0, 0.0, 0.0],
+      [2.0, 1.0, 0.0, 0.0],
+      [0.0, 0.0, -3.0, 5.0],
+      [0.0, 0.0, -5.0, -3.0],
+    ])
+  let assert [a, b, c, d] = p
+  assert gan_tuyet_doi(a.0, 1.0, 1.0e-9) && gan_tuyet_doi(b.0, 1.0, 1.0e-9)
+  assert gan_tuyet_doi(c.0, -3.0, 1.0e-9) && gan_tuyet_doi(d.0, -3.0, 1.0e-9)
+  assert co_tri_rieng(p, #(-3.0, 5.0))
+}
+
+pub fn pho_ma_tran_ngau_nhien_test() {
+  // Tổng trị riêng = vết, tổng bình phương = vết của J²: kiểm tra cả phổ.
+  let j = od.ngau_nhien(30, 0.3, 0.5, 1.0, 0.3, 7)
+  let p = mt.pho(j)
+  assert list.length(p) == 30
+  let vet = float.sum(mt.duong_cheo(j))
+  assert gan_tuyet_doi(float.sum(list.map(p, fn(z) { z.0 })), vet, 1.0e-9)
+  assert gan_tuyet_doi(float.sum(list.map(p, fn(z) { z.1 })), 0.0, 1.0e-9)
+  let vet2 = float.sum(mt.duong_cheo(mt.nhan(j, j)))
+  let tong2 = float.sum(list.map(p, fn(z) { z.0 *. z.0 -. z.1 *. z.1 }))
+  assert gan_tuyet_doi(tong2, vet2, 1.0e-8)
+  // Khớp trị riêng phải nhất tìm bằng lặp lũy thừa.
+  let assert [dau, ..] = p
+  assert gan_tuyet_doi(dau.0, { mt.phai_nhat(j) }.phan_thuc, 1.0e-3)
+  // Hessenberg: dưới đường chéo phụ toàn 0.
+  let h = mt.hessenberg(j)
+  assert list.index_fold(h, True, fn(ok, hang, i) {
+    ok
+    && list.index_fold(hang, True, fn(ok2, x, k) {
+      ok2 && { k >= i - 1 || x == 0.0 }
+    })
+  })
+}
+
+pub fn elip_tri_rieng_test() {
+  // Săn mồi thuần: phần lớn trị riêng nằm trong elip dự đoán, elip cao hơn rộng.
+  let t = od.thong_ke_ngau_nhien(50, 0.2, 0.5, 1.0, 0.0)
+  let e = od.elip_pho(t)
+  assert e.doc >. e.ngang
+  let p = mt.pho(od.ngau_nhien(50, 0.2, 0.5, 1.0, 0.0, 11))
+  assert od.ty_le_trong_elip(e, p) >. 0.9
+  // Hỗ sinh thuần: elip bè ngang và có trị riêng ngoại lai lớn hơn mép elip.
+  let e2 = od.elip_pho(od.thong_ke_ngau_nhien(50, 0.2, 0.5, 1.0, 1.0))
+  assert e2.ngang >. e2.doc
+  assert e2.ngoai_lai >. e2.tam +. e2.ngang
+  let assert [dau, ..] = mt.pho(od.ngau_nhien(50, 0.2, 0.5, 1.0, 1.0, 11))
+  assert dau.0 >. e2.tam +. e2.ngang
+  // Đường viền khép kín.
+  let vien = od.duong_elip(e, 8)
+  assert list.first(vien) == list.last(vien) || list.length(vien) == 9
+}
+
+pub fn phai_nhat_qr_tri_rieng_sat_nhau_test() {
+  // Hai trị riêng cách nhau 6·10⁻⁵ (như lưới thật có hỗ sinh): QR cho đúng
+  // λ₁ và véc-tơ riêng (1, 0).
+  let tr = mt.phai_nhat_qr([[-0.002389, 1.0], [0.0, -0.002452]])
+  assert gan_tuyet_doi(tr.phan_thuc, -0.002389, 1.0e-12)
+  let assert [v0, v1] = tr.vec
+  assert gan_tuyet_doi(v0, 1.0, 1.0e-6)
+  assert v1 <. 1.0e-3
+  // λ₁ phức: vẫn đúng phần thực.
+  assert gan_tuyet_doi(
+    mt.phai_nhat_qr([[-1.0, 2.0], [-2.0, -1.0]]).phan_thuc,
+    -1.0,
+    1.0e-12,
+  )
+}
+
+pub fn on_dinh_ngau_nhien_cli_test() {
+  let ra = sinh_quyen.chay(["on-dinh", "ngau-nhien", "pm=1"])
+  assert string.contains(ra, "λ₁ = 3.7395")
+  assert string.contains(ra, "13 có phần thực dương")
+  assert string.contains(ra, "ngoại lai dự đoán ≈ (S − 1)·μ − d = 2.9096")
+  let ra = sinh_quyen.chay(["on-dinh", "ngau-nhien"])
+  assert string.contains(ra, "✅ ổn định")
+  assert string.contains(sinh_quyen.chay(["on-dinh", "ngau-nhien", "s=1"]), "❌")
+  assert string.contains(sinh_quyen.chay(["on-dinh", "ngau-nhien", "x=1"]), "❌")
+  assert string.contains(
+    sinh_quyen.chay(["on-dinh", "ngau-nhien", "tro-giup"]),
+    "Hessenberg",
+  )
 }

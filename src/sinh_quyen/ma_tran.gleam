@@ -7,6 +7,7 @@
 import gleam/float
 import gleam/int
 import gleam/list
+import gleam/order
 import gleam/result
 
 pub type MaTran =
@@ -251,4 +252,349 @@ fn lap_luy_thua(
 pub fn ln(x: Float) -> Float {
   let assert Ok(v) = float.logarithm(x)
   v
+}
+
+// ── Phổ trị riêng đầy đủ: Hessenberg + QR có dịch chuyển ──────────────
+//
+// 1. Đưa J về dạng Hessenberg trên (mọi phần tử dưới đường chéo phụ bằng
+//    0) bằng phép biến đổi đồng dạng sơ cấp có chọn trụ (như `elmhes`
+//    của EISPACK). Trị riêng không đổi.
+// 2. Lặp QR trên số phức: H − μI = QR rồi H ← RQ + μI. Mỗi bước giữ dạng
+//    Hessenberg và chỉ tốn O(n²) phép tính (n − 1 phép quay Givens).
+//    Dịch chuyển Wilkinson μ: trị riêng của khối 2×2 góc dưới gần với
+//    H[n−1][n−1] hơn. Hội tụ bậc hai, thường 2–3 bước cho mỗi trị riêng.
+// 3. Khi một phần tử đường chéo phụ đủ nhỏ, ma trận tách thành hai khối
+//    độc lập: giải từng khối, khối 1×1 và 2×2 thì giải trực tiếp.
+//
+// Ma trận thực cho các cặp liên hợp a ± bi; ở đây lặp trên số phức nên hai
+// trị riêng của một cặp có thể lệch nhau cỡ 1e−12.
+
+/// Số phức (phần thực, phần ảo).
+pub type Phuc =
+  #(Float, Float)
+
+fn p_cong(a: Phuc, b: Phuc) -> Phuc {
+  #(a.0 +. b.0, a.1 +. b.1)
+}
+
+fn p_tru(a: Phuc, b: Phuc) -> Phuc {
+  #(a.0 -. b.0, a.1 -. b.1)
+}
+
+fn p_nhan(a: Phuc, b: Phuc) -> Phuc {
+  #(a.0 *. b.0 -. a.1 *. b.1, a.0 *. b.1 +. a.1 *. b.0)
+}
+
+fn p_lien_hop(a: Phuc) -> Phuc {
+  #(a.0, 0.0 -. a.1)
+}
+
+fn p_am(a: Phuc) -> Phuc {
+  #(0.0 -. a.0, 0.0 -. a.1)
+}
+
+fn p_mo_dun(a: Phuc) -> Float {
+  can_bac_hai(a.0 *. a.0 +. a.1 *. a.1)
+}
+
+fn p_chia_thuc(a: Phuc, r: Float) -> Phuc {
+  #(a.0 /. r, a.1 /. r)
+}
+
+fn can_bac_hai(x: Float) -> Float {
+  float.square_root(float.max(x, 0.0)) |> result.unwrap(0.0)
+}
+
+/// Căn bậc hai chính của số phức.
+fn p_can(z: Phuc) -> Phuc {
+  let r = p_mo_dun(z)
+  let a = can_bac_hai({ r +. z.0 } /. 2.0)
+  let b = can_bac_hai({ r -. z.0 } /. 2.0)
+  case z.1 <. 0.0 {
+    True -> #(a, 0.0 -. b)
+    False -> #(a, b)
+  }
+}
+
+/// Mọi trị riêng của J (n trị riêng, kể cả bội), sắp theo phần thực giảm
+/// dần.
+pub fn pho(j: MaTran) -> List(Phuc) {
+  let h = hessenberg(j)
+  let hp = list.map(h, fn(hang) { list.map(hang, fn(x) { #(x, 0.0) }) })
+  let chuan_h = float.max(chuan_vo_cung(j), 1.0e-300)
+  giai_khoi(hp, chuan_h, 0)
+  |> list.sort(fn(a, b) {
+    case float.compare(b.0, a.0) {
+      order.Eq -> float.compare(b.1, a.1)
+      khac -> khac
+    }
+  })
+}
+
+/// Đưa về dạng Hessenberg trên bằng biến đổi đồng dạng sơ cấp có chọn trụ.
+pub fn hessenberg(a: MaTran) -> MaTran {
+  let n = list.length(a)
+  day(1, n - 1) |> list.fold(a, fn(a, m) { buoc_hessenberg(a, m) })
+}
+
+fn buoc_hessenberg(a: MaTran, m: Int) -> MaTran {
+  // Trụ: phần tử lớn nhất của cột m − 1 từ hàng m trở xuống.
+  let cot = list.map(a, fn(hang) { lay_tai(hang, m - 1) })
+  let #(i_tru, tru) =
+    list.index_fold(cot, #(m, 0.0), fn(acc, v, i) {
+      case i >= m && float.absolute_value(v) >. float.absolute_value(acc.1) {
+        True -> #(i, v)
+        False -> acc
+      }
+    })
+  // Đổi hàng i_tru ↔ m và cột i_tru ↔ m (một phép đồng dạng).
+  let a = case i_tru == m {
+    True -> a
+    False -> a |> doi_hang(i_tru, m) |> list.map(fn(h) { doi_cho(h, i_tru, m) })
+  }
+  case tru == 0.0 {
+    True -> a
+    False -> {
+      let hang_m = lay_hang(a, m)
+      // y_i = a[i][m−1] / a[m][m−1] cho i > m.
+      let ys =
+        list.index_map(a, fn(hang, i) {
+          case i > m {
+            True -> lay_tai(hang, m - 1) /. tru
+            False -> 0.0
+          }
+        })
+      // Hàng i ← hàng i − y_i · hàng m.
+      let a =
+        list.map2(a, ys, fn(hang, y) {
+          case y == 0.0 {
+            True -> hang
+            False -> list.map2(hang, hang_m, fn(x, xm) { x -. y *. xm })
+          }
+        })
+      // Cột m ← cột m + Σ y_i · cột i (nghịch đảo của phép trên, bên phải).
+      list.map(a, fn(hang) {
+        let them = tich_vo_huong(hang, ys)
+        list.index_map(hang, fn(x, k) {
+          case k == m {
+            True -> x +. them
+            False -> x
+          }
+        })
+      })
+      |> lam_sach_duoi(m - 1, m + 1)
+    }
+  }
+}
+
+/// Đặt đúng 0 cho các phần tử cột `cot` từ hàng `tu` trở xuống (đã khử).
+fn lam_sach_duoi(a: MaTran, cot: Int, tu: Int) -> MaTran {
+  list.index_map(a, fn(hang, i) {
+    case i >= tu {
+      True ->
+        list.index_map(hang, fn(x, k) {
+          case k == cot {
+            True -> 0.0
+            False -> x
+          }
+        })
+      False -> hang
+    }
+  })
+}
+
+fn lay_tai(xs: List(a), i: Int) -> a {
+  let assert [x, ..] = list.drop(xs, i)
+  x
+}
+
+fn lay_hang(a: List(List(Float)), i: Int) -> List(Float) {
+  lay_tai(a, i)
+}
+
+fn doi_hang(a: List(b), i: Int, k: Int) -> List(b) {
+  let hi = lay_tai(a, i)
+  let hk = lay_tai(a, k)
+  list.index_map(a, fn(h, t) {
+    case t == i, t == k {
+      True, _ -> hk
+      _, True -> hi
+      _, _ -> h
+    }
+  })
+}
+
+fn doi_cho(xs: List(Float), i: Int, k: Int) -> List(Float) {
+  doi_hang(xs, i, k)
+}
+
+const so_buoc_toi_da = 60
+
+fn giai_khoi(h: List(List(Phuc)), chuan_h: Float, lan: Int) -> List(Phuc) {
+  case h {
+    [] -> []
+    [[a]] -> [a]
+    [[a, b], [c, d]] -> tri_rieng_2x2(a, b, c, d)
+    _ -> {
+      let n = list.length(h)
+      case cho_tach(h, chuan_h) {
+        Ok(k) -> {
+          // Khối trên: hàng/cột 0..k; khối dưới: k+1..n−1.
+          let tren = h |> list.take(k + 1) |> list.map(list.take(_, k + 1))
+          let duoi = h |> list.drop(k + 1) |> list.map(list.drop(_, k + 1))
+          list.append(giai_khoi(tren, chuan_h, 0), giai_khoi(duoi, chuan_h, 0))
+        }
+        Error(Nil) ->
+          case lan >= so_buoc_toi_da * n {
+            // Không hội tụ (hiếm): trả đường chéo như ước lượng.
+            True -> list.index_map(h, fn(hang, i) { lay_tai(hang, i) })
+            False -> giai_khoi(buoc_qr(h, dich(h, n, lan)), chuan_h, lan + 1)
+          }
+      }
+    }
+  }
+}
+
+/// Vị trí k đầu tiên (tính từ dưới) mà H[k+1][k] coi như bằng 0.
+fn cho_tach(h: List(List(Phuc)), chuan_h: Float) -> Result(Int, Nil) {
+  let cheo = list.index_map(h, fn(hang, i) { lay_tai(hang, i) })
+  let phu = list.index_map(list.drop(h, 1), fn(hang, i) { lay_tai(hang, i) })
+  list.zip(list.zip(cheo, list.drop(cheo, 1)), phu)
+  |> list.index_map(fn(c, k) { #(k, c) })
+  |> list.reverse
+  |> list.find(fn(c) {
+    let #(_, #(#(a, b), s)) = c
+    let thang = p_mo_dun(a) +. p_mo_dun(b)
+    let thang = case thang == 0.0 {
+      True -> chuan_h
+      False -> thang
+    }
+    p_mo_dun(s) <=. 1.0e-15 *. thang
+  })
+  |> result.map(fn(c) { c.0 })
+}
+
+fn tri_rieng_2x2(a: Phuc, b: Phuc, c: Phuc, d: Phuc) -> List(Phuc) {
+  let nua_vet = p_chia_thuc(p_cong(a, d), 2.0)
+  let lech = p_chia_thuc(p_tru(a, d), 2.0)
+  let can = p_can(p_cong(p_nhan(lech, lech), p_nhan(b, c)))
+  [p_cong(nua_vet, can), p_tru(nua_vet, can)]
+}
+
+/// Dịch chuyển Wilkinson; cứ 11 bước không tách được thì dùng dịch chuyển
+/// "ngoại lệ" để phá chu trình.
+fn dich(h: List(List(Phuc)), n: Int, lan: Int) -> Phuc {
+  let assert [h1, h2] = list.drop(h, n - 2)
+  let a = lay_tai(h1, n - 2)
+  let b = lay_tai(h1, n - 1)
+  let c = lay_tai(h2, n - 2)
+  let d = lay_tai(h2, n - 1)
+  case lan > 0 && lan % 11 == 0 {
+    True -> p_cong(d, #(0.75 *. p_mo_dun(c), 0.5 *. p_mo_dun(c)))
+    False -> {
+      let assert [l1, l2] = tri_rieng_2x2(a, b, c, d)
+      case p_mo_dun(p_tru(l1, d)) <=. p_mo_dun(p_tru(l2, d)) {
+        True -> l1
+        False -> l2
+      }
+    }
+  }
+}
+
+/// Một bước QR: H − μI = QR (n − 1 phép quay Givens), H ← RQ + μI.
+fn buoc_qr(h: List(List(Phuc)), mu: Phuc) -> List(List(Phuc)) {
+  let b =
+    list.index_map(h, fn(hang, i) {
+      list.index_map(hang, fn(x, k) {
+        case i == k {
+          True -> p_tru(x, mu)
+          False -> x
+        }
+      })
+    })
+  // Quét hàng: phép quay k trộn hàng k và k+1, khử B[k+1][k].
+  let assert [dau, ..con] = b
+  let #(r_nguoc, quay_nguoc, cuoi) =
+    list.index_fold(con, #([], [], dau), fn(acc, hang, k) {
+      let #(r, qs, tren) = acc
+      let x = lay_tai(tren, k)
+      let y = lay_tai(hang, k)
+      let rr =
+        can_bac_hai(p_mo_dun(x) *. p_mo_dun(x) +. p_mo_dun(y) *. p_mo_dun(y))
+      let #(c, s) = case rr == 0.0 {
+        True -> #(#(1.0, 0.0), #(0.0, 0.0))
+        False -> #(p_chia_thuc(x, rr), p_chia_thuc(y, rr))
+      }
+      let cl = p_lien_hop(c)
+      let sl = p_lien_hop(s)
+      let moi =
+        list.map2(tren, hang, fn(u, v) { p_cong(p_nhan(cl, u), p_nhan(sl, v)) })
+      let duoi =
+        list.map2(tren, hang, fn(u, v) {
+          p_cong(p_nhan(p_am(s), u), p_nhan(c, v))
+        })
+      #([moi, ..r], [#(c, s), ..qs], duoi)
+    })
+  let r = list.reverse([cuoi, ..r_nguoc])
+  let quay = list.reverse(quay_nguoc)
+  // Quét cột trên từng hàng của R: nhân phải với các phép quay theo thứ tự.
+  list.index_map(r, fn(hang, i) {
+    let assert [e0, ..phan_con] = hang
+    let #(ra_nguoc, mang) =
+      list.zip(phan_con, quay)
+      |> list.fold(#([], e0), fn(acc, c) {
+        let #(ra, x) = acc
+        let #(y, #(cq, sq)) = c
+        let moi = p_cong(p_nhan(x, cq), p_nhan(y, sq))
+        let mang =
+          p_cong(p_nhan(x, p_am(p_lien_hop(sq))), p_nhan(y, p_lien_hop(cq)))
+        #([moi, ..ra], mang)
+      })
+    list.reverse([mang, ..ra_nguoc])
+    |> list.index_map(fn(x, k) {
+      case i == k {
+        True -> p_cong(x, mu)
+        False -> x
+      }
+    })
+  })
+}
+
+/// Trị riêng phải nhất lấy từ phổ đầy đủ (chính xác cả khi hai trị riêng
+/// sát nhau, nơi lặp lũy thừa hội tụ rất chậm). Véc-tơ riêng: nếu λ₁ thực,
+/// lặp nghịch đảo (J − λ₁I)x = v vài lần; nếu λ₁ phức, dùng véc-tơ của
+/// `phai_nhat`.
+pub fn phai_nhat_qr(j: MaTran) -> TriRieng {
+  let assert [dau, ..] = pho(j)
+  let chuan_j = float.max(chuan_vo_cung(j), 1.0e-12)
+  let thuc = float.absolute_value(dau.1) <=. 1.0e-9 *. chuan_j
+  let vec = case thuc {
+    False -> Error(Nil)
+    True -> {
+      let n = list.length(j)
+      let dich_j =
+        cong(j, nhan_so(don_vi(n), 0.0 -. dau.0 -. 1.0e-10 *. chuan_j))
+      let v0 =
+        day(0, n) |> list.map(fn(i) { 1.0 +. int.to_float(i % 7) *. 0.1 })
+      lap_nghich_dao(dich_j, chuan_hoa(v0), 4)
+    }
+  }
+  case vec {
+    Ok(v) -> TriRieng(dau.0, list.map(v, float.absolute_value))
+    Error(Nil) -> TriRieng(..phai_nhat(j), phan_thuc: dau.0)
+  }
+}
+
+fn lap_nghich_dao(
+  a: MaTran,
+  v: List(Float),
+  con: Int,
+) -> Result(List(Float), Nil) {
+  case con {
+    0 -> Ok(v)
+    _ -> {
+      use x <- result.try(giai(a, v))
+      lap_nghich_dao(a, chuan_hoa(x), con - 1)
+    }
+  }
 }

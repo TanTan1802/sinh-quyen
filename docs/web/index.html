@@ -15,7 +15,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0f3324">
-<meta name="claude:search" content="Trang tương tác về sinh thái và các loài, nền xanh rừng thẫm, sáu thẻ: mô phỏng quần thể nhỏ ngẫu nhiên (Gillespie) kèm vòng xoáy cận huyết, mồi – kẻ săn Lotka–Volterra, nhiều mảnh sống nối bằng di cư, sóng xoắn ốc trên lưới 2 chiều. Thư viện ảnh thật của 124 động vật, thực vật, nấm và sinh vật tiền sử, mỗi loài có bộ ảnh ghi tác giả, giấy phép và bài viết chi tiết; dòng thời gian 538 triệu năm. Thẻ đố vui: nhìn ảnh, đoán loài trong bốn lựa chọn.">
+<meta name="claude:search" content="Trang tương tác về sinh thái và các loài, nền xanh rừng thẫm, sáu thẻ: mô phỏng quần thể nhỏ ngẫu nhiên (Gillespie) kèm vòng xoáy cận huyết, mồi – kẻ săn Lotka–Volterra kèm elip trị riêng, nhiều mảnh sống nối bằng di cư, sóng xoắn ốc trên lưới 2 chiều. Thư viện ảnh thật của 124 động vật, thực vật, nấm và sinh vật tiền sử, mỗi loài có bộ ảnh ghi tác giả, giấy phép và bài viết chi tiết; dòng thời gian 538 triệu năm. Thẻ đố vui: nhìn ảnh, đoán loài trong bốn lựa chọn.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -69,6 +69,10 @@ main .luoi-chinh,.ch .luoi-chinh{display:grid;grid-template-columns:minmax(0,330
 .ch-so .xau b{color:var(--s1)}
 .ch-so .tot b{color:var(--s2)}
 .ch .duoi{margin-top:0}
+.od .nut{margin-bottom:14px}
+.od circle.tr{fill:var(--s1);fill-opacity:.85;stroke:var(--nen-bieu-do);stroke-width:1}
+.od circle.tr.chon{stroke:var(--ink);stroke-width:2;r:5.5}
+.od .elip{fill:var(--s2);fill-opacity:.08;stroke:var(--s2);stroke-width:1.5;stroke-dasharray:5 4}
 aside{background:var(--panel);border-radius:14px;padding:18px 18px 8px}
 aside h2,section h2{font-size:18px;margin:0 0 12px;font-weight:600}
 label{display:block;font-size:14px;color:var(--ink2);margin-bottom:2px}
@@ -512,6 +516,45 @@ footer p{margin:0 0 6px;max-width:80ch}
   </div>
 </main>
 
+<section class="band ch od" aria-labelledby="od-t">
+  <div class="wrap">
+    <h2 class="lon" id="od-t">Từ một cặp đến cả cộng đồng: elip trị riêng</h2>
+    <p class="moi">Ở điểm cân bằng, mỗi trị riêng λ của ma trận cộng đồng là một "chế độ" nhiễu: phần thực âm thì nhiễu tắt dần, phần ảo khác 0 thì vừa tắt vừa dao động. Cộng đồng ổn định khi <em>mọi</em> trị riêng nằm bên trái đường Re λ = 0. Với ma trận ngẫu nhiên, các trị riêng rải đều trong một elip (Sommers và cộng sự 1988; Allesina &amp; Tang 2012). Săn mồi (+/−) cho tương quan cặp ρ &lt; 0, ép elip hẹp lại theo trục thực. Hỗ sinh (+/+) cho ρ &gt; 0, kéo elip bè ra và đẩy một trị riêng ngoại lai sang phải.</p>
+    <div class="luoi-chinh">
+      <aside aria-label="Thiết lập ma trận cộng đồng">
+        <div class="nut" id="od-kb">
+          <button type="button" data-pm="0">Thuần săn mồi</button>
+          <button type="button" data-pm="0.5">Nửa nửa</button>
+          <button type="button" data-pm="1">Thuần hỗ sinh</button>
+        </div>
+        <div class="dk"><div class="hang"><label for="odS">Số loài S</label><output id="odS-ra"></output></div><input type="range" id="odS" min="10" max="100" step="5"></div>
+        <div class="dk"><div class="hang"><label for="odC">Kết nối C</label><output id="odC-ra"></output></div><input type="range" id="odC" min="0.05" max="1" step="0.05"></div>
+        <div class="dk"><div class="hang"><label for="odSigma">Độ mạnh tương tác σ</label><output id="odSigma-ra"></output></div><input type="range" id="odSigma" min="0.05" max="2" step="0.05"></div>
+        <div class="dk"><div class="hang"><label for="odPm">Tỉ lệ cặp là hỗ sinh</label><output id="odPm-ra"></output></div><input type="range" id="odPm" min="0" max="1" step="0.05"></div>
+        <div class="dk"><div class="hang"><label for="odD">Tự điều chỉnh d</label><output id="odD-ra"></output></div><input type="range" id="odD" min="0" max="3" step="0.1"></div>
+        <div class="dk"><div class="hang"><label for="odHat">Hạt giống</label></div><input type="number" id="odHat" min="1" step="1" style="width:8em"></div>
+        <p class="ghi" style="font-size:13px;color:var(--ink2);margin:0">Mỗi cặp loài tương tác với xác suất C, độ mạnh |N(0, σ²)|. Tiêu chí May (1972): σ√(SC) &lt; d thì ổn định. Thử tăng S hoặc C mà giữ σ: elip phình to và vượt qua đường 0.</p>
+      </aside>
+      <div class="cot-phai">
+        <div class="ch-so" aria-live="polite">
+          <div id="od-o1"><b id="od-l1">—</b><span>trị riêng phải nhất λ₁</span><small id="od-l1-ghi">&nbsp;</small></div>
+          <div><b id="od-dd">—</b><span>định luật elip dự đoán</span><small id="od-dd-ghi">mép phải của elip, hoặc trị riêng ngoại lai</small></div>
+          <div><b id="od-trong">—</b><span>trị riêng nằm trong elip</span><small id="od-trong-ghi">&nbsp;</small></div>
+          <div><b id="od-duong">—</b><span>trị riêng có Re λ &gt; 0</span><small id="od-may">&nbsp;</small></div>
+        </div>
+        <section class="the" aria-labelledby="od-t1">
+          <h2 id="od-t1">Trị riêng trên mặt phẳng phức</h2>
+          <p class="ghi" id="od-g1">&nbsp;</p>
+          <div class="chu-giai" id="od-cg"></div>
+          <svg class="bd" id="bd-od" role="img" aria-labelledby="od-t1"></svg>
+          <div class="tip" id="tip-od"></div>
+        </section>
+        <p class="ghi" style="font-size:13px;color:var(--ink2)">Trang gọi thẳng <code>ma_tran.pho</code> (Hessenberg + QR có dịch chuyển Wilkinson) đã biên dịch. Chạy trên dòng lệnh: <code id="od-lenh"></code></p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="band giai" aria-labelledby="mt5">
   <div class="wrap">
     <h2 id="mt5" style="font-size:24px;margin:0 0 18px">Vì sao chu kỳ sống mãi lại không sống mãi</h2>
@@ -804,6 +847,7 @@ footer p{margin:0 0 6px;max-width:80ch}
 
 <script type="module" src="app.js"></script>
 <script type="module" src="moi_san.js"></script>
+<script type="module" src="on_dinh.js"></script>
 <script type="module" src="manh.js"></script>
 <script type="module" src="luoi.js"></script>
 <script type="module" src="loai.js"></script>
