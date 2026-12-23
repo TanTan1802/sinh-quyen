@@ -11,6 +11,7 @@
 | Phân loại | Động vật (Animalia) › Chordata › Reptilia › Testudines › Cheloniidae |
 | Bảo vệ tại VN | Nhóm I · ưu tiên bảo vệ, động vật mục 18 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)) |
 | Dinh dưỡng | Ăn thịt |
+| Khác biệt tiến hóa (ED) | 39.6 triệu năm [33.3–49.0], hơn 92.8% trong 286 loài trên cây rùa (Thomson và cộng sự 2021, 100 cây); cây ghi sai chính tả 'Eretmocelys'; cây thiếu Lepidochelys kempii, nên ED có thể hơi cao hơn thực tế |
 
 ## Nhận dạng
 

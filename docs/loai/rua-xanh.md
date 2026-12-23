@@ -13,6 +13,7 @@
 | Dinh dưỡng | Ăn thực vật |
 | Ăn | [Cỏ biển](co-bien.md) |
 | Bị ăn bởi | [Cá mập hổ](ca-map-ho.md) |
+| Khác biệt tiến hóa (ED) | 48.4 triệu năm [39.0–60.6], hơn 96.2% trong 286 loài trên cây rùa (Thomson và cộng sự 2021, 100 cây); cây thiếu Natator depressus (rùa lưng phẳng), cùng tộc Chelonini, nên ED có thể cao hơn thực tế |
 
 ## Nhận dạng
 

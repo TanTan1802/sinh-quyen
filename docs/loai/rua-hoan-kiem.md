@@ -12,6 +12,7 @@
 | Bảo vệ tại VN | Nhóm I · ưu tiên bảo vệ · IB, động vật mục 15 (Phụ lục I, [TT 85/2025/TT-BNNMT](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/85-bnnmt-pl1.pdf)) |
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Cá chép](ca-chep.md) |
+| Khác biệt tiến hóa (ED) | 48.0 triệu năm [38.0–58.9], hơn 95.8% trong 286 loài trên cây rùa (Thomson và cộng sự 2021, 100 cây); lá 'Rafetus_sp' (mẫu AMNH 200163) được ghi là Rafetus swinhoei trong cây đầy đủ của cùng bộ dữ liệu; cây thiếu Rafetus euphraticus, loài duy nhất cùng chi, nên ED cao hơn thực tế |
 
 ## Nhận dạng
 

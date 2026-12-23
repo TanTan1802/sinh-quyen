@@ -27,8 +27,12 @@ const NGUON = [
     trich: "Upham NS, Esselstyn JA & Jetz W (2019). Inferring the mammal tree: species-level sets of phylogenies for questions in ecology, evolution, and conservation. PLoS Biology 17: e3000494" },
   { ma: "chim", tep: "tree_bird_n100", ten: "Chim (Aves)", lop: ["Aves"],
     trich: "Jetz W, Thomas GH, Joy JB, Hartmann K & Mooers AO (2012). The global diversity of birds in space and time. Nature 491: 444–448" },
-  { ma: "bo-sat-co-vay", tep: "tree_reptile_n100", ten: "Bò sát có vảy (Squamata)", lop: ["Reptilia"],
+  { ma: "bo-sat-co-vay", tep: "tree_reptile_n100", ten: "Bò sát có vảy (Squamata)", lop: ["Reptilia"], bo: ["Squamata"],
     trich: "Tonini JFR, Beard KH, Ferreira RB, Jetz W & Pyron RA (2016). Fully-sampled phylogenies of squamates reveal evolutionary patterns in threat status. Biological Conservation 204: 23–31" },
+  { ma: "rua", tep: "turtle_thomson2021", ten: "Rùa (Testudines)", lop: ["Reptilia"], bo: ["Testudines"],
+    trich: "Thomson RC, Spinks PQ & Shaffer HB (2021). A global phylogeny of turtles reveals a burst of climate-associated diversification on continental margins. PNAS 118: e2012215118 (100 cây hậu nghiệm, Dryad doi:10.5061/dryad.jh9w0vt8w; 286 loài, chưa phủ hết)" },
+  { ma: "ca-sau", tep: "crocodylia_oaks2011", ten: "Cá sấu (Crocodylia)", lop: ["Reptilia"], bo: ["Crocodylia"],
+    trich: "Oaks JR (2011). A time-calibrated species tree of Crocodylia reveals a recent radiation of the true crocodiles. Evolution 65: 3285–3297 (1 cây, bản của TimeTree)" },
   { ma: "luong-cu", tep: "tree_amphibian_n100", ten: "Lưỡng cư (Amphibia)", lop: ["Amphibia"],
     trich: "Jetz W & Pyron RA (2018). The interplay of past diversification and evolutionary isolation with present imperilment across the amphibian tree of life. Nature Ecology & Evolution 2: 850–858" },
   { ma: "ca-sun", tep: "tree_shark_ray_n100", ten: "Cá sụn (Chondrichthyes)", lop: ["Chondrichthyes"],
@@ -43,11 +47,18 @@ const NGUON = [
 const DONG_NGHIA = {
   "seu-dau-do": ["Grus_antigone", "Jetz 2012 vẫn xếp sếu đầu đỏ vào chi Grus (nay tách thành Antigone)"],
   "trau": ["Bubalus_arnee", "trâu nhà là dạng thuần hóa của trâu rừng B. arnee; cây Upham chỉ có loài hoang dã"],
+  "rua-hoan-kiem": ["Rafetus_sp", "lá 'Rafetus_sp' (mẫu AMNH 200163) được ghi là Rafetus swinhoei trong cây đầy đủ của cùng bộ dữ liệu"],
+  "doi-moi": ["Eretmocelys_imbricata", "cây ghi sai chính tả 'Eretmocelys'"],
+};
+// Cây không phủ hết loài (Thomson 2021: 286 loài rùa): thiếu họ hàng gần thì
+// nhánh chung chỉ chia cho ít loài hơn, nên ED bị đánh giá cao. Ghi rõ, không sửa số.
+const THIEU_HO_HANG = {
+  "rua-hoan-kiem": "cây thiếu Rafetus euphraticus, loài duy nhất cùng chi, nên ED cao hơn thực tế",
+  "rua-xanh": "cây thiếu Natator depressus (rùa lưng phẳng), cùng tộc Chelonini, nên ED có thể cao hơn thực tế",
+  "doi-moi": "cây thiếu Lepidochelys kempii, nên ED có thể hơi cao hơn thực tế",
 };
 // Nhóm có loài trong dự án nhưng không có cây.
-const LY_DO_LOP = {
-  Reptilia: "cây bò sát có vảy (Tonini 2016) không gồm rùa và cá sấu",
-};
+const LY_DO_LOP = {};
 
 const loai = dl.tat_ca().toArray().filter((l) => lo.dang_song(l));
 const ket_qua = [], khong_co = [], nguon_ra = [];
@@ -56,7 +67,7 @@ for (const ng of NGUON) {
   // Đọc từng dòng: tệp thực vật 100 cây nặng ~475 MB, quá giới hạn một chuỗi.
   const cac_cay = readline.createInterface({ input: fs.createReadStream(tep), crlfDelay: Infinity });
   let so_cay = 0;
-  const ung_vien = loai.filter((l) => ng.lop.includes(l.phan_loai.lop));
+  const ung_vien = loai.filter((l) => ng.lop.includes(l.phan_loai.lop) && (!ng.bo || ng.bo.includes(l.phan_loai.bo)));
   const t0 = performance.now();
   let dau = null, so_la = 0;
   const gom = new Map();          // ma → [[ed, hạng], …]
@@ -81,14 +92,13 @@ for (const ng of NGUON) {
   }
   for (const l of ung_vien) {
     if (gom.has(l.ma)) continue;
-    const ngoai = l.phan_loai.lop === "Reptilia" && l.phan_loai.bo !== "Squamata";
-    khong_co.push([l.ma, ngoai ? LY_DO_LOP.Reptilia : `không có ${l.phan_loai.chi} ${l.phan_loai.loai} trên cây ${ng.ten}`]);
+    khong_co.push([l.ma, `không có ${l.phan_loai.chi} ${l.phan_loai.loai} trên cây ${ng.ten}`]);
   }
   const pv = (ds, p) => cps.phan_vi(toList(ds), p);
   for (const { l, t, ds } of gom.values()) {
     const e = ds.map((x) => x[0]), h = ds.map((x) => x[1]);
     ket_qua.push({ ma: l.ma, t, nguon: ng.ma, tv: pv(e, 0.5), duoi: pv(e, 0.025), tren: pv(e, 0.975), hang: pv(h, 0.5),
-      ghi: DONG_NGHIA[l.ma]?.[1] ?? "" });
+      ghi: [DONG_NGHIA[l.ma]?.[1], THIEU_HO_HANG[l.ma]].filter(Boolean).join("; ") });
   }
   nguon_ra.push({ ...ng, so_cay, so_la });
   console.log(`${ng.ten}: ${so_cay} cây × ${so_la} lá, ${gom.size}/${ung_vien.length} loài, ${((performance.now() - t0) / 1000).toFixed(1)} s`);
@@ -109,7 +119,8 @@ ma.push(`//// ED thật (fair proportion) của các loài trong dự án, tính
 //// phần trăm: tỉ lệ loài trên cả cây có ED nhỏ hơn.
 ////
 //// Sinh tự động bằng scripts/cay/tinh_ed.mjs (thuật toán: cay_phat_sinh.gleam),
-//// đừng sửa tay. Cây lấy qua gói R megatrees 1.0.4 (Daijiang Li, MIT).
+//// đừng sửa tay. Phần lớn cây lấy qua gói R megatrees 1.0.4 (Daijiang Li, MIT);
+//// cây rùa từ Dryad (Thomson 2021), cây cá sấu từ TimeTree (Oaks 2011).
 
 pub type NguonCay {
   NguonCay(ma: String, ten: String, trich_dan: String, so_cay: Int, so_la: Int)

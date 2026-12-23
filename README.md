@@ -1418,13 +1418,17 @@ cả 5 911 loài thú chứ không chỉ 31 loài thú của dự án:
 | Thú | 100 cây hậu nghiệm × 5 911 loài | Upham, Esselstyn & Jetz 2019, *PLoS Biology* 17: e3000494 |
 | Chim | 100 × 9 993 | Jetz và cộng sự 2012, *Nature* 491: 444 |
 | Bò sát có vảy | 100 × 9 755 | Tonini và cộng sự 2016, *Biological Conservation* 204: 23 |
+| Rùa | 100 × 286 (chưa phủ hết) | Thomson, Spinks & Shaffer 2021, *PNAS* 118: e2012215118 |
+| Cá sấu | 1 × 23 | Oaks 2011, *Evolution* 65: 3285 |
 | Lưỡng cư | 100 × 7 238 | Jetz & Pyron 2018, *Nature Ecology & Evolution* 2: 850 |
 | Cá sụn | 100 × 1 192 | Stein và cộng sự 2018, *Nature Ecology & Evolution* 2: 288 |
 | Cá vây tia | 1 × 11 638 (loài có dữ liệu gen) | Rabosky và cộng sự 2018, *Nature* 559: 392 |
 | Dương xỉ, thực vật có hạt | 100 cây bootstrap × 117 924 | Carruthers và cộng sự 2026, *Applications in Plant Sciences* e70092 |
 
-Cây lấy qua gói R [megatrees](https://github.com/daijiang/megatrees) 1.0.4 (Daijiang Li,
-MIT). Với nhóm có 100 cây, ED là **trung vị** và `[ ]` là khoảng 2,5–97,5% qua các cây:
+Phần lớn cây lấy qua gói R [megatrees](https://github.com/daijiang/megatrees) 1.0.4
+(Daijiang Li, MIT). Cây rùa là 100 cây hậu nghiệm trong bộ dữ liệu Dryad của tác giả
+([doi:10.5061/dryad.jh9w0vt8w](https://doi.org/10.5061/dryad.jh9w0vt8w)). Cây cá sấu là
+cây loài định tuổi của Oaks 2011, lấy bản do TimeTree lưu. Với nhóm có 100 cây, ED là **trung vị** và `[ ]` là khoảng 2,5–97,5% qua các cây:
 cây khác nhau cho tuổi tách nhánh khác nhau, nên đó là độ bất định thật của ED.
 
 ```bash
@@ -1434,21 +1438,33 @@ gleam run -- uu-tien
 ```
   #  Loài                        IUCN    ED (triệu năm)          hạng    EDGE   Cây
   1. Bạch quả (Ginkgo)           EN     299                  99.999%    7.78   Dương xỉ và thực vật có hạt (Euphyllophyta)  (xấp xỉ cũ: 13)
-  2. Bách vàng                   CR    37.7 [29.3–47.9]        98.3%    6.43   Dương xỉ và thực vật có hạt (Euphyllophyta)  (xấp xỉ cũ: 10)
-  3. Cá mập voi                  EN    57.3 [36.1–102]         89.5%    6.14   Cá sụn (Chondrichthyes)         (xấp xỉ cũ: 18)
-  4. Hoàng đàn Hữu Liên          CR    16.6 [13.1–22.4]        90.0%    5.64   Dương xỉ và thực vật có hạt (Euphyllophyta)  (xấp xỉ cũ: 11)
-  5. Tê giác Java                CR    12.9 [10.1–16.1]        94.0%    5.40   Thú (Mammalia)                  (xấp xỉ cũ: 2)
-  6. Tê tê Java                  CR    12.5 [9.21–19.6]        93.5%    5.38   Thú (Mammalia)                  (xấp xỉ cũ: 3)
-  7. Cá mập hổ                   NT    87.9 [60.6–106]         97.1%    5.18   Cá sụn (Chondrichthyes)         (xấp xỉ cũ: 51)
-  8. Gõ đỏ                       EN    20.7 [7.50–25.9]        89.6%    5.16   Dương xỉ và thực vật có hạt (Euphyllophyta)  (xấp xỉ cũ: 31)
-  9. Sao la                      CR    8.60 [4.16–11.5]        84.3%    5.03   Thú (Mammalia)                  (xấp xỉ cũ: 15)
- 10. Lan hài hồng                CR    7.69 [4.18–9.92]        57.2%    4.93   Dương xỉ và thực vật có hạt (Euphyllophyta)  (xấp xỉ cũ: 1)
- 11. Cò thìa                     EN    15.8 [9.75–26.5]        89.8%    4.90   Chim (Aves)                     (xấp xỉ cũ: 22)
- 12. Thông hai lá dẹt            VU    32.0 [23.8–50.1]        98.2%    4.88   Dương xỉ và thực vật có hạt (Euphyllophyta)  (xấp xỉ cũ: 49)
+  2. Giải Sin-hoe (Rùa Hồ Gươm)  CR    48.0 [38.0–58.9]        95.8%    6.66   Rùa (Testudines)                (xấp xỉ cũ: 4)
+  3. Đồi mồi                     CR    39.6 [33.3–49.0]        92.8%    6.48   Rùa (Testudines)                (xấp xỉ cũ: 8)
+  4. Bách vàng                   CR    37.7 [29.3–47.9]        98.3%    6.43   Dương xỉ và thực vật có hạt (Euphyllophyta)  (xấp xỉ cũ: 10)
+  5. Cá mập voi                  EN    57.3 [36.1–102]         89.5%    6.14   Cá sụn (Chondrichthyes)         (xấp xỉ cũ: 18)
+  6. Rùa xanh                    EN    48.4 [39.0–60.6]        96.2%    5.98   Rùa (Testudines)                (xấp xỉ cũ: 29)
+  7. Hoàng đàn Hữu Liên          CR    16.6 [13.1–22.4]        90.0%    5.64   Dương xỉ và thực vật có hạt (Euphyllophyta)  (xấp xỉ cũ: 11)
+  8. Cá sấu Xiêm                 CR    13.6                    30.4%    5.46   Cá sấu (Crocodylia)             (xấp xỉ cũ: 9)
+  9. Tê giác Java                CR    12.9 [10.1–16.1]        94.0%    5.40   Thú (Mammalia)                  (xấp xỉ cũ: 2)
+ 10. Tê tê Java                  CR    12.5 [9.21–19.6]        93.5%    5.38   Thú (Mammalia)                  (xấp xỉ cũ: 3)
+ 11. Cá mập hổ                   NT    87.9 [60.6–106]         97.1%    5.18   Cá sụn (Chondrichthyes)         (xấp xỉ cũ: 51)
+ 12. Gõ đỏ                       EN    20.7 [7.50–25.9]        89.6%    5.16   Dương xỉ và thực vật có hạt (Euphyllophyta)  (xấp xỉ cũ: 31)
+ 13. Sao la                      CR    8.60 [4.16–11.5]        84.3%    5.03   Thú (Mammalia)                  (xấp xỉ cũ: 15)
+ 14. Lan hài hồng                CR    7.69 [4.18–9.92]        57.2%    4.93   Dương xỉ và thực vật có hạt (Euphyllophyta)  (xấp xỉ cũ: 1)
+ 15. Cò thìa                     EN    15.8 [9.75–26.5]        89.8%    4.90   Chim (Aves)                     (xấp xỉ cũ: 22)
+ 16. Thông hai lá dẹt            VU    32.0 [23.8–50.1]        98.2%    4.88   Dương xỉ và thực vật có hạt (Euphyllophyta)  (xấp xỉ cũ: 49)
 ```
 
 Vài điều đọc được từ bảng:
 
+- **Rùa Hồ Gươm** (giải Sin-hoe) đứng thứ 2, ngay sau bạch quả: ED 48 triệu năm, khác
+  biệt hơn 95,8% loài rùa. Rùa biển cũng có ED cao (đồi mồi 39,6, rùa xanh 48,4). Tuy vậy,
+  cây rùa mới có 286 loài trên khoảng 360. Cây **thiếu họ hàng gần** của cả ba loài này
+  (*Rafetus euphraticus*, loài duy nhất cùng chi với rùa Hồ Gươm; *Natator depressus*;
+  *Lepidochelys kempii*), nên nhánh chung chỉ chia cho ít loài hơn và **ED cao hơn thực
+  tế**. Lệnh `uu-tien` và `xem` in rõ cảnh báo này; con số không bị sửa tay.
+- **Cá sấu Xiêm** chỉ khác biệt hơn 30% trong 23 loài cá sấu, vì chi *Crocodylus* tỏa nhánh
+  rất gần đây (Oaks 2011). Nó vẫn đứng thứ 8 nhờ mức CR.
 - **Sao la** từng đứng thứ 15 theo cách xấp xỉ cũ vì họ Trâu bò có nhiều đại diện trong
   dữ liệu. Trên cây thật, sao la có ED 8,6 triệu năm và khác biệt hơn 84% loài thú, vì
   chi *Pseudoryx* chỉ có một loài.
@@ -1466,8 +1482,10 @@ Lưu ý:
   Bảng gộp chỉ để tham khảo; danh sách EDGE chính thức của ZSL lập riêng từng nhóm.
 - Tên trên cây khác tên dự án chỉ được ghép khi có cơ sở: sếu đầu đỏ là *Grus antigone*
   trong Jetz 2012 (nay là *Antigone antigone*), trâu nhà dùng trâu rừng *Bubalus arnee*.
-- **39 loài chưa vào bảng** và được liệt kê kèm lý do, không bị đoán ED. Lý do gồm: cây bò
-  sát có vảy không có rùa, cá sấu; chưa có cây định tuổi cho côn trùng, nấm, san hô, rêu;
+  Trên cây rùa, lá `Rafetus_sp` là mẫu AMNH 200163, được ghi là *Rafetus swinhoei* trong
+  cây đầy đủ của cùng bộ dữ liệu; đồi mồi bị ghi sai chính tả thành `Eretmocelys`.
+- **34 loài chưa vào bảng** và được liệt kê kèm lý do, không bị đoán ED. Lý do gồm:
+  chưa có cây định tuổi cho côn trùng, nấm, san hô, rêu;
   một số loài không có trên cây (pơ mu, thủy tùng, nghiến); IUCN chưa đánh giá loài (không có GE).
 - Mỗi trang loài trong [`docs/loai/`](docs/loai/) có thêm dòng *Khác biệt tiến hóa (ED)*.
 
@@ -1478,7 +1496,9 @@ Cách tính được kiểm chứng ba lớp:
 2. **Tổng ED = PD trên cây thật** (thú, chim, thực vật 117 924 lá).
 3. **Đối chiếu độc lập** bằng Python, tính thẳng từ ma trận cạnh trong tệp `.rda`
    (không qua Newick, không qua Gleam): sao la 8,5974 [4,1581; 11,5084], bách vàng
-   37,6926 [29,2544; 47,9050], khớp đến chữ số cuối.
+   37,6926 [29,2544; 47,9050], khớp đến chữ số cuối. Cây rùa và cá sấu được tính lại
+   bằng một đoạn Python riêng trên cùng tệp Newick: rùa Hồ Gươm 47,9728 [37,9991; 58,8922],
+   cá sấu Xiêm 13,6354, khớp với Gleam.
 
 Cách tạo lại dữ liệu: xem [`scripts/cay/README.md`](scripts/cay/README.md).
 
@@ -1811,7 +1831,7 @@ src/
       tien_su.gleam             21 sinh vật tiền sử
       cho_an.gleam              Thí nghiệm cho ăn thật (gói R frair): Gammarus, Bythotrephes
       bao_ve_vn.gleam           51 loài có tên trong Phụ lục I TT 85/2025/TT-BNNMT (sinh bởi scripts/bao_ve/tao_bao_ve.py)
-      ed_cay.gleam              ED thật của 75 loài trên 7 cây có định tuổi (sinh bởi scripts/cay/tinh_ed.mjs)
+      ed_cay.gleam              ED thật của 80 loài trên 9 cây có định tuổi (sinh bởi scripts/cay/tinh_ed.mjs)
     phan_loai.gleam             Cây phân loại, họ hàng
     luoi_thuc_an.gleam          Bậc dinh dưỡng, BFS, DFS, tuyệt chủng dây chuyền
     quan_the.gleam              Lotka–Volterra: RK4, cân bằng, chu kỳ, đại lượng bảo toàn

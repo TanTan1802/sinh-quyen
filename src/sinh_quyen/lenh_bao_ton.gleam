@@ -164,6 +164,21 @@ pub fn uu_tien(ds: List(Loai), tat_ca: Bool) -> String {
       ]
     })
     |> result.unwrap([])
+  // Loài có ED bị đánh giá cao vì cây thiếu họ hàng gần (ghi rõ, không sửa số).
+  let cao =
+    bang
+    |> list.filter(fn(e) { string.contains(e.ed.ghi_chu, "cao hơn thực tế") })
+    |> list.map(fn(e) { e.loai.ten })
+  let canh_bao_cao = case cao {
+    [] -> []
+    _ -> [
+      "",
+      "🐢 Cây rùa (Thomson 2021) mới có 286 loài, chưa phủ hết: cây thiếu họ hàng gần của "
+        <> string.join(cao, ", ")
+        <> ",",
+      "   nên nhánh chung chỉ chia cho ít loài hơn và ED của các loài này CAO HƠN THỰC TẾ (xem lệnh xem <mã>).",
+    ]
+  }
   let ngoai = bao_ton.ngoai_bang_edge(ds)
   let nhom_ly_do =
     ngoai
@@ -200,6 +215,7 @@ pub fn uu_tien(ds: List(Loai), tat_ca: Bool) -> String {
       ]
     },
     sao_la,
+    canh_bao_cao,
     [
       "",
       "📐 Hai cách tính ED có xếp hạng giống nhau không? (tương quan hạng Spearman, trong từng cây)",
@@ -210,7 +226,8 @@ pub fn uu_tien(ds: List(Loai), tat_ca: Bool) -> String {
       "⚠  Mỗi nhóm một cây: ED so được trong cùng một cây. Trộn các nhóm vào một bảng chỉ để tham khảo,",
       "   vì cây càng nhiều loài thì ED trung bình càng nhỏ. Danh sách EDGE chính thức của ZSL lập riêng từng nhóm.",
       "",
-      "🌳 Nguồn cây (lấy qua gói R megatrees 1.0.4 của Daijiang Li, giấy phép MIT):",
+      "🌳 Nguồn cây (phần lớn lấy qua gói R megatrees 1.0.4 của Daijiang Li, giấy phép MIT;",
+      "   cây rùa lấy từ bộ dữ liệu Dryad của tác giả, cây cá sấu từ TimeTree):",
     ],
     list.map(ed_cay.nguon(), fn(n) {
       "   • "
@@ -249,15 +266,19 @@ pub fn dong_ed(l: Loai) -> List(String) {
       }
       [
         hien_thi.nhan("ED (tiến hóa)")
-        <> so_g(e.trung_vi)
-        <> " triệu năm"
-        <> khoang
-        <> ", khác biệt hơn "
-        <> phan_tram(e.hang)
-        <> " trong "
-        <> int.to_string(n.so_la)
-        <> " loài trên cây "
-        <> n.ten,
+          <> so_g(e.trung_vi)
+          <> " triệu năm"
+          <> khoang
+          <> ", khác biệt hơn "
+          <> phan_tram(e.hang)
+          <> " trong "
+          <> int.to_string(n.so_la)
+          <> " loài trên cây "
+          <> n.ten,
+        ..case e.ghi_chu {
+          "" -> []
+          g -> [string.repeat(" ", 17) <> "(" <> g <> ")"]
+        }
       ]
     }
   }

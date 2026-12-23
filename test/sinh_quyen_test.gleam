@@ -2669,10 +2669,21 @@ pub fn edge_that_test() {
   |> list.each(fn(c) {
     assert { c.0 }.diem >=. { c.1 }.diem
   })
-  // Rùa Hồ Gươm không có trên cây bò sát có vảy: phải nằm ngoài bảng, có lý do.
-  assert !list.any(bang, fn(e) { e.loai.ma == "rua-hoan-kiem" })
+  // Rùa và cá sấu có cây riêng (Thomson 2021, Oaks 2011); con số khớp với
+  // một lần tính độc lập bằng Python trên cùng các tệp Newick.
+  let assert Ok(rua) = list.find(bang, fn(e) { e.loai.ma == "rua-hoan-kiem" })
+  assert rua.nguon.ma == "rua"
+  assert rua.ed.trung_vi == 47.9728
+  assert rua.ed.duoi == 37.9991
+  assert rua.ed.tren == 58.8922
+  assert string.contains(rua.ed.ghi_chu, "Rafetus euphraticus")
+  let assert Ok(ca_sau) = list.find(bang, fn(e) { e.loai.ma == "ca-sau-xiem" })
+  assert ca_sau.nguon.ma == "ca-sau"
+  assert ca_sau.ed.trung_vi == 13.6354
+  assert ca_sau.nguon.so_la == 23
+  // Sam ba gai (lớp Merostomata) vẫn chưa có cây: nằm ngoài bảng, có lý do.
   assert list.any(bao_ton.ngoai_bang_edge(du_lieu.tat_ca()), fn(x) {
-    { x.0 }.ma == "rua-hoan-kiem" && string.contains(x.1, "rùa và cá sấu")
+    { x.0 }.ma == "sam" && string.contains(x.1, "Merostomata")
   })
   assert bao_ton.spearman([#(1.0, 10.0), #(2.0, 20.0), #(3.0, 25.0)]) == 1.0
   assert bao_ton.spearman([#(1.0, 3.0), #(2.0, 2.0), #(3.0, 1.0)]) == -1.0
@@ -2684,8 +2695,12 @@ pub fn edge_that_test() {
     sinh_quyen.chay(["xem", "sao-la"]),
     "ED (tiến hóa)  : 8.60 triệu năm [4.16–11.5]",
   )
-  // Rùa Hồ Gươm không có trên cây nào: `xem` không in dòng ED.
-  assert !string.contains(sinh_quyen.chay(["xem", "rua-hoan-kiem"]), "ED (")
+  let xem_rua = sinh_quyen.chay(["xem", "rua-hoan-kiem"])
+  assert string.contains(xem_rua, "ED (tiến hóa)  : 48.0 triệu năm [38.0–58.9]")
+  assert string.contains(xem_rua, "ED cao hơn thực tế")
+  assert string.contains(ra, "ED của các loài này CAO HƠN THỰC TẾ")
+  // Sam ba gai không có trên cây nào: `xem` không in dòng ED.
+  assert !string.contains(sinh_quyen.chay(["xem", "sam"]), "ED (")
 }
 
 pub fn bao_ve_vn_du_lieu_test() {

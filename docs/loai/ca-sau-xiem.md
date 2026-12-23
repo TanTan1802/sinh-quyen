@@ -13,6 +13,7 @@
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Cá chép](ca-chep.md), [Ếch đồng](ech-dong.md) |
 | Niên đại | Dòng dõi có từ khoảng 95 triệu năm trước (hoá thạch sống) |
+| Khác biệt tiến hóa (ED) | 13.6 triệu năm, hơn 30.4% trong 23 loài trên cây cá sấu (Oaks 2011) |
 
 ## Nhận dạng
 

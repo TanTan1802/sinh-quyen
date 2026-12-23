@@ -4,7 +4,8 @@
 //// phần trăm: tỉ lệ loài trên cả cây có ED nhỏ hơn.
 ////
 //// Sinh tự động bằng scripts/cay/tinh_ed.mjs (thuật toán: cay_phat_sinh.gleam),
-//// đừng sửa tay. Cây lấy qua gói R megatrees 1.0.4 (Daijiang Li, MIT).
+//// đừng sửa tay. Phần lớn cây lấy qua gói R megatrees 1.0.4 (Daijiang Li, MIT);
+//// cây rùa từ Dryad (Thomson 2021), cây cá sấu từ TimeTree (Oaks 2011).
 
 pub type NguonCay {
   NguonCay(ma: String, ten: String, trich_dan: String, so_cay: Int, so_la: Int)
@@ -45,6 +46,20 @@ pub fn nguon() -> List(NguonCay) {
       "Tonini JFR, Beard KH, Ferreira RB, Jetz W & Pyron RA (2016). Fully-sampled phylogenies of squamates reveal evolutionary patterns in threat status. Biological Conservation 204: 23–31",
       100,
       9755,
+    ),
+    NguonCay(
+      "rua",
+      "Rùa (Testudines)",
+      "Thomson RC, Spinks PQ & Shaffer HB (2021). A global phylogeny of turtles reveals a burst of climate-associated diversification on continental margins. PNAS 118: e2012215118 (100 cây hậu nghiệm, Dryad doi:10.5061/dryad.jh9w0vt8w; 286 loài, chưa phủ hết)",
+      100,
+      286,
+    ),
+    NguonCay(
+      "ca-sau",
+      "Cá sấu (Crocodylia)",
+      "Oaks JR (2011). A time-calibrated species tree of Crocodylia reveals a recent radiation of the true crocodiles. Evolution 65: 3285–3297 (1 cây, bản của TimeTree)",
+      1,
+      23,
     ),
     NguonCay(
       "luong-cu",
@@ -118,6 +133,36 @@ pub fn tat_ca() -> List(EdLoai) {
       101.588,
       0.895134,
       "",
+    ),
+    EdLoai(
+      "rua-xanh",
+      "Chelonia_mydas",
+      "rua",
+      48.3908,
+      39.04,
+      60.5706,
+      0.961538,
+      "cây thiếu Natator depressus (rùa lưng phẳng), cùng tộc Chelonini, nên ED có thể cao hơn thực tế",
+    ),
+    EdLoai(
+      "rua-hoan-kiem",
+      "Rafetus_sp",
+      "rua",
+      47.9728,
+      37.9991,
+      58.8922,
+      0.958042,
+      "lá 'Rafetus_sp' (mẫu AMNH 200163) được ghi là Rafetus swinhoei trong cây đầy đủ của cùng bộ dữ liệu; cây thiếu Rafetus euphraticus, loài duy nhất cùng chi, nên ED cao hơn thực tế",
+    ),
+    EdLoai(
+      "doi-moi",
+      "Eretmocelys_imbricata",
+      "rua",
+      39.5976,
+      33.2556,
+      48.9616,
+      0.928322,
+      "cây ghi sai chính tả 'Eretmocelys'; cây thiếu Lepidochelys kempii, nên ED có thể hơi cao hơn thực tế",
     ),
     EdLoai(
       "bach-vang",
@@ -270,6 +315,16 @@ pub fn tat_ca() -> List(EdLoai) {
       "",
     ),
     EdLoai(
+      "ca-sau-nuoc-man",
+      "Crocodylus_porosus",
+      "ca-sau",
+      15.0737,
+      15.0737,
+      15.0737,
+      0.391304,
+      "",
+    ),
+    EdLoai(
       "ca-chep",
       "Cyprinus_carpio",
       "ca-vay-tia",
@@ -287,6 +342,16 @@ pub fn tat_ca() -> List(EdLoai) {
       8.86333,
       21.5953,
       0.866807,
+      "",
+    ),
+    EdLoai(
+      "ca-sau-xiem",
+      "Crocodylus_siamensis",
+      "ca-sau",
+      13.6354,
+      13.6354,
+      13.6354,
+      0.304348,
       "",
     ),
     EdLoai(
@@ -835,17 +900,6 @@ pub fn tat_ca() -> List(EdLoai) {
 /// Loài đang sống của dự án chưa có ED thật, kèm lý do.
 pub fn khong_co() -> List(#(String, String)) {
   [
-    #(
-      "rua-hoan-kiem",
-      "cây bò sát có vảy (Tonini 2016) không gồm rùa và cá sấu",
-    ),
-    #("doi-moi", "cây bò sát có vảy (Tonini 2016) không gồm rùa và cá sấu"),
-    #("ca-sau-xiem", "cây bò sát có vảy (Tonini 2016) không gồm rùa và cá sấu"),
-    #(
-      "ca-sau-nuoc-man",
-      "cây bò sát có vảy (Tonini 2016) không gồm rùa và cá sấu",
-    ),
-    #("rua-xanh", "cây bò sát có vảy (Tonini 2016) không gồm rùa và cá sấu"),
     #(
       "ca-thoi-loi",
       "không có Periophthalmodon schlosseri trên cây Cá vây tia (Actinopterygii)",
