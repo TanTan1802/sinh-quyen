@@ -80,7 +80,10 @@ function ty_le_sinh(b_nam, n) {
   return b_nam * $int.to_float(n);
 }
 
-function ty_le_chet(p, n) {
+/**
+ * Tốc độ chết của cả quần thể khi có n cá thể: (d + (b − d)·n/K)·n.
+ */
+export function ty_le_chet(p, n) {
   let x = $int.to_float(n);
   return (p.d + (divideFloat(((p.b - p.d) * x), p.k))) * x;
 }
@@ -89,7 +92,10 @@ export function tat_dinh(p) {
   return (p.moi_truong <= 0.0) && (p.tham_hoa <= 0.0);
 }
 
-function he_so_nam(p, h) {
+/**
+ * Hệ số sinh của một năm: b, hoặc b·exp(σZ − σ²/2) khi có môi trường.
+ */
+export function he_so_nam(p, h) {
   let $ = p.moi_truong > 0.0;
   if ($) {
     let $1 = $ngau_so.chuan(h);
@@ -141,10 +147,8 @@ function nhi_thuc(loop$n, loop$q, loop$h, loop$dem) {
 
 /**
  * Sang năm mới: rút hệ số sinh của năm, và có thể có thảm họa.
- * 
- * @ignore
  */
-function sang_nam(p, n, h) {
+export function sang_nam(p, n, h) {
   let $ = he_so_nam(p, h);
   let b;
   let h$1;

@@ -9,6 +9,7 @@ import gleeunit
 import sinh_quyen
 import sinh_quyen/bao_ton
 import sinh_quyen/bieu_do as bd
+import sinh_quyen/can_huyet as chy
 import sinh_quyen/cong_sinh as cs
 import sinh_quyen/dia_chat
 import sinh_quyen/do_vui
@@ -2058,4 +2059,66 @@ pub fn cung_thoi_loai_hien_dai_test() {
     sinh_quyen.chay(["cung-thoi", "ho", "t-rex"]),
     "❌ Không bao giờ gặp nhau",
   )
+}
+
+pub fn can_huyet_di_truyen_test() {
+  // Từ F = 0, một thế hệ với Nₑ = 10: F = 1/(2·10) = 0,05.
+  let dt = chy.DiTruyen(gay_chet: 3.0, ne_n: 1.0, the_he: 1.0, nhap_cu: 0.0)
+  assert float.absolute_value(chy.f_the_he(dt, 10, 0.0) -. 0.05) <. 1.0e-12
+  // Thế hệ 5 năm: một năm đi 1/5 quãng đường.
+  let dt5 = chy.DiTruyen(..dt, the_he: 5.0)
+  assert float.absolute_value(chy.f_sau_nam(dt5, 10, 0.0) -. 0.01) <. 1.0e-12
+  // Cô lập: F tăng dần về 1.
+  assert chy.f_on_dinh(dt, 10, 200.0) >. 0.99
+  // Có nhập cư: F cân bằng là điểm bất động, gần 1/(1 + 4·Nₑ·m) của Wright.
+  let dtm = chy.DiTruyen(..dt, nhap_cu: 1.0)
+  let f = chy.f_can_bang(dtm, 50)
+  assert float.absolute_value(chy.f_the_he(dtm, 50, f) -. f) <. 1.0e-9
+  assert float.absolute_value(f -. 1.0 /. 5.0) <. 0.02
+  // Ngưỡng: b·e^(−BF) = d khi F = ln(b/d)/B.
+  let p = gil.ThamSo(..tham_so_gil(50.0), b: 0.2, d: 0.1)
+  let assert Ok(ng) = chy.nguong_f(p, dt)
+  assert float.absolute_value(p.b *. chy.suc_sinh(dt, ng) -. p.d) <. 1.0e-9
+  assert chy.nguong_f(p, chy.DiTruyen(..dt, gay_chet: 0.0)) == Error(Nil)
+}
+
+pub fn can_huyet_khop_gillespie_khi_b_bang_0_test() {
+  // B = 0: cùng hạt thì rút đúng các số ngẫu nhiên như Gillespie gốc, nên
+  // số lần và thời điểm tuyệt chủng phải trùng khớp.
+  let p = gil.ThamSo(..tham_so_gil(15.0), tham_hoa: 0.05)
+  let dt = chy.DiTruyen(..chy.mac_dinh(), gay_chet: 0.0)
+  let goc = gil.nhieu_lan(p, 15, 100.0, 100, ngau_so.tao(4))
+  let moi = chy.nhieu_lan(p, dt, 15, 100.0, 100, ngau_so.tao(4))
+  assert moi.tk == goc
+}
+
+pub fn can_huyet_vong_xoay_test() {
+  // Cận huyết làm tuyệt chủng thường xuyên hơn; nhập cư cứu bớt.
+  let p = tham_so_gil(30.0)
+  let dt = chy.mac_dinh()
+  let h = ngau_so.tao(8)
+  let khong =
+    chy.nhieu_lan(p, chy.DiTruyen(..dt, gay_chet: 0.0), 30, 200.0, 100, h)
+  let co = chy.nhieu_lan(p, dt, 30, 200.0, 100, h)
+  let cuu =
+    chy.nhieu_lan(p, chy.DiTruyen(..dt, nhap_cu: 3.0), 30, 200.0, 100, h)
+  assert gil.ty_le(co.tk) >. gil.ty_le(khong.tk) +. 0.3
+  assert gil.ty_le(cuu.tk) <. gil.ty_le(co.tk)
+  // Quỹ đạo: F không giảm khi cô lập, điểm đầu đúng.
+  let q = chy.quy_dao(p, dt, 30, 100.0, ngau_so.tao(2))
+  let assert [dau, ..] = q.diem
+  assert dau == #(0.0, 30)
+  let fs = list.map(q.can_huyet, fn(c) { c.1 })
+  assert fs == list.sort(fs, float.compare)
+}
+
+pub fn can_huyet_cli_test() {
+  let ra = sinh_quyen.chay(["can-huyet", "n=20", "nam=100", "lan=50"])
+  assert string.contains(ra, "CẬN HUYẾT VÀ VÒNG XOÁY TUYỆT CHỦNG")
+  assert string.contains(ra, "Cận huyết, cô lập")
+  assert string.contains(ra, "nhập cư/thế hệ")
+  assert string.contains(sinh_quyen.chay(["can-huyet", "B=99"]), "❌")
+  assert string.contains(sinh_quyen.chay(["can-huyet", "tro-giup"]), "nhap=")
+  // Tùy chọn sinh thái vẫn được kiểm như ngau-nhien.
+  assert string.contains(sinh_quyen.chay(["can-huyet", "d=0.3"]), "Cần d < b")
 }

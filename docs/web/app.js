@@ -2,6 +2,7 @@
 // Mô phỏng là mã Gleam của dự án (gillespie.gleam, ngau_so.gleam) đã biên
 // dịch sang JavaScript; tệp này chỉ lo giao diện và vẽ biểu đồ.
 import * as g from "./js/sinh_quyen/sinh_quyen/gillespie.mjs";
+import * as ch from "./js/sinh_quyen/sinh_quyen/can_huyet.mjs";
 import * as ns from "./js/sinh_quyen/sinh_quyen/ngau_so.mjs";
 import * as dl from "./js/sinh_quyen/sinh_quyen/du_lieu.mjs";
 import * as L from "./js/sinh_quyen/sinh_quyen/loai.mjs";
@@ -11,7 +12,7 @@ import { so, pt, nam_chu, esc, tran_dep, khung, duong, chu_giai, tip } from "./v
 
 {
   const $ = (id) => document.getElementById(id);
-  const MAC_DINH = { loai: "", n: 20, k: 20, kTheo: true, b: 0.2, d: 0.12, mt: 0, th: 0.05, thm: 0.5, nam: 100, hat: 1 };
+  const MAC_DINH = { loai: "", n: 20, k: 20, kTheo: true, b: 0.2, d: 0.12, mt: 0, th: 0.05, thm: 0.5, nam: 100, hat: 1, chB: 3, chNe: 0.5, chG: 5, chNhap: 0 };
   const LUU = "sinh-quyen:ngau-nhien:v1";
   const SO_QD = 12;
   const SO_LAN = 500; // như mặc định của lệnh CLI, để kết quả trùng nhau
@@ -68,7 +69,8 @@ import { so, pt, nam_chu, esc, tran_dep, khung, duong, chu_giai, tip } from "./v
     if (tt.d >= tt.b) tt.d = Math.max(0, +(tt.b - 0.01).toFixed(2));
     hien_dk();
     luu();
-    hen_chay();
+    if (Object.keys(moi).every((k) => k.startsWith("ch"))) hen_ch();
+    else hen_chay();
   };
 
   const DK = [
@@ -79,7 +81,31 @@ import { so, pt, nam_chu, esc, tran_dep, khung, duong, chu_giai, tip } from "./v
     ["thm", (v) => pt(v)],
     ["nam", (v) => so(v) + " năm"],
   ];
+  const CH = [
+    ["chB", (v) => (v ? so(v, 1) : "tắt")],
+    ["chNe", (v) => so(v, 2)],
+    ["chG", (v) => so(v) + " năm"],
+    ["chNhap", (v) => (v ? so(v, 1) + " cá thể" : "không")],
+  ];
+  function lenh_ch() {
+    const p = ["gleam run -- can-huyet"]; // lan=300 như trang, để số trùng khớp
+    if (tt.loai) p.push(tt.loai);
+    const n_md = tt.loai ? n_loai[tt.loai] : 50;
+    if (tt.n !== n_md) p.push("n=" + tt.n);
+    if (tt.k !== tt.n) p.push("k=" + tt.k);
+    for (const [id, md] of [["b", 0.2], ["d", 0.12], ["mt", 0], ["th", 0], ["thm", 0.5], ["nam", 100], ["hat", 1]])
+      if (tt[id] !== md) p.push(id + "=" + tt[id]);
+    for (const [id, ten, md] of [["chB", "B", 3], ["chNe", "ne", 0.5], ["chG", "g", 5], ["chNhap", "nhap", 0]])
+      if (tt[id] !== md) p.push(ten + "=" + tt[id]);
+    p.push("lan=" + LAN_CH);
+    return p.join(" ");
+  }
   function hien_dk() {
+    for (const [id, f] of CH) {
+      $(id).value = tt[id];
+      $(id + "-ra").textContent = f(tt[id]);
+    }
+    $("ch-lenh").textContent = lenh_ch();
     $("loai").value = tt.loai;
     $("n").value = sang_truot(tt.n);
     $("n-ra").textContent = so(tt.n);
@@ -126,6 +152,10 @@ import { so, pt, nam_chu, esc, tran_dep, khung, duong, chu_giai, tip } from "./v
       if (id === "n" && tt.loai && moi.n !== n_loai[tt.loai]) moi.loai = "";
       doi(moi);
     });
+  }
+  for (const [id, f] of CH) {
+    $(id).addEventListener("input", () => ($(id + "-ra").textContent = f(+$(id).value)));
+    $(id).addEventListener("change", () => doi({ [id]: +$(id).value }));
   }
   $("k-theo").addEventListener("change", (e) => doi({ kTheo: e.target.checked }));
   $("loai").addEventListener("change", (e) => {
@@ -341,6 +371,7 @@ import { so, pt, nam_chu, esc, tran_dep, khung, duong, chu_giai, tip } from "./v
       if (diem < tot) { tot = diem; xui = i; }
     });
     const td = Array.from({ length: 51 }, (_, i) => { const t = (tt.nam * i) / 50; return [t, g.logistic(p, tt.n, t)]; });
+    hen_ch();
     kq = { qd, xui, td, tg: [], xong: 0, mvp: { hien: LUOI_N.map(() => null), nen: LUOI_N.map(() => null) }, t: g.tat_dinh(p) ? g.thoi_gian_trung_binh(p, tt.n) : null };
     ve1(); ve2(); ve3(); hien_so();
     // 2. Nguy cơ tuyệt chủng: 500 lần.
@@ -380,7 +411,124 @@ import { so, pt, nam_chu, esc, tran_dep, khung, duong, chu_giai, tip } from "./v
     }
   }
 
-  const ro = new ResizeObserver(() => { ve1(); ve2(); ve3(); });
+  // ── Cận huyết: vòng xoáy tuyệt chủng (can_huyet.gleam) ──────────
+  const LAN_CH = 300;
+  let kch = null, phien_ch = 0, hen_c = null;
+  function hen_ch() { clearTimeout(hen_c); hen_c = setTimeout(chay_ch, 80); }
+  const di_truyen = (s = tt, sua = {}) => {
+    const o = { b: s.chB, ne: s.chNe, g: s.chG, m: s.chNhap, ...sua };
+    return new ch.DiTruyen(o.b, o.ne, o.g, o.m);
+  };
+  const nhap_cuu = () => (tt.chNhap > 0 ? tt.chNhap : 1);
+
+  function ve5() {
+    if (!kch) return;
+    const svg = $("bd5");
+    const lon = Math.max(tt.k, ...kch.qd.flatMap((q) => q.diem.map((p) => p[1])));
+    const cfg = { cao: 260, x: { tu: 0, den: tt.nam }, y: { tu: 0, den: tran_dep(lon * 1.02) }, nhanX: "năm", nhanY: "số cá thể" };
+    const k = khung(svg, cfg);
+    let s = k.s;
+    kch.qd.forEach((q) => (s += duong(k, q.diem, "mo", "var(--s1)", true)));
+    s += `<g id="ch5"></g><rect id="hit5" x="${k.m.l}" y="${k.m.t}" width="${k.w}" height="${k.h}" fill="transparent"/>`;
+    svg.setAttribute("viewBox", `0 0 ${k.W} ${k.H}`);
+    svg.setAttribute("height", k.H);
+    svg.innerHTML = s;
+    const mat = kch.qd.filter((q) => q.tc !== null).length;
+    $("ch-t1").textContent = `12 quỹ đạo có cận huyết · ${mat} lần chạm 0`;
+    $("ch-g1").textContent = `Gillespie + cận huyết, hạt ${tt.hat} · N₀ = ${so(tt.n)}, K = ${so(tt.k)}, B = ${so(tt.chB, 1)}`;
+    const el = $("tip5"), the = svg.parentElement;
+    const di = (e) => {
+      const r = svg.getBoundingClientRect();
+      const t = Math.max(0, Math.min(tt.nam, ((e.clientX - r.left - k.m.l) / k.w) * tt.nam));
+      const vs = kch.qd.map((q) => (q.tc !== null && t >= q.tc ? 0 : gia_tri_tai(q.diem, t))).sort((a, b) => a - b);
+      $("ch5").innerHTML = `<line x1="${k.px(t)}" x2="${k.px(t)}" y1="${k.m.t}" y2="${k.m.t + k.h}" stroke="var(--truc)"/>`;
+      const rr = the.getBoundingClientRect();
+      tip(el, the, e.clientX - rr.left, e.clientY - rr.top, `Năm <b>${so(t, 1)}</b><br>12 quỹ đạo: thấp nhất <b>${so(vs[0])}</b> · trung vị <b>${so(vs[6])}</b> · cao nhất <b>${so(vs[11])}</b><br>Còn sống: <b>${vs.filter((v) => v > 0).length}</b>/12`);
+    };
+    $("hit5").addEventListener("pointermove", di);
+    $("hit5").addEventListener("pointerdown", di);
+    $("hit5").addEventListener("pointerleave", () => { el.style.display = "none"; $("ch5").innerHTML = ""; });
+  }
+
+  function ve6() {
+    if (!kch) return;
+    const svg = $("bd6");
+    const cfg = { cao: 260, x: { tu: 0, den: tt.nam }, y: { tu: 0, den: 1 }, nhanX: "năm", nhanY: "F" };
+    const k = khung(svg, cfg);
+    let s = k.s;
+    if (kch.ng !== null && kch.ng < 1)
+      s += `<line class="dut" x1="${k.m.l}" x2="${k.m.l + k.w}" y1="${k.py(kch.ng)}" y2="${k.py(kch.ng)}" style="stroke:var(--s1)"/><text x="${k.m.l + k.w - 4}" y="${k.py(kch.ng) - 6}" text-anchor="end" style="fill:var(--ink)">ngưỡng F = ${so(kch.ng, 2)}</text>`;
+    kch.qd.forEach((q) => (s += duong(k, q.f, "mo", "var(--s1)")));
+    s += duong(k, kch.kv, "dut", "var(--xam)");
+    s += `<g id="ch6"></g><rect id="hit6" x="${k.m.l}" y="${k.m.t}" width="${k.w}" height="${k.h}" fill="transparent"/>`;
+    svg.setAttribute("viewBox", `0 0 ${k.W} ${k.H}`);
+    svg.setAttribute("height", k.H);
+    svg.innerHTML = s;
+    $("ch-g2").textContent = `Nₑ/N = ${so(tt.chNe, 2)} · thế hệ ${so(tt.chG)} năm` + (tt.chNhap ? ` · nhập cư ${so(tt.chNhap, 1)}/thế hệ` : " · cô lập");
+    chu_giai($("cg6"), [["Từng quỹ đạo", "var(--s1)"], [`Nếu đứng yên ở N₀ = ${so(tt.n)}`, "var(--xam)", true]]);
+    const el = $("tip6"), the = svg.parentElement;
+    const di = (e) => {
+      const r = svg.getBoundingClientRect();
+      const t = Math.max(0, Math.min(tt.nam, ((e.clientX - r.left - k.m.l) / k.w) * tt.nam));
+      const fs = kch.qd.map((q) => gia_tri_tai(q.f, t)).sort((a, b) => a - b);
+      $("ch6").innerHTML = `<line x1="${k.px(t)}" x2="${k.px(t)}" y1="${k.m.t}" y2="${k.m.t + k.h}" stroke="var(--truc)"/>`;
+      const rr = the.getBoundingClientRect();
+      tip(el, the, e.clientX - rr.left, e.clientY - rr.top, `Năm <b>${so(t, 1)}</b><br>F, 12 quỹ đạo: <b>${so(fs[0], 2)}</b> – <b>${so(fs[11], 2)}</b>, trung vị <b>${so(fs[6], 2)}</b><br>Nếu đứng yên ở N₀: <b>${so(gia_tri_tai(kch.kv, t), 2)}</b>`);
+    };
+    $("hit6").addEventListener("pointermove", di);
+    $("hit6").addEventListener("pointerdown", di);
+    $("hit6").addEventListener("pointerleave", () => { el.style.display = "none"; $("ch6").innerHTML = ""; });
+  }
+
+  function hien_ch() {
+    if (!kch) return;
+    const o = [["ch-p0", 0], ["ch-p1", 1], ["ch-p2", 2]];
+    for (const [id, i] of o) {
+      const r = kch.kb[i];
+      $(id).textContent = r.xong ? pt(r.chet / r.xong) : "…";
+      $(id + "-ghi").textContent = `tuyệt chủng trong ${so(tt.nam)} năm` + (r.xong < LAN_CH ? ` · ${so(r.xong)}/${so(LAN_CH)} lần` : ` · ${so(LAN_CH)} lần`);
+    }
+    $("ch-p2-nhan").textContent = `cận huyết + ${so(nhap_cuu(), 1)} nhập cư/thế hệ`;
+    $("ch-ng").textContent = kch.ng === null ? "không có" : so(kch.ng, 2);
+  }
+
+  async function chay_ch() {
+    const id = ++phien_ch;
+    const p = tham_so();
+    const dt = di_truyen();
+    const h = ns.tao(tt.hat);
+    const qd = [];
+    for (let i = 0; i < 12; i++) {
+      const q = ch.quy_dao(p, dt, tt.n, tt.nam, ns.tach(h, 2000 + i));
+      qd.push({ diem: q.diem.toArray().map(([t, n]) => [t, n]), f: q.can_huyet.toArray().map(([t, f]) => [t, f]), tc: tc_cua(q.tuyet_chung) });
+    }
+    const kv = Array.from({ length: Math.floor(tt.nam) + 1 }, (_, t) => [t, ch.f_on_dinh(dt, tt.n, t)]);
+    const ngr = ch.nguong_f(p, dt);
+    const ng = ngr.isOk() ? ngr[0] : null;
+    const kb = [di_truyen(tt, { b: 0, m: 0 }), di_truyen(tt, { m: 0 }), di_truyen(tt, { m: nhap_cuu() })].map((d) => ({ d, chet: 0, xong: 0 }));
+    kch = { qd, kv, ng, kb };
+    ve5(); ve6(); hien_ch();
+    // Cùng hạt với lệnh CLI: kịch bản j dùng tach(h, 3 + j), lần i dùng tach(…, i).
+    let moc = performance.now();
+    for (let j = 0; j < 3; j++) {
+      const hj = ns.tach(h, 3 + j);
+      const r = kb[j];
+      for (let i = 0; i < LAN_CH; i++) {
+        const q = ch.chay(p, r.d, tt.n, tt.nam, ns.tach(hj, i));
+        if (tc_cua(q.tuyet_chung) !== null) r.chet++;
+        r.xong = i + 1;
+        if (performance.now() - moc > 40) {
+          hien_ch();
+          await nghi();
+          if (id !== phien_ch) return;
+          moc = performance.now();
+        }
+      }
+      hien_ch();
+    }
+  }
+
+  const ro = new ResizeObserver(() => { ve1(); ve2(); ve3(); ve5(); ve6(); });
   ro.observe($("bd1"));
 
   // ── Khởi động: khôi phục thiết lập đã lưu ───────────────────────

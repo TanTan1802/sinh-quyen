@@ -49,3 +49,9 @@ const thieu = Object.values(nguon_anh).flatMap((v) => v.anh).map((t) => t.tep)
   .filter((t) => !fs_anh.existsSync("docs/anh/" + t) || !fs_anh.existsSync("docs/anh/nho/" + t));
 if (thieu.length) throw new Error(`Thiếu ảnh hoặc ảnh thu nhỏ: ${thieu.slice(0, 5).join(", ")}`);
 console.log(`Trang web, ảnh: đủ tệp gốc và thu nhỏ cho ${Object.values(nguon_anh).flatMap((v) => v.anh).length} ảnh`);
+// Cận huyết: như `can-huyet n=50 nam=200 nhap=2 lan=300` (kịch bản 3: 46% = 138/300).
+import * as chy from "../docs/web/js/sinh_quyen/sinh_quyen/can_huyet.mjs";
+const pc = new g.ThamSo(0.2, 0.12, 50, 0, 0, 0.5);
+const kc = chy.nhieu_lan(pc, new chy.DiTruyen(3, 0.5, 5, 2), 50, 200, 300, ns.tach(ns.tao(1), 5));
+if (kc.tk.so_tuyet_chung !== 138) throw new Error(`Cận huyết: mong đợi 138, được ${kc.tk.so_tuyet_chung}`);
+console.log(`Trang web, cận huyết: ${kc.tk.so_tuyet_chung}/300 lần tuyệt chủng khi có nhập cư, khớp dòng lệnh`);

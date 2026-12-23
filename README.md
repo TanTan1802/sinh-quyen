@@ -55,6 +55,7 @@ Megalodon).
 | Tiền sử | `dia_chat.gleam` | T. rex có từng gặp tổ tiên cá sấu không? Kỷ Than Đá có những ai? |
 | Bảo tồn | `bao_ton.gleam` | Mối đe dọa nào lớn nhất? Loài nào cần ưu tiên theo chỉ số EDGE? |
 | Quần thể nhỏ | `gillespie.gleam` | 20 con vượn Cao vít, mỗi năm 5% có bão lớn: còn sống sau 100 năm không? |
+| Cận huyết | `can_huyet.gleam` | 30 cá thể bị cô lập: cận huyết giết chúng nhanh cỡ nào, mấy cá thể nhập cư thì cứu được? |
 | Mồi – kẻ săn ngẫu nhiên | `gillespie_san_moi.gleam` | Chu kỳ chuột – rắn sống mãi trên giấy; thật ra bao lâu thì một loài mất? |
 | Nhiều mảnh sống | `manh_song.gleam` | Cùng 160 con chuột, 32 con rắn: một mảnh lớn hay 8 mảnh nhỏ nối nhau thì sống lâu hơn? |
 | Lưới 2 chiều | `luoi_2d.gleam` | Trên một cánh đồng 60 × 60 mảnh, dao động của chuột và rắn tự xếp thành sóng xoắn ốc |
@@ -188,6 +189,7 @@ gleam test
 | | `luoi-dong [bo=<mã>] [san=<mã>:<e>] [h=<số>] [xn=<số>] [c=<số>] [ag] [hs=<γ>] [hsh=<h>]` | Lotka–Volterra cho cả lưới thức ăn (xem bên dưới) |
 | | `on-dinh [tùy chọn luoi-dong] [quet] [svg=<tệp>]` | Ổn định của lưới: điểm cân bằng, trị riêng, May, định luật elip |
 | | `ngau-nhien [mã] [n=] [k=] [b=] [d=] [mt=] [th=] [thm=] [svg=<tệp>]` | Quần thể nhỏ & may rủi (Gillespie), quần thể tối thiểu (MVP) |
+| | `can-huyet [mã] [B=] [ne=] [g=] [nhap=] [n=] …` | Cận huyết, vòng xoáy tuyệt chủng, cứu hộ di truyền |
 | Tiền sử | `dong-thoi-gian` | 538 triệu năm sự sống, 5 lần đại tuyệt chủng, "đồng hồ 24 giờ" |
 | | `ky <mã-kỷ>` | Các loài sống trong một kỷ (`cambri`, `devon`, `than-da`, `jura`, `phan-trang`, `de-tu`…) |
 | | `cung-thoi <mã1> <mã2>` | Hai loài có từng cùng thời? |
@@ -1063,6 +1065,45 @@ Kết quả (chuột đồng ← rắn ráo, mặc định):
   chuột tự tăng −0,05 / năm. Rắn mất ở di cư 30, chuột mất ở di cư 100:
   mảnh hút hút cạn nguồn.
 
+### 🧬 Cận huyết và vòng xoáy tuyệt chủng (`can-huyet`)
+
+Quần thể nhỏ mất dần độ dị hợp. Mỗi thế hệ hệ số cận huyết tăng
+F' = 1/(2Nₑ) + (1 − 1/(2Nₑ))·F. Cá thể cận huyết sinh ít hơn: sức sinh nhân
+e^(−B·F), B là số đương lượng gây chết. Sinh ít thì quần thể nhỏ đi, F lại
+tăng nhanh hơn: **vòng xoáy tuyệt chủng** (Gilpin & Soulé 1986). Một vài cá
+thể nhập cư mỗi thế hệ mang gen mới vào kéo F về một mức cân bằng
+(mô hình đảo của Wright): **cứu hộ di truyền**.
+
+```bash
+gleam run -- can-huyet n=30 nam=200
+gleam run -- can-huyet n=30 nam=200 nhap=3
+gleam run -- can-huyet vooc-cat-ba ne=0.2
+```
+
+Với 30 cá thể, b = 0,2, d = 0,12, B = 3, Nₑ/N = 0,5, thế hệ 5 năm, sau 200 năm:
+
+| Kịch bản | Tuyệt chủng |
+|---|---|
+| Không cận huyết (B = 0) | 1,8% |
+| Cận huyết, cô lập | 100% |
+| Cận huyết + 1 nhập cư / thế hệ | 96,6% |
+| Cận huyết + 3 nhập cư / thế hệ | 35,8% |
+
+- **Ngưỡng:** sức sinh b·e^(−BF) tụt dưới d khi F > ln(b/d)/B (ở đây
+  0,17). Từ đó quần thể tự suy giảm dù không gặp năm xấu nào.
+- **Một di cư mỗi thế hệ chưa đủ** khi biên sinh – tử hẹp như ở đây:
+  Mills & Allendorf (1996) coi một là mức tối thiểu và khuyên 1 đến 10.
+- Mặc định B = 3: Ralls, Ballou & Templeton (1988) đo trung vị khoảng 3,14
+  ở thú nuôi nhốt; O'Grady và cộng sự (2006) ước tính khoảng 12 trên toàn
+  vòng đời ở quần thể hoang dã. Frankham (1995): Nₑ/N trung bình khoảng 0,1.
+- Khi B = 0, mô hình rút đúng các số ngẫu nhiên như `gillespie.gleam`, nên
+  kết quả trùng khớp từng lần chạy (có kiểm thử).
+- Mô hình bỏ qua đột biến và chọn lọc loại bỏ alen có hại (purging), nên
+  thiên về bi quan. Nhập cư chỉ đổi gen, không đổi số cá thể.
+
+Trên trang web, phần này nằm ngay dưới thẻ **🎲 Một quần thể** và dùng chung
+các thiết lập ở đó.
+
 ## 🖼 Giao diện và hình ảnh
 
 Mọi biểu đồ được mô tả **một lần** (`bieu_do.gleam`) rồi vẽ ra hai nơi.
@@ -1326,7 +1367,7 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [x] Tìm trong bài viết, đố vui (web và dòng lệnh), dòng thời gian 538 triệu năm
 - [x] Dùng khi mất mạng (PWA)
 - [ ] Ảnh cho 9 loài còn thiếu (bò xám, trai lý, 7 hoá thạch): cần nguồn mở có ảnh mẫu vật
-- [ ] Suy thoái cận huyết (giảm b khi N nhỏ kéo dài) và vòng xoáy tuyệt chủng
+- [x] Suy thoái cận huyết, vòng xoáy tuyệt chủng và cứu hộ di truyền (nhập cư)
 - [x] Trang HTML tương tác (kéo thanh trượt b, d, K, th rồi xem quỹ đạo ngay)
 - [ ] Tính ED thật từ cây phát sinh chủng loại có chiều dài nhánh
 - [ ] Chạy trên Erlang/BEAM (cần OTP ≥ 27) và so sánh với target JavaScript
@@ -1361,6 +1402,7 @@ src/
     lenh_on_dinh.gleam          Lệnh CLI on-dinh
     ngau_so.gleam               Số giả ngẫu nhiên có hạt giống (Park–Miller), Box–Muller
     gillespie.gleam             Chuỗi sinh – tử: Gillespie, thảm họa, thời gian tuyệt chủng chính xác
+    can_huyet.gleam             Cận huyết F, suy thoái sức sinh, nhập cư (mô hình đảo của Wright)
     gillespie_san_moi.gleam     Gillespie cho cặp mồi – kẻ săn (mọi phản ứng chức năng), quy mô Ω
     lenh_san_moi_ngau_nhien.gleam  quan-the ... ngau-nhien: quỹ đạo, mặt phẳng pha, quét quy mô
     manh_song.gleam             Nhiều mảnh sống: Gillespie trên vòng M mảnh có di cư
@@ -1374,6 +1416,7 @@ src/
     du_lieu/anh.gleam           Ảnh và nguồn của từng loài (sinh bởi scripts/tao_anh.mjs)
     du_lieu/bai_viet.gleam      Bài viết chi tiết của từng loài (sinh bởi scripts/tao_bai.mjs)
     lenh_ngau_nhien.gleam       Lệnh CLI ngau-nhien: quỹ đạo, nguy cơ, MVP
+    lenh_can_huyet.gleam        Lệnh CLI can-huyet: ba kịch bản, ngưỡng F
     bieu_do.gleam               Biểu đồ: braille + ANSI cho terminal, SVG sáng / tối, bản đồ nhiệt, ảnh lưới
     dia_chat.gleam              Các kỷ, đại tuyệt chủng, cùng thời, đồng hồ 24h
     do_vui.gleam                Đố vui trắc nghiệm sinh từ dữ liệu (lệnh do-vui)
@@ -1384,7 +1427,7 @@ src/
     cong_sinh.gleam             Phân loại quan hệ, tuyệt chủng đồng hành, mạng thụ phấn, NODF
     ho_sinh.gleam               Mô hình hai loài hỗ sinh: RK4, cân bằng, ngưỡng Allee
     lenh_cong_sinh.gleam        Lệnh CLI cong-sinh, thu-phan, ho-sinh
-test/sinh_quyen_test.gleam      150 test (gleeunit)
+test/sinh_quyen_test.gleam      157 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 docs/hinh/                      Ảnh SVG / PNG do chính chương trình vẽ
 docs/web/                       Trang tương tác: index.html, app.js, moi_san.js, manh.js, luoi.js, loai.js, do_vui.js, tabs.js, sw.js, js/ (mã Gleam đã biên dịch)

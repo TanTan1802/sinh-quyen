@@ -49,7 +49,8 @@ fn ty_le_sinh(b_nam: Float, n: Int) -> Float {
   b_nam *. int.to_float(n)
 }
 
-fn ty_le_chet(p: ThamSo, n: Int) -> Float {
+/// Tốc độ chết của cả quần thể khi có n cá thể: (d + (b − d)·n/K)·n.
+pub fn ty_le_chet(p: ThamSo, n: Int) -> Float {
   let x = int.to_float(n)
   { p.d +. { p.b -. p.d } *. x /. p.k } *. x
 }
@@ -58,7 +59,8 @@ pub fn tat_dinh(p: ThamSo) -> Bool {
   p.moi_truong <=. 0.0 && p.tham_hoa <=. 0.0
 }
 
-fn he_so_nam(p: ThamSo, h: Hat) -> #(Float, Hat) {
+/// Hệ số sinh của một năm: b, hoặc b·exp(σZ − σ²/2) khi có môi trường.
+pub fn he_so_nam(p: ThamSo, h: Hat) -> #(Float, Hat) {
   case p.moi_truong >. 0.0 {
     False -> #(p.b, h)
     True -> {
@@ -70,7 +72,7 @@ fn he_so_nam(p: ThamSo, h: Hat) -> #(Float, Hat) {
 }
 
 /// Sang năm mới: rút hệ số sinh của năm, và có thể có thảm họa.
-fn sang_nam(p: ThamSo, n: Int, h: Hat) -> #(Float, Int, Hat) {
+pub fn sang_nam(p: ThamSo, n: Int, h: Hat) -> #(Float, Int, Hat) {
   let #(b, h) = he_so_nam(p, h)
   case p.tham_hoa >. 0.0 {
     False -> #(b, n, h)

@@ -53,6 +53,7 @@ jobs:
           gleam run -- on-dinh | grep "σ√(SC) − d = 0.5412 → dự đoán KHÔNG ổn định"
           gleam run -- ngau-nhien vuon-cao-vit n=20 th=0.05 | grep "228/500 lần = 45.6%"
           gleam run -- ngau-nhien n=10 | grep "Thời gian trung bình tới tuyệt chủng"
+          gleam run -- can-huyet n=50 nam=200 nhap=2 lan=300 | grep "Cận huyết + 2 nhập cư/thế hệ        46%"
           gleam run -- ngau-nhien vuon-cao-vit n=20 th=0.05 svg=build/ci/ngau-nhien.svg | grep "Đã lưu ảnh"
           grep -q "prefers-color-scheme" build/ci/ngau-nhien.svg
           gleam run -- luoi-dong hs=1 bo=ong-sung svg=build/ci/luoi.svg | grep "Đã lưu ảnh"

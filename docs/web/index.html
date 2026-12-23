@@ -15,7 +15,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0f3324">
-<meta name="claude:search" content="Trang tương tác về sinh thái và các loài, nền xanh rừng thẫm, sáu thẻ: mô phỏng quần thể nhỏ ngẫu nhiên (Gillespie), mồi – kẻ săn Lotka–Volterra, nhiều mảnh sống nối bằng di cư, sóng xoắn ốc trên lưới 2 chiều. Thư viện ảnh thật của 124 động vật, thực vật, nấm và sinh vật tiền sử, mỗi loài có bộ ảnh ghi tác giả, giấy phép và bài viết chi tiết; dòng thời gian 538 triệu năm. Thẻ đố vui: nhìn ảnh, đoán loài trong bốn lựa chọn.">
+<meta name="claude:search" content="Trang tương tác về sinh thái và các loài, nền xanh rừng thẫm, sáu thẻ: mô phỏng quần thể nhỏ ngẫu nhiên (Gillespie) kèm vòng xoáy cận huyết, mồi – kẻ săn Lotka–Volterra, nhiều mảnh sống nối bằng di cư, sóng xoắn ốc trên lưới 2 chiều. Thư viện ảnh thật của 124 động vật, thực vật, nấm và sinh vật tiền sử, mỗi loài có bộ ảnh ghi tác giả, giấy phép và bài viết chi tiết; dòng thời gian 538 triệu năm. Thẻ đố vui: nhìn ảnh, đoán loài trong bốn lựa chọn.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -56,8 +56,19 @@ h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:7
 .so b.nong{color:#ffb38c}
 .so span{color:#bcd6c6;font-size:14px}
 .so small{color:#8fb3a0;font-size:13px}
-main .luoi-chinh{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:28px;align-items:start}
-@media(max-width:860px){main .luoi-chinh{grid-template-columns:minmax(0,1fr)}}
+main .luoi-chinh,.ch .luoi-chinh{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){main .luoi-chinh,.ch .luoi-chinh{grid-template-columns:minmax(0,1fr)}}
+.ch{border-top:1px solid var(--vien)}
+.ch h2.lon{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 8px}
+.ch .moi{max-width:70ch;color:var(--ink2);margin:0 0 22px}
+.ch-so{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:0 0 20px}
+.ch-so div{border:1px solid var(--vien);border-radius:12px;padding:12px 14px;background:var(--nen-bieu-do);display:flex;flex-direction:column}
+.ch-so b{font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-variant-numeric:tabular-nums}
+.ch-so span{font-size:14px;color:var(--ink)}
+.ch-so small{font-size:13px;color:var(--ink2)}
+.ch-so .xau b{color:var(--s1)}
+.ch-so .tot b{color:var(--s2)}
+.ch .duoi{margin-top:0}
 aside{background:var(--panel);border-radius:14px;padding:18px 18px 8px}
 aside h2,section h2{font-size:18px;margin:0 0 12px;font-weight:600}
 label{display:block;font-size:14px;color:var(--ink2);margin-bottom:2px}
@@ -368,6 +379,46 @@ footer p{margin:0 0 6px;max-width:80ch}
     </details>
   </div>
 </main>
+
+<section class="band ch" aria-labelledby="ch-t">
+  <div class="wrap">
+    <h2 class="lon" id="ch-t">Cận huyết: vòng xoáy tuyệt chủng</h2>
+    <p class="moi">Quần thể nhỏ mất dần độ dị hợp: mỗi thế hệ hệ số cận huyết F tăng thêm 1/(2Nₑ) phần còn lại. Cá thể cận huyết sinh ít hơn (sức sinh × e<sup>−B·F</sup>), quần thể nhỏ đi, F lại tăng nhanh hơn (Gilpin &amp; Soulé 1986). Vài cá thể nhập cư mỗi thế hệ mang gen mới vào có thể cắt vòng xoáy. Phần này dùng N₀, K, b, d, môi trường, thảm họa, số năm và hạt giống ở trên.</p>
+    <div class="luoi-chinh">
+      <aside aria-label="Thiết lập di truyền">
+        <div class="dk"><div class="hang"><label for="chB">Số đương lượng gây chết B</label><output id="chB-ra"></output></div><input type="range" id="chB" min="0" max="12" step="0.5"></div>
+        <div class="dk"><div class="hang"><label for="chNe">Tỉ lệ Nₑ/N</label><output id="chNe-ra"></output></div><input type="range" id="chNe" min="0.05" max="1" step="0.05"></div>
+        <div class="dk"><div class="hang"><label for="chG">Độ dài một thế hệ</label><output id="chG-ra"></output></div><input type="range" id="chG" min="1" max="20" step="1"></div>
+        <div class="dk"><div class="hang"><label for="chNhap">Nhập cư mỗi thế hệ</label><output id="chNhap-ra"></output></div><input type="range" id="chNhap" min="0" max="10" step="0.5"></div>
+        <p class="ghi" style="font-size:13px;color:var(--ink2);margin:0">B = 3 gần trung vị 3,14 mà Ralls, Ballou &amp; Templeton (1988) đo ở thú nuôi nhốt; O'Grady và cộng sự (2006) ước tính khoảng 12 trên toàn vòng đời ở quần thể hoang dã. Frankham (1995): Nₑ/N trung bình khoảng 0,1. Nhập cư ở đây chỉ đổi gen, không đổi số cá thể.</p>
+      </aside>
+      <div class="cot-phai">
+        <div class="ch-so" aria-live="polite">
+          <div><b id="ch-p0">—</b><span>không cận huyết</span><small id="ch-p0-ghi">tuyệt chủng</small></div>
+          <div class="xau"><b id="ch-p1">—</b><span>cận huyết, cô lập</span><small id="ch-p1-ghi">tuyệt chủng</small></div>
+          <div><b id="ch-p2">—</b><span id="ch-p2-nhan">cận huyết + nhập cư</span><small id="ch-p2-ghi">tuyệt chủng</small></div>
+          <div><b id="ch-ng">—</b><span>ngưỡng F</span><small>từ đây sức sinh thấp hơn tốc độ chết</small></div>
+        </div>
+        <div class="duoi">
+          <section class="the" aria-labelledby="ch-t1">
+            <h2 id="ch-t1">12 quỹ đạo có cận huyết</h2>
+            <p class="ghi" id="ch-g1">&nbsp;</p>
+            <svg class="bd" id="bd5" role="img" aria-labelledby="ch-t1"></svg>
+            <div class="tip" id="tip5"></div>
+          </section>
+          <section class="the" aria-labelledby="ch-t2">
+            <h2 id="ch-t2">Hệ số cận huyết F</h2>
+            <p class="ghi" id="ch-g2">&nbsp;</p>
+            <div class="chu-giai" id="cg6"></div>
+            <svg class="bd" id="bd6" role="img" aria-labelledby="ch-t2"></svg>
+            <div class="tip" id="tip6"></div>
+          </section>
+        </div>
+        <p class="ghi" style="font-size:13px;color:var(--ink2)">Chạy trên dòng lệnh: <code id="ch-lenh"></code></p>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section class="band giai" aria-labelledby="t4">
   <div class="wrap">
