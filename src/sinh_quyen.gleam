@@ -19,6 +19,7 @@ import sinh_quyen/du_lieu/bai_viet
 import sinh_quyen/hien_thi.{danh_sach, danh_ten, nhan, ten}
 import sinh_quyen/lenh_bao_ton
 import sinh_quyen/lenh_can_huyet
+import sinh_quyen/lenh_cau_truc
 import sinh_quyen/lenh_cong_sinh
 import sinh_quyen/lenh_luoi_dong
 import sinh_quyen/lenh_ngau_nhien
@@ -93,6 +94,8 @@ pub fn chay(args: List(String)) -> String {
     ["ngau-nhien", "tro-giup"] -> lenh_ngau_nhien.huong_dan()
     ["ngau-nhien", ..tuy_chon] ->
       lenh_ngau_nhien.chay(du_lieu.tat_ca(), tuy_chon)
+    ["cau-truc", "tro-giup"] -> lenh_cau_truc.huong_dan()
+    ["cau-truc", ..tuy_chon] -> lenh_cau_truc.chay(tuy_chon)
     ["on-dinh", "tro-giup"] -> lenh_on_dinh.huong_dan()
     ["on-dinh", "ngau-nhien", "tro-giup"] -> lenh_on_dinh.huong_dan_ngau_nhien()
     ["on-dinh", "ngau-nhien", ..tuy_chon] ->
@@ -143,6 +146,7 @@ SINH THÁI
   luoi-dong [bo=<mã>] [san=<mã>:<e>]     Lotka–Volterra cho CẢ lưới thức ăn
   on-dinh [hs=<γ>] [quet]                Ổn định của lưới: phổ trị riêng, May, định luật elip
   on-dinh ngau-nhien [s=] [pm=]          Phổ trị riêng của ma trận ngẫu nhiên và elip
+  cau-truc [ho-sinh|san-moi] [ket-noi]   Cấu trúc lồng / mô-đun và ổn định (Thébault & Fontaine)
   ngau-nhien [mã] [n=] [th=] [svg=]     Quần thể nhỏ & may rủi (Gillespie), MVP, ảnh SVG
   can-huyet [mã] [B=] [ne=] [nhap=]     Cận huyết, vòng xoáy tuyệt chủng, cứu hộ di truyền
 CỘNG SINH & THỤ PHẤN

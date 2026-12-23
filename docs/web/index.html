@@ -15,7 +15,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0f3324">
-<meta name="claude:search" content="Trang tương tác về sinh thái và các loài, nền xanh rừng thẫm, sáu thẻ: mô phỏng quần thể nhỏ ngẫu nhiên (Gillespie) kèm vòng xoáy cận huyết, mồi – kẻ săn Lotka–Volterra kèm elip trị riêng, nhiều mảnh sống nối bằng di cư, sóng xoắn ốc trên lưới 2 chiều. Thư viện ảnh thật của 124 động vật, thực vật, nấm và sinh vật tiền sử, mỗi loài có bộ ảnh ghi tác giả, giấy phép và bài viết chi tiết; dòng thời gian 538 triệu năm. Thẻ đố vui: nhìn ảnh, đoán loài trong bốn lựa chọn.">
+<meta name="claude:search" content="Trang tương tác về sinh thái và các loài, nền xanh rừng thẫm, sáu thẻ: mô phỏng quần thể nhỏ ngẫu nhiên (Gillespie) kèm vòng xoáy cận huyết, mồi – kẻ săn Lotka–Volterra kèm elip trị riêng và mạng lồng / mô-đun, nhiều mảnh sống nối bằng di cư, sóng xoắn ốc trên lưới 2 chiều. Thư viện ảnh thật của 124 động vật, thực vật, nấm và sinh vật tiền sử, mỗi loài có bộ ảnh ghi tác giả, giấy phép và bài viết chi tiết; dòng thời gian 538 triệu năm. Thẻ đố vui: nhìn ảnh, đoán loài trong bốn lựa chọn.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -69,7 +69,12 @@ main .luoi-chinh,.ch .luoi-chinh{display:grid;grid-template-columns:minmax(0,330
 .ch-so .xau b{color:var(--s1)}
 .ch-so .tot b{color:var(--s2)}
 .ch .duoi{margin-top:0}
-.od .nut{margin-bottom:14px}
+.od .nut,.ct .nut{margin-bottom:14px}
+.ct rect.o{fill:var(--vien)}
+.ct rect.o.co{fill:var(--s1)}
+.ct rect.o.co.chet{fill:var(--xam);fill-opacity:.45}
+.ct circle.loai{fill:var(--s2)}
+.ct circle.loai.chet{fill:none;stroke:var(--xam);stroke-width:1.2}
 .od circle.tr{fill:var(--s1);fill-opacity:.85;stroke:var(--nen-bieu-do);stroke-width:1}
 .od circle.tr.chon{stroke:var(--ink);stroke-width:2;r:5.5}
 .od .elip{fill:var(--s2);fill-opacity:.08;stroke:var(--s2);stroke-width:1.5;stroke-dasharray:5 4}
@@ -555,6 +560,53 @@ footer p{margin:0 0 6px;max-width:80ch}
   </div>
 </section>
 
+<section class="band ch ct" aria-labelledby="ct-t">
+  <div class="wrap">
+    <h2 class="lon" id="ct-t">Ai nối với ai: mạng lồng hay mạng mô-đun</h2>
+    <p class="moi">Cùng 15 loài cây, 15 loài động vật và 34 liên kết, chỉ đổi cách sắp liên kết. Mạng <b>lồng</b>: loài chuyên hóa dùng tập con đối tác của loài đa năng (độ lồng NODF cao). Mạng <b>mô-đun</b>: liên kết dồn trong vài khối (độ mô-đun Q cao). Thébault &amp; Fontaine (2010) thấy mạng hỗ sinh ổn định hơn khi lồng và kết nối nhiều, còn lưới săn mồi ổn định hơn khi chia khối và kết nối ít. Mỗi mạng ở đây chạy Lotka–Volterra với phản ứng Holling II rồi giải điểm cân bằng.</p>
+    <div class="luoi-chinh">
+      <aside aria-label="Thiết lập cấu trúc mạng">
+        <div class="nut" id="ct-tt">
+          <button type="button" data-tt="ho-sinh">🌸 Hỗ sinh</button>
+          <button type="button" data-tt="san-moi">🐛 Săn mồi</button>
+        </div>
+        <div class="nut" id="ct-truc">
+          <button type="button" data-truc="long">Lồng</button>
+          <button type="button" data-truc="mo-dun">Mô-đun</button>
+        </div>
+        <div class="dk"><div class="hang"><label for="ctT">Độ cấu trúc t</label><output id="ctT-ra"></output></div><input type="range" id="ctT" min="0" max="1" step="0.25"></div>
+        <div class="dk"><div class="hang"><label for="ctKhoi">Số mô-đun</label><output id="ctKhoi-ra"></output></div><input type="range" id="ctKhoi" min="2" max="6" step="1"></div>
+        <div class="dk"><div class="hang"><label for="ctHat">Hạt giống</label></div><input type="number" id="ctHat" min="1" step="1" style="width:8em"></div>
+        <p class="ghi" style="font-size:13px;color:var(--ink2);margin:0">t = 0: ngẫu nhiên; t = 1: cấu trúc hoàn hảo nhất có thể với 34 liên kết. Hỗ sinh: phần lớn loài cần đối tác mới tăng được (r trung bình −0,1). Săn mồi: cây tăng tự do, động vật chết nếu không ăn. Tham số giả định, chọn trước khi xem kết quả.</p>
+      </aside>
+      <div class="cot-phai">
+        <div class="ch-so" aria-live="polite">
+          <div><b id="ct-nodf">—</b><span>độ lồng NODF</span><small>0–100, mạng này</small></div>
+          <div><b id="ct-q">—</b><span>độ mô-đun Q</span><small id="ct-q-ghi">Barber 2007, phân hoạch đã cài</small></div>
+          <div><b id="ct-ben">—</b><span>loài còn sống</span><small id="ct-ben-ghi">&nbsp;</small></div>
+          <div><b id="ct-dh">—</b><span>độ đàn hồi −Re λ₁</span><small id="ct-dh-ghi">&nbsp;</small></div>
+        </div>
+        <div class="duoi">
+          <section class="the" aria-labelledby="ct-t1">
+            <h2 id="ct-t1">Ma trận tương tác</h2>
+            <p class="ghi" id="ct-g1">&nbsp;</p>
+            <svg class="bd" id="bd-ct" role="img" aria-labelledby="ct-t1"></svg>
+            <div class="tip" id="tip-ct"></div>
+          </section>
+          <section class="the" aria-labelledby="ct-t2">
+            <h2 id="ct-t2">Độ bền theo độ cấu trúc</h2>
+            <p class="ghi" id="ct-g2">&nbsp;</p>
+            <div class="chu-giai" id="ct-cg"></div>
+            <svg class="bd" id="bd-ct2" role="img" aria-labelledby="ct-t2"></svg>
+            <div class="tip" id="tip-ct2"></div>
+          </section>
+        </div>
+        <p class="ghi" style="font-size:13px;color:var(--ink2)">Trang gọi thẳng <code>cau_truc.gleam</code> đã biên dịch; đường quét là trung bình 8 mạng mỗi điểm, cùng hạt với lệnh: <code id="ct-lenh"></code></p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="band giai" aria-labelledby="mt5">
   <div class="wrap">
     <h2 id="mt5" style="font-size:24px;margin:0 0 18px">Vì sao chu kỳ sống mãi lại không sống mãi</h2>
@@ -848,6 +900,7 @@ footer p{margin:0 0 6px;max-width:80ch}
 <script type="module" src="app.js"></script>
 <script type="module" src="moi_san.js"></script>
 <script type="module" src="on_dinh.js"></script>
+<script type="module" src="cau_truc.js"></script>
 <script type="module" src="manh.js"></script>
 <script type="module" src="luoi.js"></script>
 <script type="module" src="loai.js"></script>

@@ -10,6 +10,7 @@ import sinh_quyen
 import sinh_quyen/bao_ton
 import sinh_quyen/bieu_do as bd
 import sinh_quyen/can_huyet as chy
+import sinh_quyen/cau_truc as ct
 import sinh_quyen/cong_sinh as cs
 import sinh_quyen/dia_chat
 import sinh_quyen/do_vui
@@ -2233,5 +2234,87 @@ pub fn on_dinh_ngau_nhien_cli_test() {
   assert string.contains(
     sinh_quyen.chay(["on-dinh", "ngau-nhien", "tro-giup"]),
     "Hessenberg",
+  )
+}
+
+pub fn cau_truc_tao_mang_test() {
+  let h = ngau_so.tao(3)
+  let deu_co_doi_tac = fn(m: ct.Mang) {
+    list.all(m.o, fn(hang) { list.any(hang, fn(x) { x }) })
+    && list.all(list.transpose(m.o), fn(cot) { list.any(cot, fn(x) { x }) })
+  }
+  let ngau = ct.tao_mang(15, 15, 34, 3, ct.Long, 0.0, h)
+  let long = ct.tao_mang(15, 15, 34, 3, ct.Long, 1.0, h)
+  let mo_dun = ct.tao_mang(15, 15, 34, 3, ct.MoDun, 1.0, h)
+  assert ct.so_lien_ket(ngau) == 34
+  assert ct.so_lien_ket(long) == 34
+  assert ct.so_lien_ket(mo_dun) == 34
+  assert deu_co_doi_tac(ngau)
+  assert deu_co_doi_tac(long)
+  assert deu_co_doi_tac(mo_dun)
+  assert ct.nodf(long) >. ct.nodf(ngau) +. 20.0
+  assert ct.do_mo_dun(mo_dun) >. 0.6
+  assert ct.do_mo_dun(ngau) <. 0.2
+}
+
+pub fn cau_truc_do_mo_dun_test() {
+  // Hai khối đầy đủ trên đường chéo: Q = 1 − 1/k = 0,5.
+  let m =
+    ct.Mang(4, 4, 2, [
+      [True, True, False, False],
+      [True, True, False, False],
+      [False, False, True, True],
+      [False, False, True, True],
+    ])
+  assert gan_tuyet_doi(ct.do_mo_dun(m), 0.5, 1.0e-12)
+  // Đầy đủ mọi ô: không có cấu trúc khối, Q = 0.
+  let day = ct.Mang(4, 4, 2, list.repeat(list.repeat(True, 4), 4))
+  assert gan_tuyet_doi(ct.do_mo_dun(day), 0.0, 1.0e-12)
+}
+
+pub fn cau_truc_dong_luc_test() {
+  // Không liên kết: loài r > 0 sống ở r/c, đàn hồi đúng bằng r; loài r < 0 chết.
+  let p = ct.mac_dinh(ct.HoSinh)
+  let cd = ct.CongDong(ct.HoSinh, p, [[0.0]], [[0.0]], [0.2, -0.1])
+  let kq = ct.chay(cd, 200.0)
+  assert kq.so_song == 1
+  let assert Ok(dh) = kq.dan_hoi
+  assert gan_tuyet_doi(dh, 0.2, 1.0e-6)
+  // Một cây, một động vật ăn nó: cùng tồn tại ở cân bằng ổn định.
+  let ps = ct.mac_dinh(ct.SanMoi)
+  let cd2 = ct.CongDong(ct.SanMoi, ps, [[1.0]], [[1.0]], [1.0, -0.2])
+  let kq2 = ct.chay(cd2, 400.0)
+  assert kq2.so_song == 2
+  let assert Ok(dh2) = kq2.dan_hoi
+  assert dh2 >. 0.0
+}
+
+pub fn cau_truc_long_giup_ho_sinh_test() {
+  let tn = ct.ThiNghiem(..ct.thi_nghiem_mac_dinh(), lap: 4)
+  let p = ct.mac_dinh(ct.HoSinh)
+  let h = ngau_so.tao(1)
+  let d0 = ct.diem(tn, ct.HoSinh, p, ct.Long, 0.0, h)
+  let d1 = ct.diem(tn, ct.HoSinh, p, ct.Long, 1.0, h)
+  assert d1.ben >. d0.ben +. 0.1
+  let ps = ct.mac_dinh(ct.SanMoi)
+  let s0 = ct.diem(tn, ct.SanMoi, ps, ct.Long, 0.0, h)
+  let s1 = ct.diem(tn, ct.SanMoi, ps, ct.Long, 1.0, h)
+  assert s1.ben <. s0.ben -. 0.2
+}
+
+pub fn cau_truc_cli_test() {
+  let ra =
+    sinh_quyen.chay([
+      "cau-truc", "san-moi", "lap=2", "cay=6", "con=6", "c=0.4", "nam=100",
+    ])
+  assert string.contains(ra, "CẤU TRÚC MẠNG VÀ ỔN ĐỊNH · 6 cây × 6 động vật")
+  assert string.contains(ra, "SĂN MỒI")
+  assert !string.contains(ra, "HỖ SINH (+/+)")
+  assert string.contains(ra, "Trục mô-đun")
+  assert string.contains(sinh_quyen.chay(["cau-truc", "c=0.05"]), "❌")
+  assert string.contains(sinh_quyen.chay(["cau-truc", "x"]), "❌")
+  assert string.contains(
+    sinh_quyen.chay(["cau-truc", "tro-giup"]),
+    "Thébault & Fontaine",
   )
 }

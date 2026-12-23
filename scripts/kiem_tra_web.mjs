@@ -61,3 +61,8 @@ const kp = odl.tinh_pho(new odl.PhoNgauNhien(50, 0.2, 0.5, 1, 1, 11));
 const l1 = kp.pho.toArray()[0][0];
 if (Math.abs(l1 - 3.7395) > 1e-4 || kp.so_duong !== 13) throw new Error(`Phổ: mong đợi λ₁ = 3.7395 và 13, được ${l1} và ${kp.so_duong}`);
 console.log(`Trang web, phổ trị riêng: λ₁ = ${l1.toFixed(4)}, ${kp.so_duong}/50 có Re > 0, khớp dòng lệnh`);
+// Cấu trúc mạng: như `cau-truc ho-sinh` (trục lồng, t = 1: độ bền 99.2%).
+import * as cst from "../docs/web/js/sinh_quyen/sinh_quyen/cau_truc.mjs";
+const dct = cst.diem(cst.thi_nghiem_mac_dinh(), new cst.HoSinh(), cst.mac_dinh(new cst.HoSinh()), new cst.Long(), 1, ns.tach(ns.tao(1), 1));
+if (Math.abs(dct.ben - 0.9917) > 1e-3) throw new Error(`Cấu trúc: mong đợi độ bền 99.2%, được ${dct.ben}`);
+console.log(`Trang web, cấu trúc mạng: hỗ sinh lồng hoàn hảo giữ ${(dct.ben * 100).toFixed(1)}% loài, khớp dòng lệnh`);

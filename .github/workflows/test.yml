@@ -53,6 +53,7 @@ jobs:
           gleam run -- on-dinh | grep "σ√(SC) − d = 0.5412 → dự đoán KHÔNG ổn định"
           gleam run -- on-dinh | grep "61 trị riêng: 21 thực, 20 cặp phức liên hợp"
           gleam run -- on-dinh ngau-nhien pm=1 | grep "λ₁ = 3.7395  → ❌ không ổn định"
+          gleam run -- cau-truc ho-sinh | grep "cấu trúc lồng làm độ bền TĂNG 30 điểm %"
           gleam run -- ngau-nhien vuon-cao-vit n=20 th=0.05 | grep "228/500 lần = 45.6%"
           gleam run -- ngau-nhien n=10 | grep "Thời gian trung bình tới tuyệt chủng"
           gleam run -- can-huyet n=50 nam=200 nhap=2 lan=300 | grep "Cận huyết + 2 nhập cư/thế hệ        46%"

@@ -189,6 +189,7 @@ gleam test
 | | `luoi-dong [bo=<mã>] [san=<mã>:<e>] [h=<số>] [xn=<số>] [c=<số>] [ag] [hs=<γ>] [hsh=<h>]` | Lotka–Volterra cho cả lưới thức ăn (xem bên dưới) |
 | | `on-dinh [tùy chọn luoi-dong] [quet] [svg=<tệp>]` | Ổn định của lưới: điểm cân bằng, phổ trị riêng đầy đủ, May, định luật elip |
 | | `on-dinh ngau-nhien [s=] [c=] [sigma=] [pm=] [d=] [hat=]` | Phổ trị riêng của một ma trận cộng đồng ngẫu nhiên, so với elip |
+| | `cau-truc [ho-sinh\|san-moi] [c=] [khoi=] [lap=] [ket-noi] [svg=]` | Cấu trúc lồng / mô-đun và ổn định của mạng hỗ sinh và lưới săn mồi |
 | | `ngau-nhien [mã] [n=] [k=] [b=] [d=] [mt=] [th=] [thm=] [svg=<tệp>]` | Quần thể nhỏ & may rủi (Gillespie), quần thể tối thiểu (MVP) |
 | | `can-huyet [mã] [B=] [ne=] [g=] [nhap=] [n=] …` | Cận huyết, vòng xoáy tuyệt chủng, cứu hộ di truyền |
 | Tiền sử | `dong-thoi-gian` | 538 triệu năm sự sống, 5 lần đại tuyệt chủng, "đồng hồ 24 giờ" |
@@ -1319,6 +1320,80 @@ Trên trang web, thẻ **Mồi – kẻ săn** có phần "elip trị riêng": k
 tỉ lệ hỗ sinh, d và xem trị riêng (tính bằng chính `ma_tran.pho` đã biên
 dịch) di chuyển so với elip và đường Re λ = 0.
 
+## 🕸 Cấu trúc mạng và ổn định (`cau-truc`)
+
+Thébault & Fontaine (2010, *Science* 329: 853) thấy kiến trúc giữ cho cộng
+đồng ổn định **ngược nhau** ở hai loại mạng: mạng hỗ sinh (thụ phấn, phát tán
+hạt) ổn định hơn khi **lồng** và kết nối nhiều, còn lưới săn mồi ổn định hơn
+khi **chia khối** và kết nối ít. `cau-truc` dựng lại thí nghiệm đó, có kiểm
+soát:
+
+1. **Mạng hai phía** 15 cây × 15 động vật, luôn đúng 34 liên kết (C = 0,15),
+   mỗi loài ít nhất một đối tác. Một tham số t ∈ [0, 1] kéo mạng từ ngẫu
+   nhiên (t = 0) tới cấu trúc hoàn hảo nhất có thể (t = 1) theo một trong hai
+   trục. Mỗi ô (i, j) có khóa t·d + (1 − t)·u, với d là "khoảng cách" tới cấu
+   trúc lý tưởng, u ngẫu nhiên; chọn 34 ô có khóa nhỏ nhất.
+   - **Lồng:** d nhỏ ở góc của các loài đa năng. Đo bằng NODF
+     (Almeida-Neto và cộng sự 2008, dùng lại `cong_sinh.nodf`).
+   - **Mô-đun:** d = 0 trong cùng khối, 1 giữa các khối (3 khối). Đo bằng độ
+     mô-đun Q của Barber (2007) cho mạng hai phía với phân hoạch đã cài:
+     ngẫu nhiên ≈ 0, tách khối hoàn toàn → 1 − 1/k.
+2. **Động lực học** Lotka–Volterra, Holling II, tích phân RK4 300 năm rồi giải
+   Newton tới cân bằng (loài đang chết dần bị loại, loài đã mất phải không
+   xâm nhập lại được).
+   - Hỗ sinh: dxᵢ/dt = xᵢ(rᵢ − xᵢ + Bᵢ/(1 + h·Bᵢ)), Bᵢ = Σⱼ aᵢⱼxⱼ;
+     r ~ Đều(−0,4; 0,2) nên phần lớn loài cần đối tác mới tăng được.
+   - Săn mồi: cây mất Σⱼ aᵢⱼAⱼ/(1 + h·Σₖ aₖⱼPₖ), động vật được 0,5 lần lượng
+     ăn, chết 0,1–0,4/năm nếu không ăn.
+3. **Đo** độ bền (tỉ lệ loài còn sống) và độ đàn hồi (−Re λ₁ tại cân bằng,
+   phổ QR). Mạng thứ i của mọi điểm dùng **chung** bộ tham số loài: giữa các
+   điểm chỉ cấu trúc khác.
+
+Tham số chọn trước khi xem kết quả, theo một tiêu chí: mạng ngẫu nhiên giữ
+khoảng 70–75% loài (không quá dễ, không quá khó). Kết quả với 20 mạng mỗi
+điểm (`cau-truc ket-noi lap=20`, ± là sai số chuẩn):
+
+| Độ bền | t = 0 | 0,25 | 0,5 | 0,75 | 1 |
+|---|---|---|---|---|---|
+| Hỗ sinh, lồng | 67,8 ± 3,3% | 69,5% | 81,0% | 94,0% | **98,5 ± 0,7%** |
+| Hỗ sinh, mô-đun | 67,8% | 66,0% | 64,2% | 61,7% | 57,2 ± 3,7% |
+| Săn mồi, lồng | 76,2 ± 1,4% | 65,8% | 54,5% | 42,2% | **27,5 ± 1,7%** |
+| Săn mồi, mô-đun | 76,2% | 74,0% | 74,0% | 74,0% | 76,3 ± 1,1% |
+
+| Độ bền theo độ kết nối C (mạng ngẫu nhiên) | 0,15 | 0,2 | 0,3 | 0,4 |
+|---|---|---|---|---|
+| Hỗ sinh | 67,8% | 93,2% | 99,8% | 100% |
+| Săn mồi | 76,2% | 71,7% | 64,5% | 56,0% |
+
+- **Khớp:** mạng hỗ sinh bền hơn khi lồng (+31 điểm %) và khi kết nối nhiều;
+  lưới săn mồi bền hơn khi kết nối ít, và cấu trúc lồng hại nó rất nặng
+  (−49 điểm %). Hỗ sinh: loài chuyên hóa bám vào lõi các loài đa năng nuôi lẫn
+  nhau, lõi này hiếm khi sụp. Săn mồi: mạng lồng dồn mọi kẻ ăn vào vài cây đa
+  năng, cây bị ăn kiệt rồi kéo theo các loài chuyên hóa.
+- **Không khớp:**
+  - Ở lưới săn mồi, mô-đun **không** làm tăng độ bền: 76,2% → 76,3%, nằm trong
+    nhiễu (với 30 mạng: 75,9% → 76,1%).
+  - Độ đàn hồi của lưới săn mồi lại **giảm** theo mô-đun (0,015 → 0,009/năm),
+    trong khi Thébault & Fontaine thấy nó tăng. Các khối gần như tách rời nên
+    nhiễu trong một khối lan sang khối khác rất chậm, và chế độ hồi phục chậm
+    nhất càng chậm. Lợi ích của mô-đun mà họ thấy có thể cần những thứ mô hình
+    này không có: phân bố độ mạnh tương tác khác, cạnh tranh giữa cây, hoặc
+    mạng lớn hơn.
+- **Cảnh báo:** đổi cấu trúc cũng đổi phân bố bậc (mạng lồng có vài loài rất
+  đa năng), nên "lồng" ở đây gồm cả hiệu ứng của sự không đồng đều về bậc.
+
+<p align="center"><img src="docs/hinh/cau-truc.svg" width="760" alt="Bốn biểu đồ theo độ cấu trúc t từ 0 tới 1: độ bền của mạng hỗ sinh tăng từ 69% lên 99% theo trục lồng nhưng giảm xuống 52% theo trục mô-đun; độ đàn hồi hỗ sinh tăng theo trục lồng; độ bền lưới săn mồi giảm từ 77% xuống 26% theo trục lồng và gần như không đổi theo trục mô-đun; độ đàn hồi săn mồi dao động, thấp nhất ở mô-đun hoàn hảo"></p>
+
+```bash
+gleam run -- cau-truc                      # cả hai loại, khoảng 30 giây
+gleam run -- cau-truc ho-sinh ket-noi      # thêm quét độ kết nối
+gleam run -- cau-truc svg=docs/hinh/cau-truc.svg
+```
+
+Trên trang web, thẻ **Mồi – kẻ săn** có phần "Ai nối với ai": chọn loại tương
+tác, trục và t để xem ma trận của một mạng mẫu (loài chết hiện rỗng), cùng
+đường quét độ bền tính dần ngay trong trình duyệt, khớp từng số với lệnh CLI.
+
 ## Các khái niệm khoa học được mô hình hóa
 
 **Phân loại & tiến hóa**
@@ -1401,7 +1476,7 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [x] Lotka–Volterra nhiều loài (ma trận tương tác cho cả lưới thức ăn)
 - [x] Tìm điểm cân bằng của GLV (Newton, cân bằng biên) và xét ổn định qua trị riêng ma trận Jacobi
 - [x] Phổ trị riêng đầy đủ (QR) để vẽ elip trị riêng, không chỉ trị riêng phải nhất
-- [ ] Ổn định theo cấu trúc mô-đun và lồng (Thébault & Fontaine 2010): mạng hỗ sinh lồng, lưới săn mồi mô-đun
+- [x] Ổn định theo cấu trúc mô-đun và lồng (Thébault & Fontaine 2010): mạng hỗ sinh lồng, lưới săn mồi mô-đun
 - [x] Phản ứng chức năng Holling loại II (kẻ săn "no" khi mồi nhiều), nghịch lý làm giàu, biểu đồ rẽ nhánh
 - [x] Phản ứng Holling loại III (chữ S, nơi trú ẩn, chuyển mồi), tiêu chí ổn định tổng quát qua độ đàn hồi η
 - [x] Phản ứng phụ thuộc kẻ săn Beddington–DeAngelis: cân bằng bằng chia đôi, ổn định qua ma trận Jacobi, K_c bằng chia đôi
@@ -1452,6 +1527,8 @@ src/
     ma_tran.gleam               Đại số tuyến tính: khử Gauss, exp(J·T), Hessenberg + QR (phổ đầy đủ)
     on_dinh_luoi.gleam          Cân bằng Newton, Jacobi, May, định luật elip, xáo trộn
     lenh_on_dinh.gleam          Lệnh CLI on-dinh
+    cau_truc.gleam              Mạng lồng / mô-đun, NODF, Q (Barber), Lotka–Volterra Holling II, độ bền, đàn hồi
+    lenh_cau_truc.gleam         Lệnh CLI cau-truc
     ngau_so.gleam               Số giả ngẫu nhiên có hạt giống (Park–Miller), Box–Muller
     gillespie.gleam             Chuỗi sinh – tử: Gillespie, thảm họa, thời gian tuyệt chủng chính xác
     can_huyet.gleam             Cận huyết F, suy thoái sức sinh, nhập cư (mô hình đảo của Wright)
@@ -1479,10 +1556,10 @@ src/
     cong_sinh.gleam             Phân loại quan hệ, tuyệt chủng đồng hành, mạng thụ phấn, NODF
     ho_sinh.gleam               Mô hình hai loài hỗ sinh: RK4, cân bằng, ngưỡng Allee
     lenh_cong_sinh.gleam        Lệnh CLI cong-sinh, thu-phan, ho-sinh
-test/sinh_quyen_test.gleam      162 test (gleeunit)
+test/sinh_quyen_test.gleam      167 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 docs/hinh/                      Ảnh SVG / PNG do chính chương trình vẽ
-docs/web/                       Trang tương tác: index.html, app.js, moi_san.js, on_dinh.js, manh.js, luoi.js, loai.js, do_vui.js, tabs.js, sw.js, js/ (mã Gleam đã biên dịch)
+docs/web/                       Trang tương tác: index.html, app.js, moi_san.js, on_dinh.js, cau_truc.js, manh.js, luoi.js, loai.js, do_vui.js, tabs.js, sw.js, js/ (mã Gleam đã biên dịch)
 docs/anh/                       Ảnh thật của các loài + nguon.json (tác giả, giấy phép, trang gốc)
 docs/bai/                       Bài viết chi tiết từng loài (JSON, theo nhóm)
 docs/loai/                      Một trang Markdown cho mỗi loài (sinh bởi scripts/tao_trang_loai.mjs)
