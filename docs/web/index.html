@@ -198,6 +198,18 @@ svg.bd text{fill:var(--ink2);font-size:12px;font-family:inherit}
 .tg-chu{display:flex;gap:16px;font-size:12px;color:var(--ink2);margin:8px 2px 0}
 .cung-thoi{margin-top:18px;padding:16px 18px;border:1px solid var(--vien);border-radius:12px}
 .cung-thoi h3{margin:0 0 10px;font-size:17px}
+.pu circle.pu-cham{fill:var(--s2);fill-opacity:.55;stroke:var(--nen-bieu-do);stroke-width:1}
+.pu path.pu-mo{stroke-width:1.5;opacity:.45}
+.pu path.duong{pointer-events:none}
+.pu path.pu-noi{stroke-width:3}
+.pu tr.pu-hang{cursor:pointer}
+.pu tr.pu-hang.chon td{background:var(--luoi)}
+.pu tr.pu-hang:focus-visible{outline:2px solid var(--s0);outline-offset:-2px}
+.pu #pu-bang table{min-width:760px}
+.pu #pu-bang td:first-child{white-space:nowrap}
+.pu i.pu-o{display:inline-block;width:18px;border-top:3px solid;vertical-align:middle;margin-right:8px}
+.pu #pu-nhom .nut{margin-bottom:10px}
+.pu #pu-nhom .nut button{flex:1 1 auto}
 .ct-chon{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ct-chon select{width:auto;max-width:100%}
 #ct-kq{margin:12px 0 0;font-size:16px}
@@ -607,6 +619,38 @@ footer p{margin:0 0 6px;max-width:80ch}
   </div>
 </section>
 
+<section class="band ch pu" aria-labelledby="pu-t">
+  <div class="wrap">
+    <h2 class="lon" id="pu-t">Đường cong ăn mồi đo từ thí nghiệm thật</h2>
+    <p class="moi">Các phần trên giả định sẵn phản ứng Holling. Phần này đi ngược lại: lấy số liệu thí nghiệm cho ăn đã công bố (một kẻ săn, N₀ con mồi, đếm số bị ăn sau T giờ, mồi không được thay) rồi hỏi dữ liệu ủng hộ đường cong nào. Bốn mô hình đều tính chuyện mồi cạn dần (phương trình kẻ săn ngẫu nhiên Rogers, giải bằng hàm Lambert W), được khớp bằng hợp lý cực đại nhị thức và xếp hạng bằng AICc.</p>
+    <div class="luoi-chinh">
+      <aside aria-label="Chọn bộ dữ liệu">
+        <div id="pu-nhom"></div>
+        <p class="ghi" style="font-size:13px;color:var(--ink2);margin:0">Gammarus: tôm nước ngọt bản địa và xâm hại ở Ireland ăn ấu trùng ruồi đen, 40 giờ (Paterson và cộng sự 2014). Bythotrephes: bọ nước ăn con mồi ba cỡ, 12 giờ (Barrios-O'Neill). Số liệu lấy nguyên từ gói R <code>frair</code> (Pritchard và cộng sự 2017).</p>
+        <p class="ghi" style="font-size:13px;color:var(--ink2)">Loại I: Nₑ = N₀(1 − e<sup>−aT</sup>). Loại II: Nₑ = N₀(1 − e<sup>a(Nₑh − T)</sup>). Loại III: như loại II với a = b·N₀. Lũy thừa: a = b·N₀<sup>q</sup>. ΔAICc ≤ 2: vẫn được ủng hộ; khi đó chọn mô hình ít tham số hơn.</p>
+      </aside>
+      <div class="cot-phai">
+        <div class="ch-so" aria-live="polite">
+          <div><b id="pu-tot">—</b><span>AICc thấp nhất</span><small id="pu-tot-ghi">&nbsp;</small></div>
+          <div><b id="pu-chon">—</b><span>chọn theo tiết kiệm</span><small id="pu-chon-ghi">&nbsp;</small></div>
+          <div><b id="pu-h">—</b><span>thời gian xử lý h</span><small id="pu-h-ghi">&nbsp;</small></div>
+          <div><b id="pu-toi-da">—</b><span>ăn tối đa T/h</span><small>trần khi mồi vô hạn</small></div>
+        </div>
+        <section class="the" aria-labelledby="pu-t1">
+          <h2 id="pu-t1">Số mồi bị ăn theo mật độ</h2>
+          <p class="ghi" id="pu-g">&nbsp;</p>
+          <svg class="bd" id="bd-pu" role="img" aria-labelledby="pu-t1 pu-g"></svg>
+          <div class="tip" id="tip-pu"></div>
+          <p class="ghi" style="font-size:13px;color:var(--ink2);margin:6px 0 0">Chấm: các lần thí nghiệm (to hơn khi nhiều lần trùng nhau) · gạch đen: trung bình · nét chấm xám: ăn hết. Bấm một dòng của bảng để làm nổi đường cong của mô hình đó.</p>
+        </section>
+        <div class="scroll" id="pu-bang" style="margin-top:14px"></div>
+        <p class="ghi" id="pu-jul" style="margin-top:12px"></p>
+        <p class="ghi" style="font-size:13px;color:var(--ink2)"><span id="pu-nguon"></span> Trang gọi thẳng <code>phan_ung.gleam</code> đã biên dịch, cùng kết quả với lệnh: <code id="pu-lenh"></code></p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="band giai" aria-labelledby="mt5">
   <div class="wrap">
     <h2 id="mt5" style="font-size:24px;margin:0 0 18px">Vì sao chu kỳ sống mãi lại không sống mãi</h2>
@@ -901,6 +945,7 @@ footer p{margin:0 0 6px;max-width:80ch}
 <script type="module" src="moi_san.js"></script>
 <script type="module" src="on_dinh.js"></script>
 <script type="module" src="cau_truc.js"></script>
+<script type="module" src="phan_ung.js"></script>
 <script type="module" src="manh.js"></script>
 <script type="module" src="luoi.js"></script>
 <script type="module" src="loai.js"></script>

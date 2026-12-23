@@ -17,6 +17,7 @@ import sinh_quyen/do_vui
 import sinh_quyen/du_lieu
 import sinh_quyen/du_lieu/anh
 import sinh_quyen/du_lieu/bai_viet
+import sinh_quyen/du_lieu/cho_an
 import sinh_quyen/gillespie as gil
 import sinh_quyen/gillespie_san_moi as gsm
 import sinh_quyen/hien_thi
@@ -34,6 +35,7 @@ import sinh_quyen/ngau_so
 import sinh_quyen/nguon_hut as nh
 import sinh_quyen/on_dinh_luoi as od
 import sinh_quyen/phan_loai
+import sinh_quyen/phan_ung as pu
 import sinh_quyen/quan_the.{ThamSo}
 
 pub fn main() -> Nil {
@@ -2317,4 +2319,144 @@ pub fn cau_truc_cli_test() {
     sinh_quyen.chay(["cau-truc", "tro-giup"]),
     "Thébault & Fontaine",
   )
+}
+
+// ── Ước lượng phản ứng chức năng ─────────────────────────────────────
+
+pub fn lambert_w_test() {
+  // W(1) = Ω, hằng số omega.
+  assert gan(pu.lambert_w_mu(0.0), 0.5671432904097838, 1.0e-12)
+  // W(e) = 1; W(e^(1 + e)) = e.
+  assert gan(pu.lambert_w_mu(1.0), 1.0, 1.0e-12)
+  assert gan(
+    pu.lambert_w_mu(1.0 +. 2.718281828459045),
+    2.718281828459045,
+    1.0e-12,
+  )
+  // L rất lớn: w + ln w = L, không tràn số.
+  let w = pu.lambert_w_mu(800.0)
+  assert gan(w +. mt.ln(w), 800.0, 1.0e-12)
+}
+
+pub fn rogers_nghiem_an_test() {
+  // Nₑ phải thỏa Nₑ = N₀(1 − exp(a(Nₑh − T))).
+  list.each(
+    [#(0.06, 3.4, 30.0, 40.0), #(0.3, 1.3, 16.0, 12.0), #(2.0, 0.1, 5.0, 1.0)],
+    fn(c) {
+      let #(a, h, n0, t) = c
+      let ne = pu.rogers(a, h, n0, t)
+      let e = float.exponential(a *. { ne *. h -. t })
+      assert gan(ne, n0 *. { 1.0 -. e }, 1.0e-10)
+      assert ne >. 0.0
+      assert ne <. n0
+    },
+  )
+  // h → 0: về loại I có cạn mồi.
+  assert gan(
+    pu.rogers(0.1, 0.0, 10.0, 5.0),
+    10.0 *. { 1.0 -. float.exponential(-0.5) },
+    1.0e-12,
+  )
+}
+
+pub fn nelder_mead_rosenbrock_test() {
+  let f = fn(x) {
+    let assert [a, b] = x
+    { 1.0 -. a } *. { 1.0 -. a } +. 100.0 *. { b -. a *. a } *. { b -. a *. a }
+  }
+  let #(x, v) = pu.nelder_mead(f, [-1.2, 1.0], 0.5, 5000, 1.0e-16)
+  let assert [a, b] = x
+  assert float.absolute_value(a -. 1.0) <. 1.0e-3
+  assert float.absolute_value(b -. 1.0) <. 2.0e-3
+  assert v <. 1.0e-8
+}
+
+pub fn nll_nhi_thuc_test() {
+  // Loại I với aT = ln 2 → p = ½. (4 con, ăn 2): −ln(6/16).
+  let la = mt.ln(mt.ln(2.0))
+  assert gan(
+    pu.nll(pu.LoaiI, [la], [#(4, 2)], 1.0),
+    0.0 -. mt.ln(6.0 /. 16.0),
+    1.0e-12,
+  )
+  // 0 hoặc 1 con mồi: hệ số tổ hợp = 1 (bẫy int.range đếm ngược).
+  assert gan(
+    pu.nll(pu.LoaiI, [la], [#(1, 1), #(1, 0)], 1.0),
+    2.0 *. mt.ln(2.0),
+    1.0e-12,
+  )
+}
+
+pub fn phan_ung_khop_gammarus_test() {
+  // Đối chiếu scipy (Nelder–Mead + lambertw) trên cùng dữ liệu frair:
+  // G. d. celticus, loại II: a = 0.05907, h = 5.612, −ln L = 249.064;
+  // khoảng tin cậy Wald a [0.0443; 0.0787], h [4.84; 6.50].
+  let assert [_, celticus] = cho_an.gammarus().nhom
+  let k = pu.khop(pu.LoaiII, celticus.thi_nghiem, 40.0)
+  let assert [a, h] = pu.tham_so(k)
+  assert gan(a.gia_tri, 0.05907, 1.0e-3)
+  assert gan(h.gia_tri, 5.612, 1.0e-3)
+  assert gan(k.nll, 249.064, 1.0e-5)
+  let assert Ok(d) = a.duoi
+  let assert Ok(tr) = h.tren
+  assert gan(d, 0.04433, 2.0e-3)
+  assert gan(tr, 6.5023, 2.0e-3)
+  // Xếp hạng AICc: loại II tốt nhất, loại I tệ nhất.
+  let xh = pu.so_sanh(celticus.thi_nghiem, 40.0)
+  let assert [dau, _, _, cuoi] = xh
+  assert dau.khop.mo_hinh == pu.LoaiII
+  assert cuoi.khop.mo_hinh == pu.LoaiI
+  assert gan(dau.khop.aicc, 502.24, 1.0e-4)
+  assert gan(list.fold(xh, 0.0, fn(s, x) { s +. x.trong_so }), 1.0, 1.0e-12)
+}
+
+pub fn phan_ung_bythotrephes_loai_iii_test() {
+  // Mồi nhỏ: loại III thắng (scipy: AICc 84.50, b = 0.02835, h = 1.089);
+  // loại II suy biến về loại I (−ln L bằng nhau).
+  let assert [nho, ..] = cho_an.bythotrephes().nhom
+  let xh = pu.so_sanh(nho.thi_nghiem, 12.0)
+  let assert [dau, ..] = xh
+  assert dau.khop.mo_hinh == pu.LoaiIII
+  assert gan(dau.khop.aicc, 84.5, 1.0e-4)
+  let assert [b, h] = pu.tham_so(dau.khop)
+  assert gan(b.gia_tri, 0.02835, 2.0e-3)
+  assert gan(h.gia_tri, 1.089, 2.0e-3)
+  let assert Ok(i) = list.find(xh, fn(x) { x.khop.mo_hinh == pu.LoaiI })
+  let assert Ok(ii) = list.find(xh, fn(x) { x.khop.mo_hinh == pu.LoaiII })
+  assert float.absolute_value(i.khop.nll -. ii.khop.nll) <. 1.0e-3
+  // Juliano: hệ số bậc một của hồi quy bậc ba dương.
+  let assert Ok(j) = pu.juliano(nho.thi_nghiem)
+  let assert [_, b1, ..] = j.he_so
+  assert b1 >. 0.0
+}
+
+pub fn cho_an_du_lieu_test() {
+  // Kích thước và tổng đúng như tệp .RData của frair.
+  let assert [pulex, celticus] = cho_an.gammarus().nhom
+  let tong = fn(n: cho_an.Nhom) {
+    list.fold(n.thi_nghiem, #(0, 0), fn(s, d) { #(s.0 + d.0, s.1 + d.1) })
+  }
+  assert list.length(pulex.thi_nghiem) == 112
+  assert tong(pulex) == #(1280, 654)
+  assert tong(celticus) == #(1280, 489)
+  let by = cho_an.bythotrephes().nhom
+  assert list.map(by, fn(n) { list.length(n.thi_nghiem) }) == [24, 24, 24]
+  assert list.map(by, fn(n) { { tong(n) }.1 }) == [98, 98, 103]
+  list.each(cho_an.tat_ca(), fn(b) {
+    list.each(b.nhom, fn(n) {
+      assert list.all(n.thi_nghiem, fn(d) { d.1 >= 0 && d.1 <= d.0 })
+    })
+  })
+}
+
+pub fn phan_ung_cli_test() {
+  let ra = sinh_quyen.chay(["phan-ung", "bythotrephes", "nhom=lon"])
+  assert string.contains(ra, "PHẢN ỨNG CHỨC NĂNG TỪ THÍ NGHIỆM CHO ĂN")
+  assert string.contains(ra, "mồi lớn")
+  assert !string.contains(ra, "mồi nhỏ")
+  assert string.contains(ra, "💡 Tốt nhất: Loại III (a = b·N₀) (w = 0.65).")
+  assert string.contains(ra, "Barrios-O'Neill")
+  assert string.contains(sinh_quyen.chay(["phan-ung", "nhom=xyz"]), "❌")
+  assert string.contains(sinh_quyen.chay(["phan-ung", "x"]), "❌")
+  assert string.contains(sinh_quyen.chay(["phan-ung", "tro-giup"]), "Juliano")
 }

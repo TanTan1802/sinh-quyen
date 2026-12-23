@@ -24,6 +24,7 @@ import sinh_quyen/lenh_cong_sinh
 import sinh_quyen/lenh_luoi_dong
 import sinh_quyen/lenh_ngau_nhien
 import sinh_quyen/lenh_on_dinh
+import sinh_quyen/lenh_phan_ung
 import sinh_quyen/lenh_quan_the
 import sinh_quyen/lenh_tien_su
 import sinh_quyen/loai.{type Loai, DaTuyetChung, HienDai, HoaThachSong}
@@ -96,6 +97,8 @@ pub fn chay(args: List(String)) -> String {
       lenh_ngau_nhien.chay(du_lieu.tat_ca(), tuy_chon)
     ["cau-truc", "tro-giup"] -> lenh_cau_truc.huong_dan()
     ["cau-truc", ..tuy_chon] -> lenh_cau_truc.chay(tuy_chon)
+    ["phan-ung", "tro-giup"] -> lenh_phan_ung.huong_dan()
+    ["phan-ung", ..tuy_chon] -> lenh_phan_ung.chay(tuy_chon)
     ["on-dinh", "tro-giup"] -> lenh_on_dinh.huong_dan()
     ["on-dinh", "ngau-nhien", "tro-giup"] -> lenh_on_dinh.huong_dan_ngau_nhien()
     ["on-dinh", "ngau-nhien", ..tuy_chon] ->
@@ -147,6 +150,7 @@ SINH THÁI
   on-dinh [hs=<γ>] [quet]                Ổn định của lưới: phổ trị riêng, May, định luật elip
   on-dinh ngau-nhien [s=] [pm=]          Phổ trị riêng của ma trận ngẫu nhiên và elip
   cau-truc [ho-sinh|san-moi] [ket-noi]   Cấu trúc lồng / mô-đun và ổn định (Thébault & Fontaine)
+  phan-ung [gammarus|bythotrephes]       Ước lượng phản ứng chức năng từ thí nghiệm cho ăn thật, chọn mô hình bằng AIC
   ngau-nhien [mã] [n=] [th=] [svg=]     Quần thể nhỏ & may rủi (Gillespie), MVP, ảnh SVG
   can-huyet [mã] [B=] [ne=] [nhap=]     Cận huyết, vòng xoáy tuyệt chủng, cứu hộ di truyền
 CỘNG SINH & THỤ PHẤN

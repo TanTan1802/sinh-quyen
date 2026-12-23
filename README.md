@@ -190,6 +190,7 @@ gleam test
 | | `on-dinh [tùy chọn luoi-dong] [quet] [svg=<tệp>]` | Ổn định của lưới: điểm cân bằng, phổ trị riêng đầy đủ, May, định luật elip |
 | | `on-dinh ngau-nhien [s=] [c=] [sigma=] [pm=] [d=] [hat=]` | Phổ trị riêng của một ma trận cộng đồng ngẫu nhiên, so với elip |
 | | `cau-truc [ho-sinh\|san-moi] [c=] [khoi=] [lap=] [ket-noi] [svg=]` | Cấu trúc lồng / mô-đun và ổn định của mạng hỗ sinh và lưới săn mồi |
+| | `phan-ung [gammarus\|bythotrephes] [nhom=] [svg=]` | Ước lượng phản ứng chức năng từ thí nghiệm cho ăn thật, chọn mô hình bằng AICc |
 | | `ngau-nhien [mã] [n=] [k=] [b=] [d=] [mt=] [th=] [thm=] [svg=<tệp>]` | Quần thể nhỏ & may rủi (Gillespie), quần thể tối thiểu (MVP) |
 | | `can-huyet [mã] [B=] [ne=] [g=] [nhap=] [n=] …` | Cận huyết, vòng xoáy tuyệt chủng, cứu hộ di truyền |
 | Tiền sử | `dong-thoi-gian` | 538 triệu năm sự sống, 5 lần đại tuyệt chủng, "đồng hồ 24 giờ" |
@@ -1394,6 +1395,101 @@ Trên trang web, thẻ **Mồi – kẻ săn** có phần "Ai nối với ai": c
 tác, trục và t để xem ma trận của một mạng mẫu (loài chết hiện rỗng), cùng
 đường quét độ bền tính dần ngay trong trình duyệt, khớp từng số với lệnh CLI.
 
+## 🦐 Ước lượng phản ứng chức năng từ thí nghiệm thật (`phan-ung`)
+
+Mọi phần trên đều **giả định** sẵn phản ứng Holling. `phan-ung` làm ngược lại:
+lấy số liệu thí nghiệm cho ăn đã công bố rồi hỏi dữ liệu ủng hộ đường cong
+nào. Mỗi lần thí nghiệm là một kẻ săn, N₀ con mồi, đếm số bị ăn sau T giờ.
+
+**Dữ liệu thật, không tự đặt:** chép nguyên từ tệp `.RData` của gói R
+[`frair`](https://github.com/dpritchard/frair) 0.5.203 (Pritchard và cộng sự
+2017, GPL-2) bằng `scripts/sinh_cho_an.py`, kiểm tra lại cỡ mẫu và tổng trong test.
+
+| Bộ dữ liệu | Kẻ săn → con mồi | T | Nhóm | Nguồn |
+|---|---|---|---|---|
+| `gammarus` | tôm nước ngọt *Gammarus* → ấu trùng ruồi đen *Simulium* | 40 giờ | *G. pulex* (xâm hại), *G. d. celticus* (bản địa), 112 lần mỗi nhóm | Paterson và cộng sự 2014, *J. Anim. Ecol.* 84: 453–463 |
+| `bythotrephes` | bọ nước *Bythotrephes* → phù du ba cỡ | 12 giờ | mồi nhỏ, vừa, lớn, 24 lần mỗi nhóm | Barrios-O'Neill (dữ liệu mẫu của `frair`) |
+
+**Mồi không được thay** nên mồi cạn dần trong lúc thí nghiệm, và không thể
+khớp thẳng f(N) = aN/(1 + ahN). Phải tích phân dN/dt = −f(N) trên [0, T].
+Với loại II, nghiệm là phương trình kẻ săn ngẫu nhiên Royama (1971) – Rogers
+(1972), giải gọn bằng hàm Lambert W:
+
+```
+Nₑ = N₀(1 − e^(a(Nₑh − T)))   ⇒   Nₑ = N₀ − W(ahN₀·e^(−a(T − hN₀))) / (ah)
+```
+
+| Mô hình | Số bị ăn kỳ vọng | k |
+|---|---|---|
+| Loại I | N₀(1 − e^(−aT)) | 1 |
+| Loại II (Rogers) | như trên, a hằng | 2 |
+| Loại III (Hassell 1978) | Rogers với a = b·N₀ | 2 |
+| Lũy thừa (Real 1977) | Rogers với a = b·N₀^q | 3 |
+
+- **Khớp:** hợp lý cực đại, số bị ăn ~ Nhị thức(N₀, Nₑ/N₀). Tối ưu bằng
+  Nelder–Mead trên log a, log h từ 6–12 điểm xuất phát rồi khởi động lại.
+  Hàm W tính trên thang log (Halley, hoặc Newton trên w + ln w = L) để không
+  tràn số khi e^L vượt 10³⁰⁸.
+- **Khoảng tin cậy 95%:** Wald trên thang log, từ nghịch đảo Hessian sai phân
+  trung tâm của −ln L.
+- **Chọn mô hình:** AICc = −2 ln L + 2k + 2k(k+1)/(n−k−1), ΔAICc và trọng số
+  Akaike w. Trong các mô hình có ΔAICc ≤ 2, chọn mô hình ít tham số nhất.
+- **Phép thử Juliano (2001):** hồi quy logistic bậc ba (IRLS) của tỉ lệ bị
+  ăn theo N₀. Hệ số bậc một âm là kiểu loại II, dương là kiểu loại III.
+- **Đối chiếu:** chạy lại cùng phép khớp bằng scipy (Nelder–Mead + `lambertw`).
+  Mọi −ln L và AICc khớp tới 0,001; khoảng tin cậy khớp tới 3 chữ số.
+
+Kết quả (`gleam run -- phan-ung`):
+
+| Nhóm | Loại I | Loại II | Loại III | Lũy thừa | Chọn | h (giờ/con) | Juliano |
+|---|---|---|---|---|---|---|---|
+| *G. pulex* (xâm hại) | 758,41 | 587,26 | 625,62 | **583,63** | Lũy thừa (w = 0,86) | 1,34 [0,04; 40] | −, z = −5,4 |
+| *G. d. celticus* (bản địa) | 702,33 | **502,24** | 508,48 | 504,17 | Loại II (w = 0,70) | 5,61 [4,84; 6,50] | −, z = −2,5 |
+| *Bythotrephes*, mồi nhỏ | 90,67 | 93,06 | **84,50** | 85,84 | Loại III (w = 0,64) | 1,09 [0,82; 1,45] | +, z = +2,2 |
+| *Bythotrephes*, mồi vừa | 80,27 | 82,66 | 70,02 | **68,97** | Loại III (tiết kiệm) | 0,86 [0,62; 1,22] | +, z = +1,5 |
+| *Bythotrephes*, mồi lớn | 98,20 | 77,44 | **74,79** | 77,33 | Loại III (w = 0,65) | 1,69 [1,40; 2,05] | +, z = +0,8 |
+
+<p align="center"><img src="docs/hinh/phan-ung.svg" width="760" alt="Năm biểu đồ số mồi bị ăn theo mật độ ban đầu, chấm là từng lần thí nghiệm, hai đường là mô hình loại II và loại III đã khớp: hai loài Gammarus cong bão hòa quanh 6–10 con, ba cỡ mồi của Bythotrephes cong hình chữ S nhẹ ở mật độ thấp"></p>
+
+Những điều số liệu nói:
+
+- **Loài xâm hại ăn khỏe hơn.** Theo loại II, *G. pulex* có h = 3,42 giờ
+  [2,93; 4,00], *G. d. celticus* có h = 5,61 giờ [4,84; 6,50]. Hai khoảng tin
+  cậy không chồng nhau, nên trần ăn T/h là 11,7 con so với 7,1 con trong 40
+  giờ. Tốc độ tấn công a gần như bằng nhau (0,062 và 0,059). Điều này khớp
+  với lập luận của Paterson và cộng sự: phản ứng chức năng mạnh hơn dự báo tác
+  động lớn hơn của loài xâm hại.
+- **AICc chọn mô hình lũy thừa cho *G. pulex* nhưng q = −0,61 [−1,28; 0,06].**
+  q âm nghĩa là tốc độ tấn công *giảm* khi mồi nhiều, ngược với loại III, và
+  khoảng tin cậy vẫn chứa 0 (tức loại II). h của mô hình này trải từ 0,04 đến
+  40 giờ. Lệnh in cảnh báo này thay vì báo "29,8 con" như một kết quả chắc chắn.
+- **Bythotrephes là loại III**, đúng như lý do bộ dữ liệu này được đưa vào
+  `frair`. Với mồi nhỏ và mồi vừa, loại II còn tệ hơn loại I: h chạm biên 0,
+  và lệnh in "h → 0 (chạm biên: về loại I)" thay cho một khoảng tin cậy vô nghĩa.
+- **Hai phép thử không phải lúc nào cũng đồng ý.** Với mồi lớn, hồi quy bậc
+  một cho tỉ lệ bị ăn giảm rõ (z = −4,4) nhưng hệ số bậc một của hồi quy bậc
+  ba chỉ hơi dương (z = +0,8), còn AICc chọn loại III. Một hệ số không rõ dấu
+  không phải là bằng chứng, nên lệnh ghi "nghiêng về" chứ không ghi "là".
+
+**Một lỗi đã gặp:** bản đầu tính sai hằng số tổ hợp, −ln L lệch 31 đơn vị so
+với scipy. Nguyên nhân là `int.range(2, n + 1, …)` của Gleam **đếm ngược** khi
+điểm đầu lớn hơn điểm cuối. Với n = 0 nó cộng ln 2 + ln 1 thay vì không cộng gì,
+nên 0! bị tính thành 2. Hằng số này không đổi theo tham số nên ước lượng vẫn
+đúng, nhưng AIC so giữa các bộ dữ liệu thì sai. Có test riêng cho trường hợp
+N₀ = 1.
+
+```bash
+gleam run -- phan-ung                              # cả hai bộ dữ liệu, ~6 giây
+gleam run -- phan-ung gammarus                     # kèm so sánh h giữa hai loài
+gleam run -- phan-ung bythotrephes nhom=vua svg=vua.svg
+```
+
+Trên trang web, thẻ **Mồi – kẻ săn** có phần "Đường cong ăn mồi đo từ thí
+nghiệm thật": chọn nhóm để xem các chấm thí nghiệm (to hơn khi nhiều lần trùng
+nhau), bốn đường đã khớp, bảng AICc và phép thử Juliano. Bấm một dòng của bảng
+để làm nổi đường cong tương ứng. Trình duyệt khớp lại từ đầu bằng chính
+`phan_ung.gleam` đã biên dịch.
+
 ## Các khái niệm khoa học được mô hình hóa
 
 **Phân loại & tiến hóa**
@@ -1481,7 +1577,7 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [x] Phản ứng Holling loại III (chữ S, nơi trú ẩn, chuyển mồi), tiêu chí ổn định tổng quát qua độ đàn hồi η
 - [x] Phản ứng phụ thuộc kẻ săn Beddington–DeAngelis: cân bằng bằng chia đôi, ổn định qua ma trận Jacobi, K_c bằng chia đôi
 - [x] Phản ứng tỉ lệ Arditi–Ginzburg: bất biến theo K, tuyệt chủng tất định, tốc độ tăng trưởng khi hiếm
-- [ ] Ước lượng tham số phản ứng chức năng từ dữ liệu thí nghiệm cho ăn (hồi quy phi tuyến) và chọn mô hình bằng AIC
+- [x] Ước lượng tham số phản ứng chức năng từ dữ liệu thí nghiệm cho ăn (hợp lý cực đại, Rogers + Lambert W) và chọn mô hình bằng AICc
 - [x] Thêm yếu tố ngẫu nhiên (Gillespie): nhân khẩu, môi trường, thảm họa; MVP; công thức chính xác thời gian tới tuyệt chủng
 - [x] Biểu đồ braille có màu trong terminal và ảnh SVG sáng / tối
 - [x] Gillespie cho cặp mồi – kẻ săn: chu kỳ Lotka–Volterra tất định sống mãi, bản ngẫu nhiên sớm muộn cũng mất một loài
@@ -1518,6 +1614,7 @@ src/
       thu_phan.gleam            Loài thụ phấn, phát tán hạt, nấm rễ lan và cây của chúng
       quan_he.gleam             18 quan hệ hỗ trợ giữa các loài
       tien_su.gleam             21 sinh vật tiền sử
+      cho_an.gleam              Thí nghiệm cho ăn thật (gói R frair): Gammarus, Bythotrephes
     phan_loai.gleam             Cây phân loại, họ hàng
     luoi_thuc_an.gleam          Bậc dinh dưỡng, BFS, DFS, tuyệt chủng dây chuyền
     quan_the.gleam              Lotka–Volterra: RK4, cân bằng, chu kỳ, đại lượng bảo toàn
@@ -1529,6 +1626,8 @@ src/
     lenh_on_dinh.gleam          Lệnh CLI on-dinh
     cau_truc.gleam              Mạng lồng / mô-đun, NODF, Q (Barber), Lotka–Volterra Holling II, độ bền, đàn hồi
     lenh_cau_truc.gleam         Lệnh CLI cau-truc
+    phan_ung.gleam              Lambert W, Rogers, Nelder–Mead, hợp lý cực đại nhị thức, AICc, Juliano
+    lenh_phan_ung.gleam         Lệnh CLI phan-ung
     ngau_so.gleam               Số giả ngẫu nhiên có hạt giống (Park–Miller), Box–Muller
     gillespie.gleam             Chuỗi sinh – tử: Gillespie, thảm họa, thời gian tuyệt chủng chính xác
     can_huyet.gleam             Cận huyết F, suy thoái sức sinh, nhập cư (mô hình đảo của Wright)
@@ -1556,10 +1655,10 @@ src/
     cong_sinh.gleam             Phân loại quan hệ, tuyệt chủng đồng hành, mạng thụ phấn, NODF
     ho_sinh.gleam               Mô hình hai loài hỗ sinh: RK4, cân bằng, ngưỡng Allee
     lenh_cong_sinh.gleam        Lệnh CLI cong-sinh, thu-phan, ho-sinh
-test/sinh_quyen_test.gleam      167 test (gleeunit)
+test/sinh_quyen_test.gleam      175 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 docs/hinh/                      Ảnh SVG / PNG do chính chương trình vẽ
-docs/web/                       Trang tương tác: index.html, app.js, moi_san.js, on_dinh.js, cau_truc.js, manh.js, luoi.js, loai.js, do_vui.js, tabs.js, sw.js, js/ (mã Gleam đã biên dịch)
+docs/web/                       Trang tương tác: index.html, app.js, moi_san.js, on_dinh.js, cau_truc.js, phan_ung.js, manh.js, luoi.js, loai.js, do_vui.js, tabs.js, sw.js, js/ (mã Gleam đã biên dịch)
 docs/anh/                       Ảnh thật của các loài + nguon.json (tác giả, giấy phép, trang gốc)
 docs/bai/                       Bài viết chi tiết từng loài (JSON, theo nhóm)
 docs/loai/                      Một trang Markdown cho mỗi loài (sinh bởi scripts/tao_trang_loai.mjs)

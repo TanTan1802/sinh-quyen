@@ -66,3 +66,11 @@ import * as cst from "../docs/web/js/sinh_quyen/sinh_quyen/cau_truc.mjs";
 const dct = cst.diem(cst.thi_nghiem_mac_dinh(), new cst.HoSinh(), cst.mac_dinh(new cst.HoSinh()), new cst.Long(), 1, ns.tach(ns.tao(1), 1));
 if (Math.abs(dct.ben - 0.9917) > 1e-3) throw new Error(`Cấu trúc: mong đợi độ bền 99.2%, được ${dct.ben}`);
 console.log(`Trang web, cấu trúc mạng: hỗ sinh lồng hoàn hảo giữ ${(dct.ben * 100).toFixed(1)}% loài, khớp dòng lệnh`);
+// Phản ứng chức năng: như `phan-ung bythotrephes nhom=nho` (loại III thắng, AICc 84.50).
+import * as pu_w from "../docs/web/js/sinh_quyen/sinh_quyen/phan_ung.mjs";
+import * as ca_w from "../docs/web/js/sinh_quyen/sinh_quyen/du_lieu/cho_an.mjs";
+const nho_w = ca_w.bythotrephes().nhom.toArray()[0];
+const xh_w = pu_w.so_sanh(nho_w.thi_nghiem, 12).toArray();
+if (!(xh_w[0].khop.mo_hinh instanceof pu_w.LoaiIII) || Math.abs(xh_w[0].khop.aicc - 84.50) > 0.01)
+  throw new Error(`Phản ứng: mong đợi loại III, AICc 84.50, được ${pu_w.ten(xh_w[0].khop.mo_hinh)}, ${xh_w[0].khop.aicc}`);
+console.log(`Trang web, phản ứng chức năng: Bythotrephes mồi nhỏ chọn ${pu_w.ten(xh_w[0].khop.mo_hinh)}, AICc ${xh_w[0].khop.aicc.toFixed(2)}, khớp dòng lệnh`);

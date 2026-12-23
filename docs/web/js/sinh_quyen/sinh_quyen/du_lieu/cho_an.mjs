@@ -1,0 +1,411 @@
+import { toList, CustomType as $CustomType } from "../../gleam.mjs";
+
+export class Nhom extends $CustomType {
+  constructor(ma, ten, thi_nghiem) {
+    super();
+    this.ma = ma;
+    this.ten = ten;
+    this.thi_nghiem = thi_nghiem;
+  }
+}
+export const Nhom$Nhom = (ma, ten, thi_nghiem) => new Nhom(ma, ten, thi_nghiem);
+export const Nhom$isNhom = (value) => value instanceof Nhom;
+export const Nhom$Nhom$ma = (value) => value.ma;
+export const Nhom$Nhom$0 = (value) => value.ma;
+export const Nhom$Nhom$ten = (value) => value.ten;
+export const Nhom$Nhom$1 = (value) => value.ten;
+export const Nhom$Nhom$thi_nghiem = (value) => value.thi_nghiem;
+export const Nhom$Nhom$2 = (value) => value.thi_nghiem;
+
+export class BoDuLieu extends $CustomType {
+  constructor(ma, ten, ke_san, con_moi, thoi_gian, nguon, nhom) {
+    super();
+    this.ma = ma;
+    this.ten = ten;
+    this.ke_san = ke_san;
+    this.con_moi = con_moi;
+    this.thoi_gian = thoi_gian;
+    this.nguon = nguon;
+    this.nhom = nhom;
+  }
+}
+export const BoDuLieu$BoDuLieu = (ma, ten, ke_san, con_moi, thoi_gian, nguon, nhom) =>
+  new BoDuLieu(ma, ten, ke_san, con_moi, thoi_gian, nguon, nhom);
+export const BoDuLieu$isBoDuLieu = (value) => value instanceof BoDuLieu;
+export const BoDuLieu$BoDuLieu$ma = (value) => value.ma;
+export const BoDuLieu$BoDuLieu$0 = (value) => value.ma;
+export const BoDuLieu$BoDuLieu$ten = (value) => value.ten;
+export const BoDuLieu$BoDuLieu$1 = (value) => value.ten;
+export const BoDuLieu$BoDuLieu$ke_san = (value) => value.ke_san;
+export const BoDuLieu$BoDuLieu$2 = (value) => value.ke_san;
+export const BoDuLieu$BoDuLieu$con_moi = (value) => value.con_moi;
+export const BoDuLieu$BoDuLieu$3 = (value) => value.con_moi;
+export const BoDuLieu$BoDuLieu$thoi_gian = (value) => value.thoi_gian;
+export const BoDuLieu$BoDuLieu$4 = (value) => value.thoi_gian;
+export const BoDuLieu$BoDuLieu$nguon = (value) => value.nguon;
+export const BoDuLieu$BoDuLieu$5 = (value) => value.nguon;
+export const BoDuLieu$BoDuLieu$nhom = (value) => value.nhom;
+export const BoDuLieu$BoDuLieu$6 = (value) => value.nhom;
+
+/**
+ * Paterson và cộng sự (2014): Gammarus bản địa và xâm hại ở Ireland ăn ấu
+ * trùng ruồi đen Simulium, 40 giờ.
+ */
+export function gammarus() {
+  return new BoDuLieu(
+    "gammarus",
+    "Gammarus ăn ấu trùng ruồi đen",
+    "tôm nước ngọt Gammarus (Amphipoda)",
+    "ấu trùng ruồi đen Simulium",
+    40.0,
+    "Paterson RA, Dick JTA, Pritchard DW, Ennis M, Hatcher MJ & Dunn AM (2014). Predicting invasive species impacts: community module functional response experiments reveal context dependencies. Journal of Animal Ecology 84: 453–463. Qua gói R frair.",
+    toList([
+      new Nhom(
+        "pulex",
+        "G. pulex (xâm hại)",
+        toList([
+          [2, 0],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [4, 4],
+          [4, 4],
+          [4, 4],
+          [4, 4],
+          [4, 3],
+          [4, 4],
+          [4, 4],
+          [4, 3],
+          [4, 4],
+          [4, 2],
+          [4, 4],
+          [4, 4],
+          [4, 4],
+          [4, 3],
+          [4, 4],
+          [4, 2],
+          [6, 5],
+          [6, 6],
+          [6, 6],
+          [6, 3],
+          [6, 5],
+          [6, 6],
+          [6, 6],
+          [6, 5],
+          [6, 2],
+          [6, 5],
+          [6, 6],
+          [6, 6],
+          [6, 3],
+          [6, 4],
+          [6, 6],
+          [6, 6],
+          [8, 3],
+          [8, 8],
+          [8, 6],
+          [8, 5],
+          [8, 4],
+          [8, 4],
+          [8, 2],
+          [8, 3],
+          [8, 8],
+          [8, 8],
+          [8, 7],
+          [8, 8],
+          [8, 4],
+          [8, 7],
+          [8, 4],
+          [8, 3],
+          [10, 5],
+          [10, 3],
+          [10, 0],
+          [10, 7],
+          [10, 9],
+          [10, 8],
+          [10, 9],
+          [10, 3],
+          [10, 10],
+          [10, 7],
+          [10, 10],
+          [10, 6],
+          [10, 4],
+          [10, 2],
+          [10, 1],
+          [10, 0],
+          [20, 5],
+          [20, 14],
+          [20, 9],
+          [20, 7],
+          [20, 7],
+          [20, 13],
+          [20, 14],
+          [20, 2],
+          [20, 5],
+          [20, 9],
+          [20, 20],
+          [20, 14],
+          [20, 16],
+          [20, 11],
+          [20, 7],
+          [20, 15],
+          [30, 18],
+          [30, 4],
+          [30, 17],
+          [30, 8],
+          [30, 18],
+          [30, 14],
+          [30, 0],
+          [30, 4],
+          [30, 9],
+          [30, 9],
+          [30, 6],
+          [30, 13],
+          [30, 7],
+          [30, 5],
+          [30, 6],
+          [30, 13],
+        ]),
+      ),
+      new Nhom(
+        "celticus",
+        "G. duebeni celticus (bản địa)",
+        toList([
+          [2, 2],
+          [2, 2],
+          [2, 0],
+          [2, 0],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [4, 1],
+          [4, 4],
+          [4, 1],
+          [4, 3],
+          [4, 4],
+          [4, 3],
+          [4, 3],
+          [4, 0],
+          [4, 4],
+          [4, 3],
+          [4, 2],
+          [4, 3],
+          [4, 4],
+          [4, 1],
+          [4, 3],
+          [4, 2],
+          [6, 6],
+          [6, 1],
+          [6, 5],
+          [6, 4],
+          [6, 6],
+          [6, 4],
+          [6, 4],
+          [6, 4],
+          [6, 5],
+          [6, 6],
+          [6, 5],
+          [6, 6],
+          [6, 5],
+          [6, 1],
+          [6, 0],
+          [6, 3],
+          [8, 5],
+          [8, 5],
+          [8, 8],
+          [8, 8],
+          [8, 4],
+          [8, 1],
+          [8, 8],
+          [8, 2],
+          [8, 8],
+          [8, 6],
+          [8, 5],
+          [8, 7],
+          [8, 4],
+          [8, 4],
+          [8, 7],
+          [8, 4],
+          [10, 1],
+          [10, 6],
+          [10, 7],
+          [10, 7],
+          [10, 2],
+          [10, 6],
+          [10, 5],
+          [10, 6],
+          [10, 5],
+          [10, 6],
+          [10, 4],
+          [10, 6],
+          [10, 3],
+          [10, 1],
+          [10, 6],
+          [10, 1],
+          [20, 4],
+          [20, 6],
+          [20, 8],
+          [20, 4],
+          [20, 12],
+          [20, 1],
+          [20, 2],
+          [20, 7],
+          [20, 4],
+          [20, 8],
+          [20, 7],
+          [20, 7],
+          [20, 8],
+          [20, 8],
+          [20, 3],
+          [20, 14],
+          [30, 2],
+          [30, 10],
+          [30, 13],
+          [30, 5],
+          [30, 3],
+          [30, 6],
+          [30, 4],
+          [30, 6],
+          [30, 10],
+          [30, 4],
+          [30, 4],
+          [30, 5],
+          [30, 1],
+          [30, 5],
+          [30, 3],
+          [30, 13],
+        ]),
+      ),
+    ]),
+  );
+}
+
+/**
+ * Barrios-O'Neill: bọ nước Bythotrephes ăn con mồi ba cỡ, 12 giờ.
+ */
+export function bythotrephes() {
+  return new BoDuLieu(
+    "bythotrephes",
+    "Bythotrephes ăn con mồi ba cỡ",
+    "bọ nước Bythotrephes (Cladocera)",
+    "động vật phù du cỡ nhỏ, vừa, lớn",
+    12.0,
+    "Daniel Barrios-O'Neill, bộ dữ liệu mẫu cho phản ứng loại III của gói R frair (Pritchard và cộng sự 2017, Methods in Ecology and Evolution 8: 1528–1534).",
+    toList([
+      new Nhom(
+        "nho",
+        "mồi nhỏ",
+        toList([
+          [1, 0],
+          [1, 0],
+          [1, 1],
+          [3, 2],
+          [3, 0],
+          [3, 1],
+          [2, 1],
+          [2, 0],
+          [2, 1],
+          [4, 3],
+          [4, 1],
+          [4, 4],
+          [6, 5],
+          [6, 5],
+          [6, 6],
+          [8, 6],
+          [8, 4],
+          [8, 7],
+          [12, 4],
+          [12, 9],
+          [12, 11],
+          [16, 7],
+          [16, 13],
+          [16, 7],
+        ]),
+      ),
+      new Nhom(
+        "vua",
+        "mồi vừa",
+        toList([
+          [1, 0],
+          [1, 1],
+          [1, 0],
+          [3, 0],
+          [3, 1],
+          [3, 0],
+          [2, 0],
+          [2, 1],
+          [2, 1],
+          [4, 1],
+          [4, 2],
+          [4, 3],
+          [6, 5],
+          [6, 4],
+          [6, 4],
+          [8, 8],
+          [8, 6],
+          [8, 6],
+          [12, 8],
+          [12, 10],
+          [12, 9],
+          [16, 8],
+          [16, 9],
+          [16, 11],
+        ]),
+      ),
+      new Nhom(
+        "lon",
+        "mồi lớn",
+        toList([
+          [1, 1],
+          [1, 1],
+          [1, 0],
+          [3, 3],
+          [3, 2],
+          [3, 3],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [4, 4],
+          [4, 3],
+          [4, 4],
+          [6, 6],
+          [6, 4],
+          [6, 6],
+          [8, 7],
+          [8, 7],
+          [8, 4],
+          [12, 12],
+          [12, 4],
+          [12, 4],
+          [16, 4],
+          [16, 10],
+          [16, 8],
+        ]),
+      ),
+    ]),
+  );
+}
+
+export function tat_ca() {
+  return toList([gammarus(), bythotrephes()]);
+}
