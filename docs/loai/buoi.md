@@ -10,6 +10,7 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Magnoliopsida › Sapindales › Rutaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
+| Khác biệt tiến hóa (ED) | 5.53 triệu năm [1.41–12.0], hơn 42.5% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |
 
 ## Nhận dạng
 

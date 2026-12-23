@@ -10,6 +10,7 @@
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Aves › Passeriformes › Nectariniidae |
 | Dinh dưỡng | Ăn thực vật |
+| Khác biệt tiến hóa (ED) | 12.0 triệu năm [5.86–20.6], hơn 80.7% trong 9993 loài trên cây chim (Jetz và cộng sự 2012, 100 cây) |
 
 ## Nhận dạng
 

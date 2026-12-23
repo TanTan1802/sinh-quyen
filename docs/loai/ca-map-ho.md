@@ -11,6 +11,7 @@
 | Phân loại | Động vật (Animalia) › Chordata › Chondrichthyes › Carcharhiniformes › Carcharhinidae |
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Rùa xanh](rua-xanh.md), [Bò biển](bo-bien.md) |
+| Khác biệt tiến hóa (ED) | 87.9 triệu năm [60.6–106], hơn 97.1% trong 1192 loài trên cây cá sụn (Stein và cộng sự 2018, 100 cây) |
 
 ## Nhận dạng
 

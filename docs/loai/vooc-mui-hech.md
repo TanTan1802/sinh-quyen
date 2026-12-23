@@ -11,6 +11,7 @@
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Primates › Cercopithecidae |
 | Dinh dưỡng | Ăn thực vật |
 | Ăn | [Sung](sung.md) |
+| Khác biệt tiến hóa (ED) | 3.24 triệu năm [2.50–4.49], hơn 33.7% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

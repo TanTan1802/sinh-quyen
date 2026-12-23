@@ -10,8 +10,8 @@ _Chưa tìm được ảnh có giấy phép mở._
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Primates › Hominidae |
 | Dinh dưỡng | Ăn thực vật |
-
 | Niên đại | Sống khoảng 2–0,25 triệu năm trước |
+
 ## Thời đại
 
 Khoảng 2 triệu đến 300 nghìn năm trước.

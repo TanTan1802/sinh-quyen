@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Magnoliopsida › Malvales › Dipterocarpaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
-
 | Bị ăn bởi | [Nai](nai.md), [Mối đất](moi.md) |
+| Khác biệt tiến hóa (ED) | 4.69 triệu năm [2.63–6.83], hơn 36.1% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |
 
 ## Nhận dạng
 

@@ -10,6 +10,7 @@
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Chiroptera › Pteropodidae |
 | Dinh dưỡng | Ăn thực vật |
+| Khác biệt tiến hóa (ED) | 5.02 triệu năm [3.09–7.44], hơn 61.2% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

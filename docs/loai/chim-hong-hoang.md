@@ -10,6 +10,7 @@
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Aves › Bucerotiformes › Bucerotidae |
 | Dinh dưỡng | Ăn thực vật |
+| Khác biệt tiến hóa (ED) | 14.6 triệu năm [8.86–21.6], hơn 86.7% trong 9993 loài trên cây chim (Jetz và cộng sự 2012, 100 cây) |
 
 ## Nhận dạng
 

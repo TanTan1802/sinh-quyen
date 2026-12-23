@@ -10,7 +10,6 @@ _Chưa tìm được ảnh có giấy phép mở._
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Magnoliopsida › Malpighiales › Clusiaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
-
 | Bị ăn bởi | [Voọc mông trắng](vooc-mong-trang.md), [Voọc Hà Tĩnh](vooc-ha-tinh.md) |
 
 ## Nhận dạng

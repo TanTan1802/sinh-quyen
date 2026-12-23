@@ -10,6 +10,7 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Magnoliopsida › Malvales › Malvaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
+| Khác biệt tiến hóa (ED) | 7.27 triệu năm [4.43–11.9], hơn 54.9% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |
 
 ## Nhận dạng
 

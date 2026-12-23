@@ -11,6 +11,7 @@
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Artiodactyla › Bovidae |
 | Dinh dưỡng | Ăn thực vật |
 | Ăn | [Cỏ tranh](co-tranh.md), [Lúa](lua.md) |
+| Khác biệt tiến hóa (ED) | 3.31 triệu năm [2.45–4.48], hơn 35.7% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây); trâu nhà là dạng thuần hóa của trâu rừng B. arnee; cây Upham chỉ có loài hoang dã |
 
 ## Nhận dạng
 

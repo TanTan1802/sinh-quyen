@@ -11,6 +11,7 @@
 | Phân loại | Động vật (Animalia) › Chordata › Aves › Accipitriformes › Accipitridae |
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Chuột đồng](chuot-dong.md), [Ếch đồng](ech-dong.md), [Rắn ráo](ran-rao.md) |
+| Khác biệt tiến hóa (ED) | 9.31 triệu năm [6.90–11.1], hơn 68.9% trong 9993 loài trên cây chim (Jetz và cộng sự 2012, 100 cây) |
 
 ## Nhận dạng
 

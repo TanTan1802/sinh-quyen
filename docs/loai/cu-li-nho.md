@@ -10,6 +10,7 @@
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Primates › Lorisidae |
 | Dinh dưỡng | Ăn tạp |
+| Khác biệt tiến hóa (ED) | 7.90 triệu năm [5.97–10.3], hơn 81.5% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

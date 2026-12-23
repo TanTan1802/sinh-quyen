@@ -12,6 +12,7 @@
 | Dinh dưỡng | Ăn tạp |
 | Ăn | [Rau muống](rau-muong.md) |
 | Bị ăn bởi | [Cò trắng](co-trang.md), [Giải Sin-hoe (Rùa Hồ Gươm)](rua-hoan-kiem.md), [Cá sấu Xiêm](ca-sau-xiem.md) |
+| Khác biệt tiến hóa (ED) | 14.6 triệu năm, hơn 48.6% trong 11638 loài trên cây cá vây tia (Rabosky và cộng sự 2018) |
 
 ## Nhận dạng
 

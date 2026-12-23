@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Lycopodiopsida › Lycopodiales › Lycopodiaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
-
 | Niên đại | Dòng dõi có từ khoảng 410 triệu năm trước (hoá thạch sống) |
+
 ## Nhận dạng
 
 Cây thảo nhỏ mọc thành bụi, thân đứng phủ đầy lá nhỏ có răng cưa.

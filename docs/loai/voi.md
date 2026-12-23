@@ -11,6 +11,7 @@
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Proboscidea › Elephantidae |
 | Dinh dưỡng | Ăn thực vật |
 | Ăn | [Tre gai](tre-gai.md), [Cỏ tranh](co-tranh.md) |
+| Khác biệt tiến hóa (ED) | 11.7 triệu năm [8.67–14.6], hơn 91.9% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

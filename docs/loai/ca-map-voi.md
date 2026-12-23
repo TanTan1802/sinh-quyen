@@ -10,6 +10,7 @@
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Chondrichthyes › Orectolobiformes › Rhincodontidae |
 | Dinh dưỡng | Ăn thịt |
+| Khác biệt tiến hóa (ED) | 57.3 triệu năm [36.1–102], hơn 89.5% trong 1192 loài trên cây cá sụn (Stein và cộng sự 2018, 100 cây) |
 
 ## Nhận dạng
 

@@ -10,8 +10,9 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Cycadopsida › Cycadales › Cycadaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
-
 | Niên đại | Dòng dõi có từ khoảng 280 triệu năm trước (hoá thạch sống) |
+| Khác biệt tiến hóa (ED) | 15.4 triệu năm [13.1–56.5], hơn 92.6% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |
+
 ## Nhận dạng
 
 Thân cột không phân nhánh, đỉnh mang vòng lá kép lông chim cứng; cây đực có nón lớn, cây cái mang hạt.

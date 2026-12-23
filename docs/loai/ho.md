@@ -11,6 +11,7 @@
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Carnivora › Felidae |
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Hươu sao](huou-sao.md), [Bò tót](bo-tot.md) |
+| Khác biệt tiến hóa (ED) | 4.61 triệu năm [3.24–5.79], hơn 55.6% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

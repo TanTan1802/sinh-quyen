@@ -10,8 +10,8 @@ _Chưa tìm được ảnh có giấy phép mở._
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Reptilia › Saurischia › Plateosauridae |
 | Dinh dưỡng | Ăn thực vật |
-
 | Niên đại | Sống khoảng 214–204 triệu năm trước |
+
 ## Thời đại
 
 Kỷ Trias muộn, khoảng 214–204 triệu năm trước.

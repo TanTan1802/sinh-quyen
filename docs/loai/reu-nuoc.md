@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Bryophyta › Sphagnopsida › Sphagnales › Sphagnaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
-
 | Niên đại | Dòng dõi có từ khoảng 470 triệu năm trước (hoá thạch sống) |
+
 ## Nhận dạng
 
 Thân mềm, nhánh xếp thành chùm, màu xanh lục đến hồng nâu; khi khô trở nên trắng nhạt.

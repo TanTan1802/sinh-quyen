@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Chondrichthyes › Lamniformes › Otodontidae |
 | Dinh dưỡng | Ăn thịt |
-
 | Niên đại | Sống khoảng 23–3,6 triệu năm trước |
+
 ## Thời đại
 
 Khoảng 23 đến 3,6 triệu năm trước.

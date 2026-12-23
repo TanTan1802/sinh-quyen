@@ -10,8 +10,8 @@ _Chưa tìm được ảnh có giấy phép mở._
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Sarcopterygii › Ichthyostegalia › Ichthyostegidae |
 | Dinh dưỡng | Ăn thịt |
-
 | Niên đại | Sống khoảng 365–360 triệu năm trước |
+
 ## Thời đại
 
 Kỷ Devon muộn, khoảng 365 triệu năm trước.

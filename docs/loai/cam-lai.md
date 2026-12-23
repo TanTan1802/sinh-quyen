@@ -10,6 +10,7 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Magnoliopsida › Fabales › Fabaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
+| Khác biệt tiến hóa (ED) | 6.13 triệu năm [1.90–8.25], hơn 45.8% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |
 
 ## Nhận dạng
 

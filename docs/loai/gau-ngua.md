@@ -11,6 +11,7 @@
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Carnivora › Ursidae |
 | Dinh dưỡng | Ăn tạp |
 | Ăn | [Ong nội](ong-mat.md), [Sung](sung.md) |
+| Khác biệt tiến hóa (ED) | 4.91 triệu năm [3.64–5.99], hơn 59.6% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

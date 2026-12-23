@@ -11,6 +11,7 @@
 | Phân loại | Động vật (Animalia) › Chordata › Reptilia › Squamata › Pythonidae |
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Lợn rừng](heo-rung.md), [Nai](nai.md) |
+| Khác biệt tiến hóa (ED) | 11.1 triệu năm [6.54–15.9], hơn 52.1% trong 9755 loài trên cây bò sát có vảy (Tonini và cộng sự 2016, 100 cây) |
 
 ## Nhận dạng
 

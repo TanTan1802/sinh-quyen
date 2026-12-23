@@ -10,8 +10,8 @@ _Chưa tìm được ảnh có giấy phép mở._
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Proboscidea › Stegodontidae |
 | Dinh dưỡng | Ăn thực vật |
-
 | Niên đại | Sống khoảng 1–0,01 triệu năm trước |
+
 ## Thời đại
 
 Từ khoảng 11 triệu năm trước đến cuối Pleistocene.

@@ -11,6 +11,7 @@
 | Phân loại | Động vật (Animalia) › Chordata › Reptilia › Squamata › Elapidae |
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Rắn ráo](ran-rao.md) |
+| Khác biệt tiến hóa (ED) | 23.1 triệu năm [11.6–32.5], hơn 89.3% trong 9755 loài trên cây bò sát có vảy (Tonini và cộng sự 2016, 100 cây) |
 
 ## Nhận dạng
 

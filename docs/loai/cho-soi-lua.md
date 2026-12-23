@@ -11,6 +11,7 @@
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Carnivora › Canidae |
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Nai](nai.md), [Lợn rừng](heo-rung.md) |
+| Khác biệt tiến hóa (ED) | 2.96 triệu năm [2.13–3.75], hơn 26.3% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Magnoliopsida › Proteales › Nelumbonaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
-
 | Bị ăn bởi | [Ong nội](ong-mat.md) |
+| Khác biệt tiến hóa (ED) | 72.9 triệu năm [62.6–73.7], hơn 99.6% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |
 
 ## Nhận dạng
 

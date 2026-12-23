@@ -11,6 +11,7 @@
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Pholidota › Manidae |
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Kiến vàng](kien-vang.md) |
+| Khác biệt tiến hóa (ED) | 12.5 triệu năm [9.21–19.6], hơn 93.5% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

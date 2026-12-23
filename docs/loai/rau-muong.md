@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Magnoliopsida › Solanales › Convolvulaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
-
 | Bị ăn bởi | [Cá chép](ca-chep.md), [Ong nội](ong-mat.md) |
+| Khác biệt tiến hóa (ED) | 5.82 triệu năm [3.14–6.39], hơn 44.7% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |
 
 ## Nhận dạng
 

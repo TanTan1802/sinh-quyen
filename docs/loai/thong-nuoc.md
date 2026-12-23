@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Pinopsida › Pinales › Cupressaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
-
 | Niên đại | Dòng dõi có từ khoảng 70 triệu năm trước (hoá thạch sống) |
+
 ## Nhận dạng
 
 Cây lá kim rụng lá; gốc phình to, xung quanh mọc rễ thở nhô lên khỏi mặt nước như đầu gối.

@@ -10,7 +10,6 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Magnoliopsida › Malvales › Malvaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
-
 | Bị ăn bởi | [Voọc mông trắng](vooc-mong-trang.md), [Voọc Hà Tĩnh](vooc-ha-tinh.md), [Voọc đen má trắng](vooc-den-ma-trang.md) |
 
 ## Nhận dạng

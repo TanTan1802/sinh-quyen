@@ -11,6 +11,7 @@
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Primates › Hylobatidae |
 | Dinh dưỡng | Ăn thực vật |
 | Ăn | [Sung](sung.md) |
+| Khác biệt tiến hóa (ED) | 3.25 triệu năm [2.17–4.22], hơn 32.1% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

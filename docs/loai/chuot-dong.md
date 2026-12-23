@@ -12,6 +12,7 @@
 | Dinh dưỡng | Ăn tạp |
 | Ăn | [Lúa](lua.md) |
 | Bị ăn bởi | [Diều hâu](dieu-hau.md), [Rắn ráo](ran-rao.md) |
+| Khác biệt tiến hóa (ED) | 1.96 triệu năm [1.07–3.78], hơn 8.6% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

@@ -201,7 +201,7 @@ gleam test
 | Bảo tồn | `bao-ton` | Tổng quan Sách Đỏ |
 | | `sach-do [cr\|en\|vu\|lc\|dd]` | Danh sách theo mức |
 | | `de-doa` | Thống kê 8 nhóm mối đe dọa |
-| | `uu-tien` | Xếp hạng theo chỉ số EDGE |
+| | `uu-tien [tat-ca]` | Xếp hạng EDGE với ED thật từ cây phát sinh có định tuổi |
 | | `tuyet-chung-vn` | Loài đã mất tại Việt Nam, loài đặc hữu cực kỳ nguy cấp |
 
 ### Ví dụ
@@ -1396,6 +1396,91 @@ Trên trang web, thẻ **Mồi – kẻ săn** có phần "Ai nối với ai": c
 tác, trục và t để xem ma trận của một mạng mẫu (loài chết hiện rỗng), cùng
 đường quét độ bền tính dần ngay trong trình duyệt, khớp từng số với lệnh CLI.
 
+## 🌳 ED thật từ cây phát sinh chủng loại (`uu-tien`)
+
+Chỉ số EDGE (Isaac và cộng sự 2007) cộng hai thứ: loài **khác biệt tiến hóa** đến đâu
+(ED) và **nguy cấp** đến đâu (GE). ED đo bằng thời gian, tức chiều dài các nhánh trên
+cây phát sinh có định tuổi. Mỗi nhánh dài L có n loài con cháu thì chia đều L cho n
+loài ấy (*fair proportion*):
+
+```
+ED(loài) = Σ  L(nhánh) / n(nhánh)      trên mọi nhánh từ gốc tới loài
+EDGE     = ln(1 + ED) + GE · ln 2      GE: LC=0, NT=1, VU=2, EN=3, CR=4
+```
+
+Trước đây dự án chỉ **xấp xỉ** ED bằng Σ 1/n qua các bậc Lớp, Bộ, Họ, Chi trong chính
+bộ dữ liệu nhỏ này. Bây giờ ED được tính trên **cây đã công bố của cả nhóm**, chẳng hạn
+cả 5 911 loài thú chứ không chỉ 31 loài thú của dự án:
+
+| Nhóm | Cây | Nguồn |
+|---|---|---|
+| Thú | 100 cây hậu nghiệm × 5 911 loài | Upham, Esselstyn & Jetz 2019, *PLoS Biology* 17: e3000494 |
+| Chim | 100 × 9 993 | Jetz và cộng sự 2012, *Nature* 491: 444 |
+| Bò sát có vảy | 100 × 9 755 | Tonini và cộng sự 2016, *Biological Conservation* 204: 23 |
+| Lưỡng cư | 100 × 7 238 | Jetz & Pyron 2018, *Nature Ecology & Evolution* 2: 850 |
+| Cá sụn | 100 × 1 192 | Stein và cộng sự 2018, *Nature Ecology & Evolution* 2: 288 |
+| Cá vây tia | 1 × 11 638 (loài có dữ liệu gen) | Rabosky và cộng sự 2018, *Nature* 559: 392 |
+| Dương xỉ, thực vật có hạt | 100 cây bootstrap × 117 924 | Carruthers và cộng sự 2026, *Applications in Plant Sciences* e70092 |
+
+Cây lấy qua gói R [megatrees](https://github.com/daijiang/megatrees) 1.0.4 (Daijiang Li,
+MIT). Với nhóm có 100 cây, ED là **trung vị** và `[ ]` là khoảng 2,5–97,5% qua các cây:
+cây khác nhau cho tuổi tách nhánh khác nhau, nên đó là độ bất định thật của ED.
+
+```bash
+gleam run -- uu-tien
+```
+
+```
+  #  Loài                        IUCN    ED (triệu năm)          hạng    EDGE   Cây
+  1. Bạch quả (Ginkgo)           EN     299                  99.999%    7.78   Dương xỉ và thực vật có hạt (Euphyllophyta)  (xấp xỉ cũ: 13)
+  2. Bách vàng                   CR    37.7 [29.3–47.9]        98.3%    6.43   Dương xỉ và thực vật có hạt (Euphyllophyta)  (xấp xỉ cũ: 10)
+  3. Cá mập voi                  EN    57.3 [36.1–102]         89.5%    6.14   Cá sụn (Chondrichthyes)         (xấp xỉ cũ: 18)
+  4. Hoàng đàn Hữu Liên          CR    16.6 [13.1–22.4]        90.0%    5.64   Dương xỉ và thực vật có hạt (Euphyllophyta)  (xấp xỉ cũ: 11)
+  5. Tê giác Java                CR    12.9 [10.1–16.1]        94.0%    5.40   Thú (Mammalia)                  (xấp xỉ cũ: 2)
+  6. Tê tê Java                  CR    12.5 [9.21–19.6]        93.5%    5.38   Thú (Mammalia)                  (xấp xỉ cũ: 3)
+  7. Cá mập hổ                   NT    87.9 [60.6–106]         97.1%    5.18   Cá sụn (Chondrichthyes)         (xấp xỉ cũ: 51)
+  8. Gõ đỏ                       EN    20.7 [7.50–25.9]        89.6%    5.16   Dương xỉ và thực vật có hạt (Euphyllophyta)  (xấp xỉ cũ: 31)
+  9. Sao la                      CR    8.60 [4.16–11.5]        84.3%    5.03   Thú (Mammalia)                  (xấp xỉ cũ: 15)
+ 10. Lan hài hồng                CR    7.69 [4.18–9.92]        57.2%    4.93   Dương xỉ và thực vật có hạt (Euphyllophyta)  (xấp xỉ cũ: 1)
+ 11. Cò thìa                     EN    15.8 [9.75–26.5]        89.8%    4.90   Chim (Aves)                     (xấp xỉ cũ: 22)
+ 12. Thông hai lá dẹt            VU    32.0 [23.8–50.1]        98.2%    4.88   Dương xỉ và thực vật có hạt (Euphyllophyta)  (xấp xỉ cũ: 49)
+```
+
+Vài điều đọc được từ bảng:
+
+- **Sao la** từng đứng thứ 15 theo cách xấp xỉ cũ vì họ Trâu bò có nhiều đại diện trong
+  dữ liệu. Trên cây thật, sao la có ED 8,6 triệu năm và khác biệt hơn 84% loài thú, vì
+  chi *Pseudoryx* chỉ có một loài.
+- **Bạch quả** có ED 299 triệu năm, khác biệt hơn 99,999% trong 117 924 loài cây: cả một
+  lớp thực vật chỉ còn một loài sống.
+- **Lan hài hồng** từng đứng đầu theo cách cũ (ít họ hàng trong dữ liệu) nhưng
+  trên cây thật chỉ hơn 57% loài cây, vì họ Lan có gần 30 nghìn loài.
+- Hai cách tính ED có xếp hạng giống nhau đến đâu? Tương quan hạng Spearman trong cùng một
+  cây là 0,58 cho thú, 0,41 cho chim, 0,21 cho thực vật. Cách xấp xỉ theo bậc phân loại
+  sai nhiều nhất ở thực vật.
+
+Lưu ý:
+
+- ED **chỉ so được trong cùng một cây**: cây càng nhiều loài thì ED trung bình càng nhỏ.
+  Bảng gộp chỉ để tham khảo; danh sách EDGE chính thức của ZSL lập riêng từng nhóm.
+- Tên trên cây khác tên dự án chỉ được ghép khi có cơ sở: sếu đầu đỏ là *Grus antigone*
+  trong Jetz 2012 (nay là *Antigone antigone*), trâu nhà dùng trâu rừng *Bubalus arnee*.
+- **39 loài chưa vào bảng** và được liệt kê kèm lý do, không bị đoán ED. Lý do gồm: cây bò
+  sát có vảy không có rùa, cá sấu; chưa có cây định tuổi cho côn trùng, nấm, san hô, rêu;
+  một số loài không có trên cây (pơ mu, thủy tùng, nghiến); IUCN chưa đánh giá loài (không có GE).
+- Mỗi trang loài trong [`docs/loai/`](docs/loai/) có thêm dòng *Khác biệt tiến hóa (ED)*.
+
+Cách tính được kiểm chứng ba lớp:
+
+1. **Test trên cây nhỏ tính tay**: ví dụ hình 1 của Isaac và cộng sự 2007, và tổng ED
+   của mọi loài phải bằng đúng tổng chiều dài cây (PD).
+2. **Tổng ED = PD trên cây thật** (thú, chim, thực vật 117 924 lá).
+3. **Đối chiếu độc lập** bằng Python, tính thẳng từ ma trận cạnh trong tệp `.rda`
+   (không qua Newick, không qua Gleam): sao la 8,5974 [4,1581; 11,5084], bách vàng
+   37,6926 [29,2544; 47,9050], khớp đến chữ số cuối.
+
+Cách tạo lại dữ liệu: xem [`scripts/cay/README.md`](scripts/cay/README.md).
+
 ## 🦐 Ước lượng phản ứng chức năng từ thí nghiệm thật (`phan-ung`)
 
 Mọi phần trên đều **giả định** sẵn phản ứng Holling. `phan-ung` làm ngược lại:
@@ -1555,9 +1640,10 @@ và trang cũng cho tải hai tệp mẫu về.
 - 8 nhóm mối đe dọa: săn bắt, bẫy dây, buôn bán, mất sinh cảnh, khai thác,
   ô nhiễm, biến đổi khí hậu, xung đột với con người.
 - **Chỉ số EDGE** (*Evolutionarily Distinct & Globally Endangered*, Isaac và cộng
-  sự, 2007): `EDGE = ln(1 + ED) + GE · ln 2`. Ở đây ED được **xấp xỉ** bằng
-  Σ 1/n qua các bậc Lớp, Bộ, Họ, Chi trong bộ dữ liệu. ED thật tính từ chiều dài
-  nhánh trên cây phát sinh chủng loại.
+  sự, 2007): `EDGE = ln(1 + ED) + GE · ln 2`. ED là tổng chiều dài nhánh chia đều cho
+  số loài con cháu (*fair proportion*), tính trên cây phát sinh có định tuổi đã công
+  bố của cả nhóm (`cay_phat_sinh.gleam`, `du_lieu/ed_cay.gleam`). Loài chưa có trên cây
+  nào thì chỉ còn cách xấp xỉ cũ, Σ 1/n qua các bậc Lớp, Bộ, Họ, Chi (`bao_ton.ed`).
 - **Tuyệt chủng cục bộ:** tê giác Java biến mất khỏi Việt Nam năm 2010 nhưng
   vẫn còn ở Indonesia.
 
@@ -1628,7 +1714,7 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [ ] Ảnh cho 9 loài còn thiếu (bò xám, trai lý, 7 hoá thạch): cần nguồn mở có ảnh mẫu vật
 - [x] Suy thoái cận huyết, vòng xoáy tuyệt chủng và cứu hộ di truyền (nhập cư)
 - [x] Trang HTML tương tác (kéo thanh trượt b, d, K, th rồi xem quỹ đạo ngay)
-- [ ] Tính ED thật từ cây phát sinh chủng loại có chiều dài nhánh
+- [x] Tính ED thật từ cây phát sinh chủng loại có chiều dài nhánh
 - [ ] Chạy trên Erlang/BEAM (cần OTP ≥ 27) và so sánh với target JavaScript
 
 ## Cấu trúc
@@ -1651,6 +1737,7 @@ src/
       quan_he.gleam             18 quan hệ hỗ trợ giữa các loài
       tien_su.gleam             21 sinh vật tiền sử
       cho_an.gleam              Thí nghiệm cho ăn thật (gói R frair): Gammarus, Bythotrephes
+      ed_cay.gleam              ED thật của 75 loài trên 7 cây có định tuổi (sinh bởi scripts/cay/tinh_ed.mjs)
     phan_loai.gleam             Cây phân loại, họ hàng
     luoi_thuc_an.gleam          Bậc dinh dưỡng, BFS, DFS, tuyệt chủng dây chuyền
     quan_the.gleam              Lotka–Volterra: RK4, cân bằng, chu kỳ, đại lượng bảo toàn
@@ -1685,14 +1772,15 @@ src/
     bieu_do.gleam               Biểu đồ: braille + ANSI cho terminal, SVG sáng / tối, bản đồ nhiệt, ảnh lưới
     dia_chat.gleam              Các kỷ, đại tuyệt chủng, cùng thời, đồng hồ 24h
     do_vui.gleam                Đố vui trắc nghiệm sinh từ dữ liệu (lệnh do-vui)
-    bao_ton.gleam               Thống kê Sách Đỏ, mối đe dọa, EDGE
+    bao_ton.gleam               Thống kê Sách Đỏ, mối đe dọa, EDGE (ED thật và xấp xỉ), Spearman
+    cay_phat_sinh.gleam         Đọc Newick (BitArray, 117 924 lá), ED fair proportion, PD, phân vị
     hien_thi.gleam              Định dạng dùng chung
     lenh_tien_su.gleam          Lệnh CLI nhóm tiền sử
     lenh_bao_ton.gleam          Lệnh CLI nhóm bảo tồn
     cong_sinh.gleam             Phân loại quan hệ, tuyệt chủng đồng hành, mạng thụ phấn, NODF
     ho_sinh.gleam               Mô hình hai loài hỗ sinh: RK4, cân bằng, ngưỡng Allee
     lenh_cong_sinh.gleam        Lệnh CLI cong-sinh, thu-phan, ho-sinh
-test/sinh_quyen_test.gleam      180 test (gleeunit)
+test/sinh_quyen_test.gleam      185 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 docs/hinh/                      Ảnh SVG / PNG do chính chương trình vẽ
 docs/du_lieu/                   Thí nghiệm cho ăn mẫu (CSV, JSON) cho phan-ung tep=
@@ -1701,6 +1789,6 @@ docs/anh/                       Ảnh thật của các loài + nguon.json (tác
 docs/bai/                       Bài viết chi tiết từng loài (JSON, theo nhóm)
 docs/loai/                      Một trang Markdown cho mỗi loài (sinh bởi scripts/tao_trang_loai.mjs)
 docs/chup/                      Ảnh chụp trang web cho README
-scripts/                        xay_web.mjs (chép module cho trang), kiem_tra_web.mjs, tao_anh.mjs, tao_anh_nho.py, tao_trang_loai.mjs, tao_bai.mjs, lay_natgeo.mjs
+scripts/                        xay_web.mjs (chép module cho trang), kiem_tra_web.mjs, tao_anh.mjs, tao_anh_nho.py, tao_trang_loai.mjs, tao_bai.mjs, lay_natgeo.mjs; cay/ (cây phát sinh: rda_luong.py, tinh_ed.mjs, doi_chieu_ed.py)
 scripts/inat/                   Lọc dữ liệu mở iNaturalist, chọn và duyệt ảnh, gộp vào docs/anh
 ```

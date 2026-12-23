@@ -12,6 +12,7 @@
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Cua ăn lá đước](cua-la-duoc.md) |
 | Bị ăn bởi | [Cá sấu nước mặn](ca-sau-nuoc-man.md) |
+| Khác biệt tiến hóa (ED) | 4.03 triệu năm [3.12–5.18], hơn 46.8% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

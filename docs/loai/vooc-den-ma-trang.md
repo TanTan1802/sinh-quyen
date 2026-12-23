@@ -12,6 +12,7 @@
 | Dinh dưỡng | Ăn thực vật |
 | Ăn | [Nghiến](nghien.md) |
 | Bị ăn bởi | [Báo gấm](bao-gam.md) |
+| Khác biệt tiến hóa (ED) | 2.39 triệu năm [1.54–3.24], hơn 13.8% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

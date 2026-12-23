@@ -10,8 +10,9 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Ginkgoopsida › Ginkgoales › Ginkgoaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
-
 | Niên đại | Dòng dõi có từ khoảng 170 triệu năm trước (hoá thạch sống) |
+| Khác biệt tiến hóa (ED) | 299 triệu năm, hơn 99.999% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |
+
 ## Nhận dạng
 
 Lá hình quạt có gân chia đôi, chuyển vàng rực vào mùa thu; cây đực và cây cái riêng biệt.

@@ -116,7 +116,8 @@ pub fn chay(args: List(String)) -> String {
     ["sach-do"] -> lenh_bao_ton.sach_do_tat_ca(ds)
     ["sach-do", muc] -> lenh_bao_ton.sach_do(song, muc)
     ["de-doa"] -> lenh_bao_ton.de_doa(ds)
-    ["uu-tien"] -> lenh_bao_ton.uu_tien(ds)
+    ["uu-tien"] -> lenh_bao_ton.uu_tien(ds, False)
+    ["uu-tien", "tat-ca"] -> lenh_bao_ton.uu_tien(ds, True)
     ["tuyet-chung-vn"] -> lenh_bao_ton.tuyet_chung_vn(ds)
     _ -> "Không hiểu lệnh: " <> string.join(args, " ") <> "\n\n" <> tro_giup()
   }
@@ -167,7 +168,7 @@ BẢO TỒN
   bao-ton                                Tổng quan Sách Đỏ IUCN
   sach-do [cr|en|vu|ex|lc|dd]            Danh sách theo mức đe dọa
   de-doa                                 Phân tích các mối đe dọa
-  uu-tien                                Xếp hạng ưu tiên theo chỉ số EDGE
+  uu-tien [tat-ca]                       Xếp hạng EDGE với ED thật từ cây phát sinh có định tuổi
   tuyet-chung-vn                         Loài đã mất tại Việt Nam
 
 Ví dụ:
@@ -308,6 +309,7 @@ fn xem(
     nhan("IUCN") <> loai.tinh_trang_sang_chuoi(l.tinh_trang),
     nhan("Đặc hữu VN") <> co_khong(l.dac_huu_vn),
     nhan("Dinh dưỡng") <> loai.che_do_an_sang_chuoi(l.che_do_an),
+    ..lenh_bao_ton.dong_ed(l)
   ]
   let thoi_gian = case l.nien_dai {
     HienDai -> []

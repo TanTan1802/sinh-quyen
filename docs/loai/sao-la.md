@@ -11,6 +11,7 @@
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Artiodactyla › Bovidae |
 | Dinh dưỡng | Ăn thực vật |
 | Ăn | [Sung](sung.md) |
+| Khác biệt tiến hóa (ED) | 8.60 triệu năm [4.16–11.5], hơn 84.3% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

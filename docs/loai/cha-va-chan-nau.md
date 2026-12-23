@@ -12,6 +12,7 @@
 | Dinh dưỡng | Ăn thực vật |
 | Ăn | [Sung](sung.md) |
 | Bị ăn bởi | [Báo hoa mai](bao-hoa-mai.md) |
+| Khác biệt tiến hóa (ED) | 3.74 triệu năm [2.81–5.11], hơn 41.1% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

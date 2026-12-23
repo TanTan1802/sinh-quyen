@@ -11,6 +11,7 @@ import sinh_quyen/bao_ton
 import sinh_quyen/bieu_do as bd
 import sinh_quyen/can_huyet as chy
 import sinh_quyen/cau_truc as ct
+import sinh_quyen/cay_phat_sinh as cps
 import sinh_quyen/cong_sinh as cs
 import sinh_quyen/dia_chat
 import sinh_quyen/do_vui
@@ -19,6 +20,7 @@ import sinh_quyen/du_lieu
 import sinh_quyen/du_lieu/anh
 import sinh_quyen/du_lieu/bai_viet
 import sinh_quyen/du_lieu/cho_an
+import sinh_quyen/du_lieu/ed_cay
 import sinh_quyen/gillespie as gil
 import sinh_quyen/gillespie_san_moi as gsm
 import sinh_quyen/hien_thi
@@ -2575,4 +2577,111 @@ pub fn phan_ung_tep_test() {
   // T kiểu Việt: dấu phẩy thập phân.
   let assert Ok(t) = lenh_phan_ung.doc(["tep=a.csv", "T=12,5"])
   assert t.thoi_gian == Some(12.5)
+}
+
+// ── Cây phát sinh và ED thật ─────────────────────────────────────────
+
+pub fn newick_doc_test() {
+  let assert Ok(c) = cps.doc_newick("((A:1,B:1)nhan:2,C:3);")
+  assert cps.ten_la(c) == ["A", "B", "C"]
+  assert cps.so_la(c) == 3
+  assert cps.tong_chieu_dai(c) == 7.0
+  // Tên trong ngoặc đơn, số mũ, khoảng trắng, nhánh thiếu chiều dài.
+  let assert Ok(c2) =
+    cps.doc_newick(" ( 'a b':1e-05 , 'it''s':2.5E+1 , C ) ;\n")
+  assert cps.ten_la(c2) == ["a b", "it's", "C"]
+  assert cps.tong_chieu_dai(c2) == 0.00001 +. 25.0
+  assert cps.doc_newick("(A:1,B:x);") |> result_loi
+  assert cps.doc_newick("(A:1,B:2") |> result_loi
+  assert cps.doc_newick("(A:1,B:2));") |> result_loi
+}
+
+pub fn ed_fair_proportion_test() {
+  // Isaac và cộng sự 2007, hình 1: nhánh dài 2 trên (A, B) chia đôi.
+  let assert Ok(c) = cps.doc_newick("((A:1,B:1):2,C:3);")
+  let e = cps.ed(c)
+  assert dict.get(e, "A") == Ok(2.0)
+  assert dict.get(e, "B") == Ok(2.0)
+  assert dict.get(e, "C") == Ok(3.0)
+  // Tổng ED đúng bằng PD trên một cây lệch, nhiều tầng.
+  let assert Ok(c3) =
+    cps.doc_newick(
+      "(((A:0.5,B:0.5):1.5,(C:1,(D:0.25,E:0.25):0.75):1):3,(F:2,G:2):2.5,H:4.5);",
+    )
+  let tong = dict.values(cps.ed(c3)) |> float.sum
+  assert float.absolute_value(tong -. cps.tong_chieu_dai(c3)) <. 1.0e-12
+  // H đứng riêng trên nhánh 4.5: ED = 4.5, khác biệt nhất.
+  let kq = cps.ed_cua(c3, set.from_list(["H", "A"]))
+  let assert Ok(#(ed_h, hang_h)) = dict.get(kq, "H")
+  assert ed_h == 4.5
+  assert hang_h == 7.0 /. 8.0
+  let assert Ok(#(ed_a, _)) = dict.get(kq, "A")
+  assert ed_a == 0.5 +. 1.5 /. 2.0 +. 3.0 /. 5.0
+}
+
+pub fn phan_vi_test() {
+  // Như quantile(c(1, 2, 3, 4, 10), c(.025, .5, .975)) của R (type 7).
+  let ds = [10.0, 1.0, 3.0, 2.0, 4.0]
+  assert cps.phan_vi(ds, 0.5) == 3.0
+  assert gan(cps.phan_vi(ds, 0.025), 1.1, 1.0e-12)
+  assert gan(cps.phan_vi(ds, 0.975), 9.4, 1.0e-12)
+}
+
+pub fn ed_cay_du_lieu_test() {
+  // Đối chiếu độc lập (Python, tính thẳng từ ma trận cạnh của tệp .rda,
+  // không qua Newick): sao la trung vị 8.5974 [4.1581; 11.5084], tê tê Java
+  // 12.5041, cá mập hổ 87.9340 [60.6247; 105.7658].
+  let lay_ed = fn(ma) {
+    let assert Ok(e) = list.find(ed_cay.tat_ca(), fn(e) { e.ma_loai == ma })
+    e
+  }
+  let sl = lay_ed("sao-la")
+  assert gan(sl.trung_vi, 8.5974, 1.0e-5)
+  assert gan(sl.duoi, 4.1581, 1.0e-4)
+  assert gan(sl.tren, 11.5084, 1.0e-4)
+  assert gan(lay_ed("te-te").trung_vi, 12.5041, 1.0e-5)
+  assert gan(lay_ed("ca-map-ho").tren, 105.7658, 1.0e-5)
+  assert lay_ed("seu-dau-do").ten_tren_cay == "Grus_antigone"
+  list.each(ed_cay.tat_ca(), fn(e) {
+    assert e.duoi <=. e.trung_vi
+    assert e.trung_vi <=. e.tren
+    // Tách hai assert: Gleam 1.14 sinh JS `!a <= b` (thiếu ngoặc) cho
+    // `assert x && a <=. b`.
+    assert e.hang >=. 0.0
+    assert e.hang <=. 1.0
+    assert list.any(ed_cay.nguon(), fn(n) { n.ma == e.nguon })
+  })
+  // Mỗi loài đang sống nằm đúng một nơi: có ED, hoặc có lý do chưa có.
+  list.each(du_lieu.dang_song(), fn(l) {
+    let co = list.count(ed_cay.tat_ca(), fn(e) { e.ma_loai == l.ma })
+    let khong = list.count(ed_cay.khong_co(), fn(x) { x.0 == l.ma })
+    assert co + khong == 1
+  })
+}
+
+pub fn edge_that_test() {
+  let bang = bao_ton.xep_hang_edge_that(du_lieu.tat_ca())
+  let assert [dau, ..] = bang
+  assert dau.loai.ma == "bach-qua"
+  list.window_by_2(bang)
+  |> list.each(fn(c) {
+    assert { c.0 }.diem >=. { c.1 }.diem
+  })
+  // Rùa Hồ Gươm không có trên cây bò sát có vảy: phải nằm ngoài bảng, có lý do.
+  assert !list.any(bang, fn(e) { e.loai.ma == "rua-hoan-kiem" })
+  assert list.any(bao_ton.ngoai_bang_edge(du_lieu.tat_ca()), fn(x) {
+    { x.0 }.ma == "rua-hoan-kiem" && string.contains(x.1, "rùa và cá sấu")
+  })
+  assert bao_ton.spearman([#(1.0, 10.0), #(2.0, 20.0), #(3.0, 25.0)]) == 1.0
+  assert bao_ton.spearman([#(1.0, 3.0), #(2.0, 2.0), #(3.0, 1.0)]) == -1.0
+  let ra = sinh_quyen.chay(["uu-tien"])
+  assert string.contains(ra, "Sao la: ED 8.60 triệu năm [4.16–11.5]")
+  assert string.contains(ra, "Upham NS")
+  assert string.contains(sinh_quyen.chay(["uu-tien", "tat-ca"]), " 64. ")
+  assert string.contains(
+    sinh_quyen.chay(["xem", "sao-la"]),
+    "ED (tiến hóa)  : 8.60 triệu năm [4.16–11.5]",
+  )
+  // Rùa Hồ Gươm không có trên cây nào: `xem` không in dòng ED.
+  assert !string.contains(sinh_quyen.chay(["xem", "rua-hoan-kiem"]), "ED (")
 }

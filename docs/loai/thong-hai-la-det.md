@@ -10,6 +10,7 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Pinopsida › Pinales › Pinaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
+| Khác biệt tiến hóa (ED) | 32.0 triệu năm [23.8–50.1], hơn 98.2% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |
 
 ## Nhận dạng
 

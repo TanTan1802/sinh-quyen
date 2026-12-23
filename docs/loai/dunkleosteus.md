@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Placodermi › Arthrodira › Dunkleosteidae |
 | Dinh dưỡng | Ăn thịt |
-
 | Niên đại | Sống khoảng 382–359 triệu năm trước |
+
 ## Thời đại
 
 Kỷ Devon muộn, khoảng 380–360 triệu năm trước.

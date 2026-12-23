@@ -10,6 +10,7 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Magnoliopsida › Malvales › Thymelaeaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
+| Khác biệt tiến hóa (ED) | 5.62 triệu năm [4.07–6.96], hơn 42.9% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |
 
 ## Nhận dạng
 

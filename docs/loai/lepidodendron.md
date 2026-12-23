@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Lycopodiopsida › Lepidodendrales › Lepidodendraceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
-
 | Niên đại | Sống khoảng 323–299 triệu năm trước |
+
 ## Thời đại
 
 Kỷ Than đá, khoảng 360–300 triệu năm trước.

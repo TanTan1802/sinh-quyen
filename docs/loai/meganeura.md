@@ -10,8 +10,8 @@ _Chưa tìm được ảnh có giấy phép mở._
 |---|---|
 | Phân loại | Động vật (Animalia) › Arthropoda › Insecta › Meganisoptera › Meganeuridae |
 | Dinh dưỡng | Ăn thịt |
-
 | Niên đại | Sống khoảng 305–299 triệu năm trước |
+
 ## Thời đại
 
 Kỷ Than đá muộn, khoảng 300 triệu năm trước.

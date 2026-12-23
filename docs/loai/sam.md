@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Động vật (Animalia) › Arthropoda › Merostomata › Xiphosura › Limulidae |
 | Dinh dưỡng | Ăn thịt |
-
 | Niên đại | Dòng dõi có từ khoảng 445 triệu năm trước (hoá thạch sống) |
+
 ## Nhận dạng
 
 Mai cứng hình móng ngựa, đuôi dài nhọn, mười chân ở dưới. Không phải cua: sam có họ hàng gần với nhện và bọ cạp.

@@ -10,8 +10,8 @@ _Chưa tìm được ảnh có giấy phép mở._
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Reptilia › Squamata › Boidae |
 | Dinh dưỡng | Ăn thịt |
-
 | Niên đại | Sống khoảng 60–58 triệu năm trước |
+
 ## Thời đại
 
 Thế Paleocene, khoảng 60–58 triệu năm trước, ngay sau khi khủng long tuyệt chủng.

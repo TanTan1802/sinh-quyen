@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Aves › Archaeopterygiformes › Archaeopterygidae |
 | Dinh dưỡng | Ăn thịt |
-
 | Niên đại | Sống khoảng 151–149 triệu năm trước |
+
 ## Thời đại
 
 Kỷ Jura muộn, khoảng 150 triệu năm trước.

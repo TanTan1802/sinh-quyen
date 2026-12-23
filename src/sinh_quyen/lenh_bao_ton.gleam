@@ -1,11 +1,14 @@
 //// Lệnh CLI về bảo tồn: báo cáo Sách Đỏ, mối đe dọa, ưu tiên EDGE,
 //// loài đã tuyệt chủng tại Việt Nam.
 
+import gleam/float
 import gleam/int
 import gleam/list
 import gleam/option.{None, Some}
+import gleam/result
 import gleam/string
 import sinh_quyen/bao_ton
+import sinh_quyen/du_lieu/ed_cay
 import sinh_quyen/hien_thi
 import sinh_quyen/loai.{type Loai}
 
@@ -80,34 +83,206 @@ pub fn de_doa(ds: List(Loai)) -> String {
   <> "\n\n💡 Săn bắt, bẫy và buôn bán đều là tác động TRỰC TIẾP của con người. Chúng có thể giảm ngay nếu thực thi pháp luật tốt và giảm nhu cầu tiêu thụ."
 }
 
-pub fn uu_tien(ds: List(Loai)) -> String {
+pub fn uu_tien(ds: List(Loai), tat_ca: Bool) -> String {
+  let bang = bao_ton.xep_hang_edge_that(ds)
+  let cu = bao_ton.xep_hang_edge(ds)
+  let hang_cu = fn(l: Loai) {
+    list.index_map(cu, fn(e, i) { #(e.loai.ma, i + 1) })
+    |> list.key_find(l.ma)
+  }
+  let so_dong = case tat_ca {
+    True -> list.length(bang)
+    False -> 20
+  }
   let dong =
-    bao_ton.xep_hang_edge(ds)
-    |> list.take(15)
+    bang
+    |> list.take(so_dong)
     |> list.index_map(fn(e, i) {
-      string.pad_start(int.to_string(i + 1), 2, " ")
+      let khoang = case e.ed.tren >. e.ed.duoi {
+        True -> " [" <> so_g(e.ed.duoi) <> "–" <> so_g(e.ed.tren) <> "]"
+        False -> ""
+      }
+      string.pad_start(int.to_string(i + 1), 3, " ")
       <> ". "
       <> string.pad_end(e.loai.ten, 28, " ")
       <> loai.tinh_trang_ma(e.loai.tinh_trang)
-      <> "  ED "
-      <> hien_thi.so_2(e.ed)
-      <> "  EDGE "
-      <> hien_thi.so_2(e.diem)
+      <> string.pad_start(so_g(e.ed.trung_vi), 8, " ")
+      <> string.pad_end(khoang, 16, " ")
+      <> string.pad_start(phan_tram(e.ed.hang), 9, " ")
+      <> string.pad_start(hien_thi.so_2(e.diem), 8, " ")
+      <> "   "
+      <> string.pad_end(e.nguon.ten, 30, " ")
+      <> case hang_cu(e.loai) {
+        Ok(h) -> "  (xấp xỉ cũ: " <> int.to_string(h) <> ")"
+        Error(Nil) -> ""
+      }
     })
-  [
-    "🧬 ƯU TIÊN BẢO TỒN (chỉ số EDGE, giản lược)",
-    "EDGE = ln(1 + ED) + GE · ln2",
-    "  ED: loài càng ít họ hàng trong dữ liệu thì điểm càng cao (khác biệt tiến hóa)",
-    "  GE: LC=0, NT=1, VU=2, EN=3, CR=4 (mức nguy cấp toàn cầu)",
-    "",
-    ..dong
-  ]
-  |> list.append([
-    "",
-    "Mất một loài 'cô độc' như tê tê (bộ Pholidota) hay bạch quả (lớp Ginkgoopsida) là mất cả một nhánh dài trên cây sự sống.",
-    "(ED thật được tính từ cây phát sinh chủng loại, ở đây chỉ xấp xỉ theo bậc phân loại TRONG DỮ LIỆU này.\n Ví dụ sao la thực ra là chi đơn loài rất khác biệt, nhưng bị điểm thấp vì họ Trâu bò có nhiều đại diện ở đây.)",
+  // So hai cách tính ED trên cùng các loài, trong từng nhóm cây (ED thật
+  // chỉ so được với nhau khi cùng một cây).
+  let so_sanh =
+    ed_cay.nguon()
+    |> list.filter_map(fn(n) {
+      let cap =
+        list.filter_map(ds, fn(l) {
+          case loai.dang_song(l), bao_ton.ed_that(l) {
+            True, Ok(e) if e.nguon == n.ma ->
+              Ok(#(bao_ton.ed(l, ds), e.trung_vi))
+            _, _ -> Error(Nil)
+          }
+        })
+      case list.length(cap) >= 5 {
+        True ->
+          Ok(
+            "   "
+            <> string.pad_end(n.ten, 46, " ")
+            <> string.pad_start(int.to_string(list.length(cap)), 3, " ")
+            <> " loài   ρ = "
+            <> hien_thi.so_2(bao_ton.spearman(cap)),
+          )
+        False -> Error(Nil)
+      }
+    })
+  let sao_la =
+    list.find(bang, fn(e) { e.loai.ma == "sao-la" })
+    |> result.map(fn(e) {
+      [
+        "",
+        "🦌 Sao la: ED "
+          <> so_g(e.ed.trung_vi)
+          <> " triệu năm ["
+          <> so_g(e.ed.duoi)
+          <> "–"
+          <> so_g(e.ed.tren)
+          <> "], khác biệt hơn "
+          <> phan_tram(e.ed.hang)
+          <> " trong "
+          <> int.to_string(e.nguon.so_la)
+          <> " loài thú.",
+        "   Cách xấp xỉ cũ đặt sao la thấp vì họ Trâu bò có nhiều đại diện TRONG DỮ LIỆU này;",
+        "   trên cây thật, chi Pseudoryx chỉ có một loài nên nhánh riêng dẫn tới nó không phải chia cho loài nào khác.",
+      ]
+    })
+    |> result.unwrap([])
+  let ngoai = bao_ton.ngoai_bang_edge(ds)
+  let nhom_ly_do =
+    ngoai
+    |> list.map(fn(x) { x.1 })
+    |> list.unique
+    |> list.map(fn(ly_do) {
+      "   • "
+      <> ly_do
+      <> ": "
+      <> {
+        list.filter(ngoai, fn(x) { x.1 == ly_do })
+        |> list.map(fn(x) { { x.0 }.ten })
+        |> string.join(", ")
+      }
+    })
+  list.flatten([
+    [
+      "🧬 ƯU TIÊN BẢO TỒN: chỉ số EDGE với ED thật từ cây phát sinh có định tuổi",
+      "EDGE = ln(1 + ED) + GE · ln 2 (Isaac và cộng sự 2007)",
+      "  ED: độ khác biệt tiến hóa (fair proportion) = Σ chiều dài nhánh / số loài dưới nhánh, từ gốc tới loài,",
+      "      tính bằng TRIỆU NĂM; trung vị qua các cây hậu nghiệm, [ ] là khoảng 2,5–97,5%.",
+      "  GE: LC=0, NT=1, VU=2, EN=3, CR=4 (mức nguy cấp toàn cầu)",
+      "  hạng: loài khác biệt hơn bao nhiêu % số loài trên cùng cây.",
+      "",
+      "  #  Loài                        IUCN    ED (triệu năm)          hạng    EDGE   Cây",
+    ],
+    dong,
+    case tat_ca || list.length(bang) <= so_dong {
+      True -> []
+      False -> [
+        "     … còn "
+        <> int.to_string(list.length(bang) - so_dong)
+        <> " loài: gleam run -- uu-tien tat-ca",
+      ]
+    },
+    sao_la,
+    [
+      "",
+      "📐 Hai cách tính ED có xếp hạng giống nhau không? (tương quan hạng Spearman, trong từng cây)",
+      ..so_sanh
+    ],
+    [
+      "",
+      "⚠  Mỗi nhóm một cây: ED so được trong cùng một cây. Trộn các nhóm vào một bảng chỉ để tham khảo,",
+      "   vì cây càng nhiều loài thì ED trung bình càng nhỏ. Danh sách EDGE chính thức của ZSL lập riêng từng nhóm.",
+      "",
+      "🌳 Nguồn cây (lấy qua gói R megatrees 1.0.4 của Daijiang Li, giấy phép MIT):",
+    ],
+    list.map(ed_cay.nguon(), fn(n) {
+      "   • "
+      <> n.ten
+      <> ": "
+      <> int.to_string(n.so_cay)
+      <> case n.so_cay {
+        1 -> " cây × "
+        _ -> " cây hậu nghiệm × "
+      }
+      <> int.to_string(n.so_la)
+      <> " loài. "
+      <> n.trich_dan
+    }),
+    case nhom_ly_do {
+      [] -> []
+      _ -> [
+        "",
+        "∅ " <> int.to_string(list.length(ngoai)) <> " loài chưa vào bảng:",
+        ..nhom_ly_do
+      ]
+    },
   ])
   |> string.join("\n")
+}
+
+/// Dòng "Khác biệt tiến hóa" cho lệnh `xem`, nếu loài có trên cây phát sinh.
+pub fn dong_ed(l: Loai) -> List(String) {
+  case bao_ton.ed_that(l) {
+    Error(Nil) -> []
+    Ok(e) -> {
+      let assert Ok(n) = list.find(ed_cay.nguon(), fn(n) { n.ma == e.nguon })
+      let khoang = case e.tren >. e.duoi {
+        True -> " [" <> so_g(e.duoi) <> "–" <> so_g(e.tren) <> "]"
+        False -> ""
+      }
+      [
+        hien_thi.nhan("ED (tiến hóa)")
+        <> so_g(e.trung_vi)
+        <> " triệu năm"
+        <> khoang
+        <> ", khác biệt hơn "
+        <> phan_tram(e.hang)
+        <> " trong "
+        <> int.to_string(n.so_la)
+        <> " loài trên cây "
+        <> n.ten,
+      ]
+    }
+  }
+}
+
+// Phần trăm 1 chữ số thập phân; trên 99,9% thì thêm chữ số để không làm
+// tròn thành 100% (bạch quả: 99,9992%).
+fn phan_tram(x: Float) -> String {
+  let v = x *. 100.0
+  case v >=. 99.9 {
+    True -> {
+      let s = float.to_string(float.floor(v *. 1000.0) /. 1000.0)
+      s <> "%"
+    }
+    False ->
+      float.to_string(int.to_float(float.round(v *. 10.0)) /. 10.0) <> "%"
+  }
+}
+
+/// 3 chữ số có nghĩa.
+fn so_g(x: Float) -> String {
+  case x >=. 100.0, x >=. 10.0 {
+    True, _ -> int.to_string(float.round(x))
+    _, True -> float.to_string(int.to_float(float.round(x *. 10.0)) /. 10.0)
+    _, _ -> hien_thi.so_2(x)
+  }
 }
 
 pub fn tuyet_chung_vn(ds: List(Loai)) -> String {

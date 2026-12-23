@@ -12,6 +12,7 @@
 | Dinh dưỡng | Ăn thực vật |
 | Ăn | [Cỏ tranh](co-tranh.md), [Tre gai](tre-gai.md) |
 | Bị ăn bởi | [Hổ](ho.md) |
+| Khác biệt tiến hóa (ED) | 3.43 triệu năm [2.23–4.35], hơn 34.6% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

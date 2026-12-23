@@ -12,6 +12,7 @@
 | Dinh dưỡng | Ăn thực vật |
 | Ăn | [Cỏ biển](co-bien.md) |
 | Bị ăn bởi | [Cá mập hổ](ca-map-ho.md) |
+| Khác biệt tiến hóa (ED) | 21.5 triệu năm [15.7–28.3], hơn 98.3% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

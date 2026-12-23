@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Liliopsida › Poales › Cyperaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
-
 | Bị ăn bởi | [Sếu đầu đỏ](seu-dau-do.md) |
+| Khác biệt tiến hóa (ED) | 9.08 triệu năm [6.90–10.2], hơn 64.5% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |
 
 ## Nhận dạng
 

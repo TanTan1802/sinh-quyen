@@ -12,6 +12,7 @@
 | Dinh dưỡng | Ăn thực vật |
 | Ăn | [Cỏ lau](co-lau.md), [Dầu trà beng](dau-tra-beng.md) |
 | Bị ăn bởi | [Chó sói lửa](cho-soi-lua.md), [Trăn đất](tran-dat.md) |
+| Khác biệt tiến hóa (ED) | 1.91 triệu năm [1.47–2.60], hơn 6.3% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

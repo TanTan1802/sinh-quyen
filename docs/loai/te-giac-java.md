@@ -10,6 +10,7 @@
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Perissodactyla › Rhinocerotidae |
 | Dinh dưỡng | Ăn thực vật |
+| Khác biệt tiến hóa (ED) | 12.9 triệu năm [10.1–16.1], hơn 94.0% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

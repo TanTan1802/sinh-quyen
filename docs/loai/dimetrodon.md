@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Synapsida › Pelycosauria › Sphenacodontidae |
 | Dinh dưỡng | Ăn thịt |
-
 | Niên đại | Sống khoảng 295–272 triệu năm trước |
+
 ## Thời đại
 
 Kỷ Permi sớm, khoảng 295–272 triệu năm trước: sớm hơn khủng long hàng chục triệu năm.

@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Gymnospermopsida › Glossopteridales › Glossopteridaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
-
 | Niên đại | Sống khoảng 298–250 triệu năm trước |
+
 ## Thời đại
 
 Kỷ Permi, khoảng 299–252 triệu năm trước.

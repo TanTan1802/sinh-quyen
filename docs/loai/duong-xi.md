@@ -10,8 +10,9 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Polypodiopsida › Polypodiales › Dennstaedtiaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
-
 | Niên đại | Dòng dõi có từ khoảng 360 triệu năm trước (hoá thạch sống) |
+| Khác biệt tiến hóa (ED) | 21.0 triệu năm [20.1–22.1], hơn 89.9% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |
+
 ## Nhận dạng
 
 Lá lớn chia nhiều thuỳ, mọc lên từ thân ngầm; lá non cuộn tròn như đầu vĩ cầm.

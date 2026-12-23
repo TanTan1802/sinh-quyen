@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Liliopsida › Poales › Poaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
-
 | Bị ăn bởi | [Voi châu Á](voi.md), [Bò tót](bo-tot.md), [Hươu sao](huou-sao.md) |
+| Khác biệt tiến hóa (ED) | 7.76 triệu năm [2.61–12.3], hơn 57.5% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |
 
 ## Nhận dạng
 

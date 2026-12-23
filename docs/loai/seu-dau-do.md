@@ -11,6 +11,7 @@
 | Phân loại | Động vật (Animalia) › Chordata › Aves › Gruiformes › Gruidae |
 | Dinh dưỡng | Ăn tạp |
 | Ăn | [Năng kim](co-nang.md) |
+| Khác biệt tiến hóa (ED) | 6.60 triệu năm [5.11–9.07], hơn 48.8% trong 9993 loài trên cây chim (Jetz và cộng sự 2012, 100 cây); Jetz 2012 vẫn xếp sếu đầu đỏ vào chi Grus (nay tách thành Antigone) |
 
 ## Nhận dạng
 

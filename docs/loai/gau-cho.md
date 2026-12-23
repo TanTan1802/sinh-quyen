@@ -11,6 +11,7 @@
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Carnivora › Ursidae |
 | Dinh dưỡng | Ăn tạp |
 | Ăn | [Mối đất](moi.md) |
+| Khác biệt tiến hóa (ED) | 5.20 triệu năm [3.86–6.37], hơn 62.7% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

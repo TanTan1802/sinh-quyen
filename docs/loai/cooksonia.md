@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Rhyniopsida › (chưa xếp) › (chưa xếp) |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
-
 | Niên đại | Sống khoảng 433–393 triệu năm trước |
+
 ## Thời đại
 
 Kỷ Silur muộn đến đầu kỷ Devon, khoảng 430–400 triệu năm trước.

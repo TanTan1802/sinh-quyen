@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Động vật (Animalia) › Arthropoda › Dinocaridida › Radiodonta › Anomalocarididae |
 | Dinh dưỡng | Ăn thịt |
-
 | Niên đại | Sống khoảng 515–499 triệu năm trước |
+
 ## Thời đại
 
 Kỷ Cambri, khoảng 508 triệu năm trước.

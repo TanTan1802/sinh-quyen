@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Magnoliopsida › Lamiales › Acanthaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
-
 | Bị ăn bởi | [Cua ăn lá đước](cua-la-duoc.md) |
+| Khác biệt tiến hóa (ED) | 31.7 triệu năm [13.9–34.4], hơn 96.0% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |
 
 ## Nhận dạng
 

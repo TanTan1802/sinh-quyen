@@ -11,8 +11,8 @@
 | Phân loại | Động vật (Animalia) › Chordata › Reptilia › Crocodylia › Crocodylidae |
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Cá chép](ca-chep.md), [Ếch đồng](ech-dong.md) |
-
 | Niên đại | Dòng dõi có từ khoảng 95 triệu năm trước (hoá thạch sống) |
+
 ## Nhận dạng
 
 Dài tới khoảng 3–4 m, mõm rộng, màu xám ô liu; có một gờ xương sau mắt.

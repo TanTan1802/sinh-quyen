@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Progymnospermopsida › Archaeopteridales › Archaeopteridaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
-
 | Niên đại | Sống khoảng 385–359 triệu năm trước |
+
 ## Thời đại
 
 Kỷ Devon muộn, khoảng 385–360 triệu năm trước.

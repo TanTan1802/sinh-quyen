@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Reptilia › Squamata › Mosasauridae |
 | Dinh dưỡng | Ăn thịt |
-
 | Niên đại | Sống khoảng 82–66 triệu năm trước |
+
 ## Thời đại
 
 Kỷ Phấn trắng muộn, khoảng 82–66 triệu năm trước.

@@ -12,6 +12,7 @@
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Châu chấu](chau-chau.md), [Kiến vàng](kien-vang.md) |
 | Bị ăn bởi | [Cò trắng](co-trang.md), [Diều hâu](dieu-hau.md), [Cá sấu Xiêm](ca-sau-xiem.md), [Rắn ráo](ran-rao.md) |
+| Khác biệt tiến hóa (ED) | 21.3 triệu năm [14.4–28.1], hơn 71.5% trong 7238 loài trên cây lưỡng cư (Jetz và cộng sự 2018, 100 cây) |
 
 ## Nhận dạng
 

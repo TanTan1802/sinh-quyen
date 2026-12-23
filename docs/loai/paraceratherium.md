@@ -10,8 +10,8 @@ _Chưa tìm được ảnh có giấy phép mở._
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Perissodactyla › Paraceratheriidae |
 | Dinh dưỡng | Ăn thực vật |
-
 | Niên đại | Sống khoảng 34–23 triệu năm trước |
+
 ## Thời đại
 
 Thế Oligocene, khoảng 34–23 triệu năm trước.

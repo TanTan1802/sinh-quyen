@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Động vật (Animalia) › Arthropoda › Trilobita › Redlichiida › Paradoxididae |
 | Dinh dưỡng | Ăn tạp |
-
 | Niên đại | Sống khoảng 506–497 triệu năm trước |
+
 ## Thời đại
 
 Kỷ Cambri giữa, khoảng 500 triệu năm trước.

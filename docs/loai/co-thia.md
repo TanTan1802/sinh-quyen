@@ -11,6 +11,7 @@
 | Phân loại | Động vật (Animalia) › Chordata › Aves › Pelecaniformes › Threskiornithidae |
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Cua ăn lá đước](cua-la-duoc.md) |
+| Khác biệt tiến hóa (ED) | 15.8 triệu năm [9.75–26.5], hơn 89.8% trong 9993 loài trên cây chim (Jetz và cộng sự 2012, 100 cây) |
 
 ## Nhận dạng
 

@@ -11,6 +11,7 @@
 | Phân loại | Động vật (Animalia) › Chordata › Aves › Galliformes › Phasianidae |
 | Dinh dưỡng | Ăn tạp |
 | Ăn | [Cỏ lau](co-lau.md) |
+| Khác biệt tiến hóa (ED) | 8.17 triệu năm [5.54–12.5], hơn 61.9% trong 9993 loài trên cây chim (Jetz và cộng sự 2012, 100 cây) |
 
 ## Nhận dạng
 

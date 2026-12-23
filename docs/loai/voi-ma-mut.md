@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Proboscidea › Elephantidae |
 | Dinh dưỡng | Ăn thực vật |
-
 | Niên đại | Sống khoảng 0,4–0,004 triệu năm trước |
+
 ## Thời đại
 
 Khoảng 700 nghìn đến 4 nghìn năm trước.

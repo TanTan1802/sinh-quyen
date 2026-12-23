@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Reptilia › Saurischia › Tyrannosauridae |
 | Dinh dưỡng | Ăn thịt |
-
 | Niên đại | Sống khoảng 68–66 triệu năm trước |
+
 ## Thời đại
 
 Cuối kỷ Phấn trắng, khoảng 68–66 triệu năm trước.

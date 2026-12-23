@@ -12,6 +12,7 @@
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Chuột đồng](chuot-dong.md), [Ếch đồng](ech-dong.md) |
 | Bị ăn bởi | [Diều hâu](dieu-hau.md), [Rắn hổ mang chúa](ran-ho-mang-chua.md) |
+| Khác biệt tiến hóa (ED) | 9.06 triệu năm [3.86–15.3], hơn 38.9% trong 9755 loài trên cây bò sát có vảy (Tonini và cộng sự 2016, 100 cây) |
 
 ## Nhận dạng
 

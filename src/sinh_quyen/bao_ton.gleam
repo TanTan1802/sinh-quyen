@@ -7,6 +7,7 @@ import gleam/list
 import gleam/option
 import gleam/order
 import gleam/string
+import sinh_quyen/du_lieu/ed_cay.{type EdLoai, type NguonCay}
 import sinh_quyen/loai.{type Loai, type MoiDeDoa, type TinhTrang}
 
 pub type ThongKe {
@@ -97,7 +98,8 @@ pub type Edge {
   Edge(loai: Loai, ed: Float, ge: Int, diem: Float)
 }
 
-/// Mức "khác biệt tiến hóa" (ED), giản lược.
+/// Mức "khác biệt tiến hóa" (ED), giản lược: không có đơn vị, chỉ dùng khi
+/// loài chưa có trên cây phát sinh nào (xem `xep_hang_edge_that`).
 ///
 /// EDGE thật tính ED từ chiều dài nhánh trên cây phát sinh chủng loại.
 /// Ở đây ta xấp xỉ: với mỗi bậc Lớp, Bộ, Họ, Chi, cộng 1/n, trong đó n là số
@@ -140,4 +142,90 @@ pub fn xep_hang_edge(ds: List(Loai)) -> List(Edge) {
     float.compare(b.diem, a.diem)
     |> order.break_tie(string.compare(a.loai.ma, b.loai.ma))
   })
+}
+
+// ── EDGE với ED thật từ cây phát sinh có định tuổi ───────────────────
+
+pub type EdgeThat {
+  EdgeThat(loai: Loai, ed: EdLoai, nguon: NguonCay, ge: Int, diem: Float)
+}
+
+fn nguon_cua(ma: String) -> Result(NguonCay, Nil) {
+  list.find(ed_cay.nguon(), fn(n) { n.ma == ma })
+}
+
+/// ED thật (trung vị, triệu năm) của một loài, nếu loài có trên cây.
+pub fn ed_that(l: Loai) -> Result(EdLoai, Nil) {
+  list.find(ed_cay.tat_ca(), fn(e) { e.ma_loai == l.ma })
+}
+
+/// EDGE = ln(1 + ED) + GE · ln 2 (Isaac và cộng sự 2007), ED là trung vị
+/// qua các cây hậu nghiệm, tính bằng triệu năm. Chỉ loài vừa có ED thật vừa
+/// có mức IUCN rõ ràng.
+pub fn xep_hang_edge_that(ds: List(Loai)) -> List(EdgeThat) {
+  ds
+  |> list.filter(loai.dang_song)
+  |> list.filter_map(fn(l) {
+    case loai.muc_ge(l.tinh_trang), ed_that(l) {
+      Ok(ge), Ok(e) -> {
+        let assert Ok(n) = nguon_cua(e.nguon)
+        let assert Ok(ln) = float.logarithm(1.0 +. e.trung_vi)
+        Ok(EdgeThat(l, e, n, ge, ln +. int.to_float(ge) *. ln2))
+      }
+      _, _ -> Error(Nil)
+    }
+  })
+  |> list.sort(fn(a, b) {
+    float.compare(b.diem, a.diem)
+    |> order.break_tie(string.compare(a.loai.ma, b.loai.ma))
+  })
+}
+
+/// Loài đang sống chưa vào được bảng EDGE thật, kèm lý do.
+pub fn ngoai_bang_edge(ds: List(Loai)) -> List(#(Loai, String)) {
+  ds
+  |> list.filter(loai.dang_song)
+  |> list.filter_map(fn(l) {
+    case ed_that(l), loai.muc_ge(l.tinh_trang) {
+      Ok(_), Ok(_) -> Error(Nil)
+      Ok(_), Error(Nil) ->
+        Ok(#(
+          l,
+          "có ED nhưng IUCN chưa đánh giá hoặc thiếu dữ liệu (không có GE)",
+        ))
+      Error(Nil), _ ->
+        case list.find(ed_cay.khong_co(), fn(x) { x.0 == l.ma }) {
+          Ok(#(_, ly_do)) -> Ok(#(l, ly_do))
+          Error(Nil) -> Ok(#(l, "chưa có trên cây"))
+        }
+    }
+  })
+}
+
+/// Hệ số tương quan hạng Spearman (thứ hạng trung bình cho giá trị bằng nhau).
+pub fn spearman(cap: List(#(Float, Float))) -> Float {
+  let hang = fn(xs: List(Float)) {
+    let sap = list.sort(xs, float.compare)
+    list.map(xs, fn(x) {
+      let nho = list.count(sap, fn(v) { v <. x })
+      let bang = list.count(sap, fn(v) { v == x })
+      int.to_float(nho) +. { int.to_float(bang) +. 1.0 } /. 2.0
+    })
+  }
+  let a = hang(list.map(cap, fn(c) { c.0 }))
+  let b = hang(list.map(cap, fn(c) { c.1 }))
+  let n = int.to_float(list.length(cap))
+  let tb = fn(x: List(Float)) { float.sum(x) /. n }
+  let ma = tb(a)
+  let mb = tb(b)
+  let cov = float.sum(list.map2(a, b, fn(x, y) { { x -. ma } *. { y -. mb } }))
+  let va = float.sum(list.map(a, fn(x) { { x -. ma } *. { x -. ma } }))
+  let vb = float.sum(list.map(b, fn(y) { { y -. mb } *. { y -. mb } }))
+  case va *. vb >. 0.0 {
+    True -> {
+      let assert Ok(c) = float.square_root(va *. vb)
+      cov /. c
+    }
+    False -> 0.0
+  }
 }

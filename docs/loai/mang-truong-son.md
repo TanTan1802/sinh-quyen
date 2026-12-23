@@ -10,6 +10,7 @@
 |---|---|
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Artiodactyla › Cervidae |
 | Dinh dưỡng | Ăn thực vật |
+| Khác biệt tiến hóa (ED) | 2.00 triệu năm [1.36–2.77], hơn 8.3% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

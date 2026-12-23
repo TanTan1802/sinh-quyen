@@ -11,6 +11,7 @@
 | Phân loại | Động vật (Animalia) › Chordata › Mammalia › Carnivora › Felidae |
 | Dinh dưỡng | Ăn thịt |
 | Ăn | [Voọc Hà Tĩnh](vooc-ha-tinh.md), [Voọc đen má trắng](vooc-den-ma-trang.md), [Voọc mông trắng](vooc-mong-trang.md) |
+| Khác biệt tiến hóa (ED) | 3.90 triệu năm [2.83–5.05], hơn 43.6% trong 5911 loài trên cây thú (Upham và cộng sự 2019, 100 cây) |
 
 ## Nhận dạng
 

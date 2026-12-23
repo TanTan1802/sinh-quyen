@@ -10,8 +10,8 @@
 |---|---|
 | Phân loại | Thực vật (Plantae) › Tracheophyta › Liliopsida › Poales › Poaceae |
 | Dinh dưỡng | Tự dưỡng (quang hợp) |
-
 | Bị ăn bởi | [Nai](nai.md), [Lợn rừng](heo-rung.md), [Công](cong.md), [Mối đất](moi.md) |
+| Khác biệt tiến hóa (ED) | 8.34 triệu năm [3.21–10.8], hơn 62.2% trong 117924 loài trên cây dương xỉ và thực vật có hạt (Carruthers và cộng sự 2026, 100 cây) |
 
 ## Nhận dạng
 
