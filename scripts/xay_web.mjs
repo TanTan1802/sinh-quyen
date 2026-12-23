@@ -15,6 +15,7 @@ const diem_vao = [
   "sinh_quyen/sinh_quyen/cau_truc.mjs",
   "sinh_quyen/sinh_quyen/phan_ung.mjs",
   "sinh_quyen/sinh_quyen/du_lieu/cho_an.mjs",
+  "sinh_quyen/sinh_quyen/doc_du_lieu.mjs",
   "sinh_quyen/sinh_quyen/gillespie_san_moi.mjs",
   "sinh_quyen/sinh_quyen/manh_song.mjs",
   "sinh_quyen/sinh_quyen/luoi_2d.mjs",

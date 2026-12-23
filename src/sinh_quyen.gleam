@@ -151,6 +151,7 @@ SINH THÁI
   on-dinh ngau-nhien [s=] [pm=]          Phổ trị riêng của ma trận ngẫu nhiên và elip
   cau-truc [ho-sinh|san-moi] [ket-noi]   Cấu trúc lồng / mô-đun và ổn định (Thébault & Fontaine)
   phan-ung [gammarus|bythotrephes]       Ước lượng phản ứng chức năng từ thí nghiệm cho ăn thật, chọn mô hình bằng AIC
+  phan-ung tep=<csv|json> T=<giờ>        … từ dữ liệu cho ăn của bạn (xuat= để ghi bộ có sẵn ra CSV / JSON)
   ngau-nhien [mã] [n=] [th=] [svg=]     Quần thể nhỏ & may rủi (Gillespie), MVP, ảnh SVG
   can-huyet [mã] [B=] [ne=] [nhap=]     Cận huyết, vòng xoáy tuyệt chủng, cứu hộ di truyền
 CỘNG SINH & THỤ PHẤN

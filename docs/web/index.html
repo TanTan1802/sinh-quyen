@@ -205,8 +205,19 @@ svg.bd text{fill:var(--ink2);font-size:12px;font-family:inherit}
 .pu tr.pu-hang{cursor:pointer}
 .pu tr.pu-hang.chon td{background:var(--luoi)}
 .pu tr.pu-hang:focus-visible{outline:2px solid var(--s0);outline-offset:-2px}
+.pu .pu-tep{border-top:1px solid var(--vien);margin:4px 0 14px;padding-top:14px}
+.pu .pu-tep .hang{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.pu .pu-tep input[type=number]{width:6em;font:inherit;min-height:40px;padding:4px 8px;border:1px solid var(--vien);border-radius:8px;background:var(--bg);color:var(--ink)}
+.pu .an-tep{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.pu .nut-tep{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:10px;border:1px dashed var(--rung2);background:var(--bg);cursor:pointer;text-align:center}
+.pu .nut-tep:hover{border-style:solid}
+.pu .an-tep:focus-visible+.nut-tep{outline:2px solid var(--s0);outline-offset:2px}
+.pu .nut-tep.keo{background:var(--luoi);border-style:solid}
+.pu button.lien-ket{min-height:0;padding:0;border:0;background:none;color:var(--rung2);text-decoration:underline;font-size:inherit}
+.pu #pu-tep-ghi{font-size:13px;color:var(--ink2);margin:8px 0 0}
+.pu #pu-tep-ghi.loi{color:light-dark(#b3261e,#ff8a80)}
 .pu #pu-bang table{min-width:760px}
-.pu #pu-bang td:first-child{white-space:nowrap}
+.pu #pu-bang td:first-child,.pu #pu-bang th{white-space:nowrap}
 .pu i.pu-o{display:inline-block;width:18px;border-top:3px solid;vertical-align:middle;margin-right:8px}
 .pu #pu-nhom .nut{margin-bottom:10px}
 .pu #pu-nhom .nut button{flex:1 1 auto}
@@ -626,6 +637,12 @@ footer p{margin:0 0 6px;max-width:80ch}
     <div class="luoi-chinh">
       <aside aria-label="Chọn bộ dữ liệu">
         <div id="pu-nhom"></div>
+        <div class="pu-tep">
+          <div class="hang"><label for="puT">Thời gian T của tệp</label><span><input type="number" id="puT" min="0" step="any" placeholder="giờ" inputmode="decimal"> giờ</span></div>
+          <input type="file" id="puTep" class="an-tep" accept=".csv,.tsv,.txt,.json,text/csv,application/json">
+          <label for="puTep" class="nut-tep" role="button">📂 Dùng dữ liệu của bạn (CSV hoặc JSON)</label>
+          <p class="ghi" id="pu-tep-ghi" role="status">Tệp chỉ được đọc trong trình duyệt này, không gửi đi đâu. CSV cần cột <code>density</code> và <code>eaten</code> (tùy chọn <code>group</code>) và cần T. Tải mẫu: <button type="button" class="lien-ket" data-mau="csv">gammarus.csv</button> · <button type="button" class="lien-ket" data-mau="json">bythotrephes.json</button></p>
+        </div>
         <p class="ghi" style="font-size:13px;color:var(--ink2);margin:0">Gammarus: tôm nước ngọt bản địa và xâm hại ở Ireland ăn ấu trùng ruồi đen, 40 giờ (Paterson và cộng sự 2014). Bythotrephes: bọ nước ăn con mồi ba cỡ, 12 giờ (Barrios-O'Neill). Số liệu lấy nguyên từ gói R <code>frair</code> (Pritchard và cộng sự 2017).</p>
         <p class="ghi" style="font-size:13px;color:var(--ink2)">Loại I: Nₑ = N₀(1 − e<sup>−aT</sup>). Loại II: Nₑ = N₀(1 − e<sup>a(Nₑh − T)</sup>). Loại III: như loại II với a = b·N₀. Lũy thừa: a = b·N₀<sup>q</sup>. ΔAICc ≤ 2: vẫn được ủng hộ; khi đó chọn mô hình ít tham số hơn.</p>
       </aside>

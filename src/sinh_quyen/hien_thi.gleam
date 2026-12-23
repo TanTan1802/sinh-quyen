@@ -106,6 +106,10 @@ pub fn tia_lua(chuoi: List(Float), rong: Int) -> String {
 @external(javascript, "../sinh_quyen_node.mjs", "co_mau")
 pub fn co_mau() -> Bool
 
+/// Đọc một tệp văn bản UTF-8.
+@external(javascript, "../sinh_quyen_node.mjs", "doc_tep")
+pub fn doc_tep(duong_dan: String) -> Result(String, String)
+
 /// Ghi một tệp văn bản (tạo thư mục nếu cần).
 @external(javascript, "../sinh_quyen_node.mjs", "ghi_tep")
 pub fn ghi_tep(duong_dan: String, noi_dung: String) -> Result(Nil, String)

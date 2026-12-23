@@ -4,9 +4,11 @@
 import gleam/float
 import gleam/int
 import gleam/list
+import gleam/option.{type Option, None, Some}
 import gleam/result
 import gleam/string
 import sinh_quyen/bieu_do.{type Hinh, BieuDo, Cham, Chuoi, Dam, Duong, Truc}
+import sinh_quyen/doc_du_lieu
 import sinh_quyen/du_lieu/cho_an.{type BoDuLieu, type Nhom}
 import sinh_quyen/hien_thi
 import sinh_quyen/phan_ung.{type Khop, type XepHang, LoaiII, LoaiIII} as pu
@@ -21,6 +23,8 @@ a = b·N₀, lũy thừa a = b·N₀^q) bằng hợp lý cực đại nhị th�
 (2001): hồi quy logistic tỉ lệ bị ăn theo N₀.
 
   gleam run -- phan-ung [bộ dữ liệu] [nhom=<mã>] [svg=<tệp>]
+  gleam run -- phan-ung tep=<tệp.csv|tệp.json> T=<giờ> [nhom=<mã>]
+  gleam run -- phan-ung <bộ dữ liệu> xuat=<tệp.csv|tệp.json>
 
 Bộ dữ liệu (thật, lấy từ gói R frair):
   gammarus       Gammarus ăn ấu trùng ruồi đen, 40 giờ (Paterson và cộng sự 2014)
@@ -28,18 +32,40 @@ Bộ dữ liệu (thật, lấy từ gói R frair):
   bythotrephes   bọ nước Bythotrephes ăn mồi ba cỡ, 12 giờ (Barrios-O'Neill)
                  nhóm: nho, vua, lon
 
+Dữ liệu của bạn (tep=):
+  CSV, dòng đầu là tên cột; dấu phân cách , ; hoặc tab tự nhận:
+    density,eaten,group          (hoặc n0 / mat_do, an / bi_an, nhom / spp)
+    2,1,A
+    4,3,A
+  Tùy chọn cột alive (còn sống): nếu có thì phải bằng density − eaten.
+  JSON: mảng [{\"density\": 2, \"eaten\": 1, \"group\": \"A\"}, …], hoặc đối tượng
+  {\"thoi_gian\": 24, \"nhom\": [{\"ten\": \"A\", \"thi_nghiem\": [[2, 1], [4, 3]]}]}
+  (dạng xuat=…json ghi ra). T là thời gian mỗi lần thí nghiệm, tính bằng giờ;
+  bắt buộc với CSV, với JSON thì có thể ghi trong tệp. Mỗi nhóm cần ≥ 5 lần
+  thí nghiệm ở ≥ 2 mật độ. Mồi phải KHÔNG được thay trong lúc thí nghiệm.
+
 Ví dụ:
   gleam run -- phan-ung
   gleam run -- phan-ung gammarus
-  gleam run -- phan-ung bythotrephes nhom=vua svg=vua.svg"
+  gleam run -- phan-ung bythotrephes nhom=vua svg=vua.svg
+  gleam run -- phan-ung gammarus xuat=gammarus.csv
+  gleam run -- phan-ung tep=gammarus.csv T=40 nhom=g-pulex-xam-hai"
 }
 
 pub type TuyChon {
-  TuyChon(bo: List(BoDuLieu), nhom: String, svg: String)
+  TuyChon(
+    bo: List(BoDuLieu),
+    nhom: String,
+    svg: String,
+    tep: String,
+    thoi_gian: Option(Float),
+    xuat: String,
+  )
 }
 
+/// Đọc tùy chọn (chưa đọc tệp).
 pub fn doc(args: List(String)) -> Result(TuyChon, String) {
-  list.try_fold(args, TuyChon(cho_an.tat_ca(), "", ""), fn(tc, a) {
+  list.try_fold(args, TuyChon(cho_an.tat_ca(), "", "", "", None, ""), fn(tc, a) {
     case
       list.find(cho_an.tat_ca(), fn(b) { b.ma == a }),
       string.split_once(a, "=")
@@ -47,35 +73,112 @@ pub fn doc(args: List(String)) -> Result(TuyChon, String) {
       Ok(b), _ -> Ok(TuyChon(..tc, bo: [b]))
       _, Ok(#("nhom", v)) -> Ok(TuyChon(..tc, nhom: v))
       _, Ok(#("svg", v)) -> Ok(TuyChon(..tc, svg: v))
+      _, Ok(#("tep", v)) -> Ok(TuyChon(..tc, tep: v))
+      _, Ok(#("xuat", v)) -> Ok(TuyChon(..tc, xuat: v))
+      _, Ok(#(k, v)) if k == "T" || k == "t" ->
+        case doc_du_lieu.so_thuc(v) {
+          Ok(t) if t >. 0.0 -> Ok(TuyChon(..tc, thoi_gian: Some(t)))
+          _ -> Error("'T' phải là số giờ > 0, ví dụ T=24.")
+        }
       _, _ -> Error("Không hiểu tùy chọn '" <> a <> "'.")
     }
   })
   |> result.try(fn(tc) {
-    case tc.nhom {
-      "" -> Ok(tc)
-      ma ->
-        case list.any(tc.bo, fn(b) { list.any(b.nhom, fn(n) { n.ma == ma }) }) {
-          True -> Ok(tc)
-          False ->
-            Error(
-              "Không có nhóm '"
-              <> ma
-              <> "'. Các nhóm: "
-              <> string.join(
-                list.flat_map(tc.bo, fn(b) { list.map(b.nhom, fn(n) { n.ma }) }),
-                ", ",
-              )
-              <> ".",
-            )
-        }
+    case tc.tep, tc.thoi_gian, tc.xuat, tc.bo {
+      "", Some(_), _, _ -> Error("'T' chỉ dùng cùng tep=<tệp>.")
+      "", _, x, [_, _, ..] if x != "" ->
+        Error(
+          "xuat= cần chọn một bộ dữ liệu: gammarus, bythotrephes, hoặc tep=<tệp>.",
+        )
+      _, _, _, _ -> Ok(tc)
     }
   })
 }
 
+/// Đọc tệp dữ liệu (nếu có) rồi kiểm tra mã nhóm.
+pub fn nap(
+  tc: TuyChon,
+  doc_tep: fn(String) -> Result(String, String),
+) -> Result(TuyChon, String) {
+  use tc <- result.try(case tc.tep {
+    "" -> Ok(tc)
+    tep -> {
+      use van_ban <- result.try(
+        doc_tep(tep)
+        |> result.map_error(fn(e) { "Không đọc được tệp " <> tep <> ": " <> e }),
+      )
+      use bo <- result.map(doc_du_lieu.doc(tep, van_ban, tc.thoi_gian))
+      TuyChon(..tc, bo: [bo])
+    }
+  })
+  case tc.nhom {
+    "" -> Ok(tc)
+    ma ->
+      case list.any(tc.bo, fn(b) { list.any(b.nhom, fn(n) { n.ma == ma }) }) {
+        True -> Ok(tc)
+        False ->
+          Error(
+            "Không có nhóm '"
+            <> ma
+            <> "'. Các nhóm: "
+            <> string.join(
+              list.flat_map(tc.bo, fn(b) { list.map(b.nhom, fn(n) { n.ma }) }),
+              ", ",
+            )
+            <> ".",
+          )
+      }
+  }
+}
+
 pub fn chay(args: List(String)) -> String {
-  case doc(args) {
+  case doc(args) |> result.try(nap(_, hien_thi.doc_tep)) {
     Error(e) -> "❌ " <> e <> "\nXem hướng dẫn: gleam run -- phan-ung tro-giup"
+    Ok(TuyChon(xuat: xuat, ..) as tc) if xuat != "" -> xuat_tep(tc)
     Ok(tc) -> bao_cao(tc, hien_thi.co_mau())
+  }
+}
+
+fn xuat_tep(tc: TuyChon) -> String {
+  let assert [b, ..] = tc.bo
+  let b = case tc.nhom {
+    "" -> b
+    ma -> cho_an.BoDuLieu(..b, nhom: list.filter(b.nhom, fn(n) { n.ma == ma }))
+  }
+  let la_json = string.ends_with(string.lowercase(tc.xuat), ".json")
+  let noi_dung = case la_json {
+    True -> doc_du_lieu.sang_json(b)
+    False -> doc_du_lieu.sang_csv(b)
+  }
+  let so_lan = list.fold(b.nhom, 0, fn(s, n) { s + list.length(n.thi_nghiem) })
+  case hien_thi.ghi_tep(tc.xuat, noi_dung) {
+    Error(e) -> "❌ Không ghi được " <> tc.xuat <> ": " <> e
+    Ok(Nil) ->
+      [
+        "💾 Đã ghi "
+          <> tc.xuat
+          <> case la_json {
+          True -> " (JSON)"
+          False -> " (CSV)"
+        }
+          <> ": "
+          <> b.ten
+          <> " · "
+          <> int.to_string(list.length(b.nhom))
+          <> " nhóm · "
+          <> int.to_string(so_lan)
+          <> " lần thí nghiệm · T = "
+          <> bieu_do.so_gon(b.thoi_gian)
+          <> " giờ",
+        "   Nguồn: " <> b.nguon,
+        "   Khớp lại: gleam run -- phan-ung tep="
+          <> tc.xuat
+          <> case la_json {
+          True -> ""
+          False -> " T=" <> bieu_do.so_gon(b.thoi_gian)
+        },
+      ]
+      |> string.join("\n")
   }
 }
 
@@ -129,13 +232,20 @@ fn phan_bo(
           [
             "",
             "━━ " <> b.ten <> " ━━",
-            "   Kẻ săn: "
-              <> b.ke_san
-              <> " · con mồi: "
-              <> b.con_moi
-              <> " · T = "
-              <> bieu_do.so_gon(b.thoi_gian)
-              <> " giờ",
+            case b.ma {
+              "tep" ->
+                "   Dữ liệu từ tệp · T = "
+                <> bieu_do.so_gon(b.thoi_gian)
+                <> " giờ"
+              _ ->
+                "   Kẻ săn: "
+                <> b.ke_san
+                <> " · con mồi: "
+                <> b.con_moi
+                <> " · T = "
+                <> bieu_do.so_gon(b.thoi_gian)
+                <> " giờ"
+            },
             "   Nguồn: " <> b.nguon,
           ],
           list.flat_map(kq, fn(c) { phan_nhom(b, c.0, c.1, mau) }),

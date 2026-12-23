@@ -14,6 +14,7 @@ import sinh_quyen/cau_truc as ct
 import sinh_quyen/cong_sinh as cs
 import sinh_quyen/dia_chat
 import sinh_quyen/do_vui
+import sinh_quyen/doc_du_lieu as ddl
 import sinh_quyen/du_lieu
 import sinh_quyen/du_lieu/anh
 import sinh_quyen/du_lieu/bai_viet
@@ -23,6 +24,7 @@ import sinh_quyen/gillespie_san_moi as gsm
 import sinh_quyen/hien_thi
 import sinh_quyen/ho_sinh as hs
 import sinh_quyen/lenh_luoi_dong
+import sinh_quyen/lenh_phan_ung
 import sinh_quyen/lenh_quan_the
 import sinh_quyen/loai
 import sinh_quyen/luoi_2d as l2
@@ -2459,4 +2461,118 @@ pub fn phan_ung_cli_test() {
   assert string.contains(sinh_quyen.chay(["phan-ung", "nhom=xyz"]), "❌")
   assert string.contains(sinh_quyen.chay(["phan-ung", "x"]), "❌")
   assert string.contains(sinh_quyen.chay(["phan-ung", "tro-giup"]), "Juliano")
+}
+
+// ── Đọc dữ liệu CSV / JSON ───────────────────────────────────────────
+
+pub fn csv_ngoac_kep_test() {
+  // Ngoặc kép, "" bên trong, dấu phân cách và xuống dòng trong ô, CRLF.
+  let assert Ok(d) =
+    ddl.csv("a,b,c\r\n1,\"x, \"\"y\"\"\",3\n\"dòng\nhai\",,\n\n", ",")
+  assert d == [["a", "b", "c"], ["1", "x, \"y\"", "3"], ["dòng\nhai", "", ""]]
+  assert ddl.csv("a\n\"chưa đóng", ",") |> result_loi
+  // BOM của Excel và dấu ; được tự nhận.
+  assert ddl.doan_phan_cach("\u{FEFF}N0;an;nhom\n2;1;A") == ";"
+  assert ddl.doan_phan_cach("\"a;b\",c\n") == ","
+  assert ddl.doan_phan_cach("a\tb\tc") == "\t"
+}
+
+fn result_loi(r: Result(a, b)) -> Bool {
+  case r {
+    Ok(_) -> False
+    Error(_) -> True
+  }
+}
+
+pub fn csv_thi_nghiem_test() {
+  let van_ban =
+    "\u{FEFF}N0;an;con_song;nhom\n2;1;1;Ấu trùng\n4;2;2;Ấu trùng\n6;3;3;Ấu trùng\n8;3,0;5;Ấu trùng\n10;4;6;Ấu trùng\n"
+  let assert Ok(b) = ddl.tu_csv(van_ban, "x.csv", 24.0)
+  let assert [n] = b.nhom
+  assert n.ma == "au-trung"
+  assert n.ten == "Ấu trùng"
+  assert n.thi_nghiem == [#(2, 1), #(4, 2), #(6, 3), #(8, 3), #(10, 4)]
+  assert b.thoi_gian == 24.0
+  // Lỗi chỉ rõ dòng.
+  let loi = fn(v) {
+    case ddl.tu_csv(v, "x", 1.0) {
+      Error(e) -> e
+      Ok(_) -> ""
+    }
+  }
+  assert string.contains(loi("density,eaten\n2,1\n2,3\n"), "dòng 3")
+  assert string.contains(loi("density,eaten,alive\n2,1,0\n"), "khác N₀")
+  assert string.contains(loi("density,eaten\n2,x\n"), "không phải số nguyên")
+  assert string.contains(loi("density,foo\n2,1\n"), "cột số bị ăn")
+  assert string.contains(loi("density,eaten\n2,1\n4,1\n"), "ít nhất 5")
+  assert string.contains(
+    loi("density,eaten\n4,1\n4,1\n4,1\n4,1\n4,1\n"),
+    "một mật độ",
+  )
+}
+
+pub fn json_thi_nghiem_test() {
+  let mang =
+    "[{\"density\": 2, \"eaten\": 1, \"group\": 7}, {\"n0\": 4, \"an\": \"2\", \"group\": 7},
+      {\"density\": 6, \"eaten\": 3.0, \"group\": 7}, {\"density\": 8, \"eaten\": 3, \"group\": 7},
+      {\"density\": 10, \"eaten\": 4, \"alive\": 6, \"group\": 7}]"
+  let assert Ok(b) = ddl.tu_json(mang, "x.json", Some(12.0))
+  let assert [n] = b.nhom
+  assert n.ten == "7"
+  assert n.thi_nghiem == [#(2, 1), #(4, 2), #(6, 3), #(8, 3), #(10, 4)]
+  // Mảng bản ghi cần T từ dòng lệnh.
+  assert ddl.tu_json(mang, "x.json", None) |> result_loi
+  let loi = fn(v) {
+    case ddl.tu_json(v, "x", Some(1.0)) {
+      Error(e) -> e
+      Ok(_) -> ""
+    }
+  }
+  assert string.contains(loi("[{\"density\": 2}]"), "trường eaten")
+  assert string.contains(
+    loi("[{\"density\": 2.5, \"eaten\": 1}]"),
+    "[1].density",
+  )
+  assert string.contains(loi("{\"nhom\": 3}"), "cần mảng")
+  assert string.contains(loi("{hỏng"), "JSON không hợp lệ")
+}
+
+pub fn xuat_doc_vong_tron_test() {
+  // Ghi ra rồi đọc lại: dữ liệu y nguyên, ở cả CSV lẫn JSON.
+  list.each(cho_an.tat_ca(), fn(b) {
+    let tn = fn(bo: cho_an.BoDuLieu) {
+      list.map(bo.nhom, fn(n) { #(n.ten, n.thi_nghiem) })
+    }
+    let assert Ok(c) = ddl.tu_csv(ddl.sang_csv(b), "x.csv", b.thoi_gian)
+    assert tn(c) == tn(b)
+    let assert Ok(j) = ddl.tu_json(ddl.sang_json(b), "x.json", None)
+    assert tn(j) == tn(b)
+    assert j.thoi_gian == b.thoi_gian
+    assert j.nguon == b.nguon
+    assert list.map(j.nhom, fn(n) { n.ma }) == list.map(b.nhom, fn(n) { n.ma })
+  })
+}
+
+pub fn phan_ung_tep_test() {
+  // Lệnh đọc tệp qua hàm đọc được truyền vào: không cần đĩa trong test.
+  let tep = fn(p) {
+    case p {
+      "a.csv" -> Ok(ddl.sang_csv(cho_an.bythotrephes()))
+      _ -> Error("ENOENT")
+    }
+  }
+  let assert Ok(tc) = lenh_phan_ung.doc(["tep=a.csv", "T=12", "nhom=moi-lon"])
+  let assert Ok(tc) = lenh_phan_ung.nap(tc, tep)
+  let assert [b] = tc.bo
+  assert list.map(b.nhom, fn(n) { n.ma }) == ["moi-nho", "moi-vua", "moi-lon"]
+  let assert Ok(kq) = lenh_phan_ung.doc(["tep=a.csv", "T=12", "nhom=x"])
+  assert lenh_phan_ung.nap(kq, tep) |> result_loi
+  let assert Ok(kq) = lenh_phan_ung.doc(["tep=b.csv", "T=12"])
+  assert lenh_phan_ung.nap(kq, tep) |> result_loi
+  assert lenh_phan_ung.doc(["T=12"]) |> result_loi
+  assert lenh_phan_ung.doc(["T=0", "tep=a.csv"]) |> result_loi
+  assert lenh_phan_ung.doc(["xuat=a.csv"]) |> result_loi
+  // T kiểu Việt: dấu phẩy thập phân.
+  let assert Ok(t) = lenh_phan_ung.doc(["tep=a.csv", "T=12,5"])
+  assert t.thoi_gian == Some(12.5)
 }

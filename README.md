@@ -191,6 +191,7 @@ gleam test
 | | `on-dinh ngau-nhien [s=] [c=] [sigma=] [pm=] [d=] [hat=]` | Phổ trị riêng của một ma trận cộng đồng ngẫu nhiên, so với elip |
 | | `cau-truc [ho-sinh\|san-moi] [c=] [khoi=] [lap=] [ket-noi] [svg=]` | Cấu trúc lồng / mô-đun và ổn định của mạng hỗ sinh và lưới săn mồi |
 | | `phan-ung [gammarus\|bythotrephes] [nhom=] [svg=]` | Ước lượng phản ứng chức năng từ thí nghiệm cho ăn thật, chọn mô hình bằng AICc |
+| | `phan-ung tep=<tệp.csv\|tệp.json> T=<giờ> [nhom=]` · `phan-ung <bộ> xuat=<tệp>` | Khớp dữ liệu cho ăn của bạn; ghi bộ dữ liệu có sẵn ra CSV / JSON |
 | | `ngau-nhien [mã] [n=] [k=] [b=] [d=] [mt=] [th=] [thm=] [svg=<tệp>]` | Quần thể nhỏ & may rủi (Gillespie), quần thể tối thiểu (MVP) |
 | | `can-huyet [mã] [B=] [ne=] [g=] [nhap=] [n=] …` | Cận huyết, vòng xoáy tuyệt chủng, cứu hộ di truyền |
 | Tiền sử | `dong-thoi-gian` | 538 triệu năm sự sống, 5 lần đại tuyệt chủng, "đồng hồ 24 giờ" |
@@ -1490,6 +1491,41 @@ nhau), bốn đường đã khớp, bảng AICc và phép thử Juliano. Bấm m
 để làm nổi đường cong tương ứng. Trình duyệt khớp lại từ đầu bằng chính
 `phan_ung.gleam` đã biên dịch.
 
+### 📂 Dữ liệu của bạn: CSV và JSON (`tep=`, `xuat=`)
+
+`phan-ung` khớp được cả dữ liệu thí nghiệm của bạn. Bộ đọc nằm trong
+`doc_du_lieu.gleam`, thuần Gleam, nên chạy y hệt trên dòng lệnh lẫn trong
+trình duyệt:
+
+- **CSV** theo RFC 4180: ô trong ngoặc kép, `""` là một dấu ngoặc kép, xuống
+  dòng trong ô, CRLF, BOM của Excel. Dấu phân cách `,` `;` hoặc tab được tự nhận
+  từ dòng đầu, vì Excel tiếng Việt hay xuất bằng `;`. Cột nhận theo tên:
+  `density`/`n0`/`mat_do`, `eaten`/`an`/`bi_an`, tùy chọn `alive`/`con_song`
+  (khi có thì phải bằng N₀ − số bị ăn) và `group`/`nhom`/`spp`. Số dạng `12`,
+  `12.0` hay `12,0` đều đọc được.
+- **JSON** qua `JSON.parse` thành `Dynamic`, rồi giải bằng
+  `gleam/dynamic/decode`. Nhận hai dạng: mảng bản ghi
+  `[{"density": 2, "eaten": 1, "group": "A"}, …]`, hoặc đối tượng có siêu dữ
+  liệu `{"thoi_gian": 24, "nguon": …, "nhom": [{"ten": …, "thi_nghiem": [[2, 1], …]}]}`,
+  là dạng mà `xuat=…json` ghi ra.
+- **Lỗi chỉ đúng chỗ**: "CSV dòng 3: số bị ăn 5 phải trong [0, N₀ = 2]",
+  "JSON: cần số nguyên, gặp số ở [1].density", hay thiếu T. Mỗi nhóm phải
+  có ít nhất 5 lần thí nghiệm ở ít nhất 2 mật độ, đủ để so bốn mô hình bằng AICc.
+- **Đọc–ghi vòng tròn** được kiểm tra trong test: ghi cả hai bộ dữ liệu có sẵn
+  ra CSV và JSON rồi đọc lại, phải được đúng từng lần thí nghiệm. Khớp từ
+  `gammarus.csv` cho −ln L = 249.06, giống hệt bộ có sẵn.
+
+```bash
+gleam run -- phan-ung gammarus xuat=gammarus.csv     # ghi mẫu
+gleam run -- phan-ung tep=docs/du_lieu/gammarus.csv T=40
+gleam run -- phan-ung tep=docs/du_lieu/bythotrephes.json   # T có trong tệp
+```
+
+Hai tệp mẫu nằm trong [`docs/du_lieu/`](docs/du_lieu/), kèm nguồn trích dẫn.
+Trên trang web, nút **📂 Dùng dữ liệu của bạn** (bấm hoặc kéo thả) đọc tệp ngay
+trong trình duyệt, không gửi đi đâu. Các nhóm trong tệp hiện thành nút mới,
+và trang cũng cho tải hai tệp mẫu về.
+
 ## Các khái niệm khoa học được mô hình hóa
 
 **Phân loại & tiến hóa**
@@ -1564,7 +1600,7 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [x] Thêm sinh vật tiền sử & thời gian địa chất
 - [x] Mở rộng Sách Đỏ: mối đe dọa, nơi bảo tồn, EDGE, tuyệt chủng cục bộ
 - [ ] Thêm cột Sách Đỏ Việt Nam và nhóm bảo vệ theo Nghị định (cần nguồn chính thức)
-- [ ] Đọc dữ liệu từ file JSON/CSV bằng `gleam/dynamic/decode`
+- [x] Đọc dữ liệu từ file JSON/CSV bằng `gleam/dynamic/decode` (`phan-ung tep=`)
 - [x] Thêm quan hệ **cộng sinh** và **thụ phấn**: phân loại +/+, +/0, +/−, tuyệt chủng đồng hành, mạng thụ phấn (NODF), mô hình hỗ sinh có ngưỡng Allee
 - [x] Đưa quan hệ hỗ sinh vào `luoi-dong`: lợi ích bão hòa theo thang tốc độ, tuyệt chủng đồng hành động, bùng nổ thời gian hữu hạn
 - [x] Ổn định của lưới khi tỉ lệ hỗ sinh / ăn thịt thay đổi (Mougi & Kondoh 2012): trị riêng ma trận Jacobi tại điểm cân bằng
@@ -1626,6 +1662,7 @@ src/
     lenh_on_dinh.gleam          Lệnh CLI on-dinh
     cau_truc.gleam              Mạng lồng / mô-đun, NODF, Q (Barber), Lotka–Volterra Holling II, độ bền, đàn hồi
     lenh_cau_truc.gleam         Lệnh CLI cau-truc
+    doc_du_lieu.gleam           CSV (RFC 4180, tự nhận dấu phân cách), JSON → gleam/dynamic/decode, ghi CSV / JSON
     phan_ung.gleam              Lambert W, Rogers, Nelder–Mead, hợp lý cực đại nhị thức, AICc, Juliano
     lenh_phan_ung.gleam         Lệnh CLI phan-ung
     ngau_so.gleam               Số giả ngẫu nhiên có hạt giống (Park–Miller), Box–Muller
@@ -1655,9 +1692,10 @@ src/
     cong_sinh.gleam             Phân loại quan hệ, tuyệt chủng đồng hành, mạng thụ phấn, NODF
     ho_sinh.gleam               Mô hình hai loài hỗ sinh: RK4, cân bằng, ngưỡng Allee
     lenh_cong_sinh.gleam        Lệnh CLI cong-sinh, thu-phan, ho-sinh
-test/sinh_quyen_test.gleam      175 test (gleeunit)
+test/sinh_quyen_test.gleam      180 test (gleeunit)
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 docs/hinh/                      Ảnh SVG / PNG do chính chương trình vẽ
+docs/du_lieu/                   Thí nghiệm cho ăn mẫu (CSV, JSON) cho phan-ung tep=
 docs/web/                       Trang tương tác: index.html, app.js, moi_san.js, on_dinh.js, cau_truc.js, phan_ung.js, manh.js, luoi.js, loai.js, do_vui.js, tabs.js, sw.js, js/ (mã Gleam đã biên dịch)
 docs/anh/                       Ảnh thật của các loài + nguon.json (tác giả, giấy phép, trang gốc)
 docs/bai/                       Bài viết chi tiết từng loài (JSON, theo nhóm)

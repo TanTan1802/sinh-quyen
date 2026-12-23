@@ -4,13 +4,24 @@
 // các mô hình), nhớ kết quả và vẽ.
 import * as pu from "./js/sinh_quyen/sinh_quyen/phan_ung.mjs";
 import * as ca from "./js/sinh_quyen/sinh_quyen/du_lieu/cho_an.mjs";
+import * as dd from "./js/sinh_quyen/sinh_quyen/doc_du_lieu.mjs";
+import { Some, None } from "./js/gleam_stdlib/gleam/option.mjs";
 import { so, esc, khung, duong, tip } from "./ve.js";
 
 {
   const $ = (id) => document.getElementById(id);
   const LUU = "sinh-quyen:phan-ung:v1";
-  const BO = ca.tat_ca().toArray();
-  const NHOM = BO.flatMap((b) => b.nhom.toArray().map((n) => ({ bo: b, n })));
+  const CO_SAN = ca.tat_ca().toArray();
+  // Bộ dữ liệu của người dùng (nếu có) đứng sau các bộ có sẵn. Khóa nhóm:
+  // mã nhóm, thêm "tep/" cho nhóm trong tệp để không trùng.
+  let tep = null;
+  const khoa = (bo, n) => (bo.ma === "tep" ? "tep/" : "") + n.ma;
+  let BO = CO_SAN, NHOM = [];
+  const dung_nhom = () => {
+    BO = tep ? [...CO_SAN, tep.bo] : CO_SAN;
+    NHOM = BO.flatMap((b) => b.nhom.toArray().map((n) => ({ bo: b, n, k: khoa(b, n) })));
+  };
+  dung_nhom();
   const MO_HINH = [
     { m: new pu.LoaiI(), ma: "I", ngan: "Loại I", ct: "không bão hòa", mau: "var(--xam)", dut: true },
     { m: new pu.LoaiII(), ma: "II", ngan: "Loại II", ct: "Rogers, a hằng", mau: "var(--s0)" },
@@ -21,16 +32,68 @@ import { so, esc, khung, duong, tip } from "./ve.js";
   const ngan = (m) => ma_cua(m).ngan;
   let tt = { nhom: "celticus", noi: null };
   try { tt = { ...tt, ...JSON.parse(localStorage.getItem(LUU) || "{}") }; } catch {}
-  if (!NHOM.some((x) => x.n.ma === tt.nhom)) tt.nhom = "celticus";
+  if (!NHOM.some((x) => x.k === tt.nhom)) tt.nhom = "celticus";
 
   // Nút chọn nhóm, gom theo bộ dữ liệu.
-  $("pu-nhom").innerHTML = BO.map((b) =>
-    `<div class="nut" role="group" aria-label="${esc(b.ten)}">${b.nhom.toArray().map((n) => `<button type="button" data-nhom="${esc(n.ma)}">${esc(n.ten)}</button>`).join("")}</div>`).join("");
-  document.querySelectorAll("#pu-nhom button").forEach((b) => b.addEventListener("click", () => {
-    tt = { ...tt, nhom: b.dataset.nhom, noi: null };
-    try { localStorage.setItem(LUU, JSON.stringify({ nhom: tt.nhom })); } catch {}
+  function ve_nut() {
+    $("pu-nhom").innerHTML = BO.map((b) =>
+      (b.ma === "tep" ? `<p class="ghi" style="margin:4px 0 6px;font-size:13px">📂 ${esc(tep.ten)}</p>` : "") +
+      `<div class="nut" role="group" aria-label="${esc(b.ten)}">${b.nhom.toArray().map((n) => `<button type="button" data-nhom="${esc(khoa(b, n))}">${esc(n.ten)}</button>`).join("")}</div>`).join("");
+    document.querySelectorAll("#pu-nhom button").forEach((b) => b.addEventListener("click", () => {
+      tt = { ...tt, nhom: b.dataset.nhom, noi: null };
+      // Nhóm trong tệp không nhớ qua lần mở sau: tệp không được lưu lại.
+      if (!tt.nhom.startsWith("tep/")) try { localStorage.setItem(LUU, JSON.stringify({ nhom: tt.nhom })); } catch {}
+      chay();
+    }));
+  }
+  ve_nut();
+
+  // ── Dữ liệu của người dùng: đọc trong trình duyệt bằng doc_du_lieu.gleam ──
+  const ghi_tep = (html, loi) => {
+    const el = $("pu-tep-ghi");
+    el.innerHTML = html;
+    el.classList.toggle("loi", !!loi);
+  };
+  const GHI_GOC = $("pu-tep-ghi").innerHTML;
+  async function nap_tep(f) {
+    if (!f) return;
+    if (f.size > 5e6) return ghi_tep(`❌ ${esc(f.name)} quá lớn (${so(f.size / 1e6, 1)} MB); giới hạn 5 MB.`, true);
+    const van_ban = await f.text();
+    const tv = $("puT").value.trim();
+    const t = tv === "" ? new None() : new Some(+tv.replace(",", "."));
+    if (tv !== "" && !(+tv.replace(",", ".") > 0)) return ghi_tep("❌ T phải là số giờ > 0.", true);
+    const r = dd.doc(f.name, van_ban, t);
+    if (!r.isOk()) return ghi_tep("❌ " + esc(r[0]) + "<br>" + GHI_GOC, true);
+    for (const k of [...nho.keys()]) if (k.startsWith("tep/")) nho.delete(k);
+    const bo = r[0];
+    const so_lan = bo.nhom.toArray().reduce((s, n) => s + n.thi_nghiem.toArray().length, 0);
+    tep = { bo, ten: f.name, t: bo.thoi_gian };
+    dung_nhom();
+    ve_nut();
+    ghi_tep(`✅ Đã đọc <b>${esc(f.name)}</b>: ${bo.nhom.toArray().length} nhóm, ${so_lan} lần thí nghiệm, T = ${so(bo.thoi_gian, 2)} giờ. ` + GHI_GOC, false);
+    tt = { ...tt, nhom: khoa(bo, bo.nhom.toArray()[0]), noi: null };
+    da_chay = true;
     chay();
-  }));
+  }
+  $("puTep").addEventListener("change", (e) => { nap_tep(e.target.files[0]); e.target.value = ""; });
+  // Kéo thả tệp vào nút.
+  const nut = document.querySelector(".pu .nut-tep");
+  nut.addEventListener("dragover", (e) => { e.preventDefault(); nut.classList.add("keo"); });
+  nut.addEventListener("dragleave", () => nut.classList.remove("keo"));
+  nut.addEventListener("drop", (e) => { e.preventDefault(); nut.classList.remove("keo"); nap_tep(e.dataTransfer.files[0]); });
+  // Tải tệp mẫu: ghi từ bộ dữ liệu có sẵn bằng sang_csv / sang_json.
+  $("pu-tep-ghi").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-mau]");
+    if (!b) return;
+    const json = b.dataset.mau === "json";
+    const noi_dung = json ? dd.sang_json(ca.bythotrephes()) : dd.sang_csv(ca.gammarus());
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([noi_dung], { type: json ? "application/json" : "text/csv" }));
+    a.download = json ? "bythotrephes.json" : "gammarus.csv";
+    document.body.append(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  });
 
   const so_g = (x) => {
     const a = Math.abs(x);
@@ -56,9 +119,11 @@ import { so, esc, khung, duong, tip } from "./ve.js";
       b.classList.toggle("chon", on);
       b.setAttribute("aria-pressed", String(on));
     });
-    const { bo, n } = NHOM.find((x) => x.n.ma === tt.nhom);
-    $("pu-lenh").textContent = `gleam run -- phan-ung ${bo.ma} nhom=${n.ma}`;
-    let kq = nho.get(n.ma);
+    const { bo, n, k: kh } = NHOM.find((x) => x.k === tt.nhom);
+    $("pu-lenh").textContent = bo.ma === "tep"
+      ? `gleam run -- phan-ung tep=${tep.ten} T=${tep.t} nhom=${n.ma}`
+      : `gleam run -- phan-ung ${bo.ma} nhom=${n.ma}`;
+    let kq = nho.get(kh);
     if (!kq) {
       kq = { khop: [], juliano: pu.juliano(n.thi_nghiem) };
       ve(bo, n, kq, true);
@@ -68,7 +133,7 @@ import { so, esc, khung, duong, tip } from "./ve.js";
         kq.khop.push(pu.khop(x.m, n.thi_nghiem, bo.thoi_gian));
         ve(bo, n, kq, kq.khop.length < MO_HINH.length);
       }
-      nho.set(n.ma, kq);
+      nho.set(kh, kq);
     }
     ve(bo, n, kq, false);
   }
@@ -84,8 +149,8 @@ import { so, esc, khung, duong, tip } from "./ve.js";
   function ve(bo, n, kq, dang) {
     const xh = xep(kq.khop);
     const tn = n.thi_nghiem.toArray();
-    $("pu-g").textContent = `${n.ten} · ${tn.length} lần thí nghiệm · ${bo.ke_san} ăn ${bo.con_moi} trong ${so(bo.thoi_gian)} giờ, mồi không thay` + (dang ? ` · đang khớp ${kq.khop.length}/${MO_HINH.length} mô hình…` : "");
-    $("pu-nguon").textContent = "Nguồn dữ liệu: " + bo.nguon;
+    $("pu-g").textContent = `${n.ten} · ${tn.length} lần thí nghiệm · ` + (bo.ma === "tep" ? `tệp ${tep.ten}, T = ${so(bo.thoi_gian, 2)} giờ` : `${bo.ke_san} ăn ${bo.con_moi} trong ${so(bo.thoi_gian)} giờ, mồi không thay`) + (dang ? ` · đang khớp ${kq.khop.length}/${MO_HINH.length} mô hình…` : "");
+    $("pu-nguon").textContent = "Nguồn dữ liệu: " + bo.nguon.replace(/\.?$/, ".");
     // Số liệu tóm tắt: mô hình tiết kiệm nhất trong ΔAICc ≤ 2.
     if (!dang && xh.length) {
       const gan = xh.filter((x) => x.d <= 2);
@@ -127,10 +192,13 @@ import { so, esc, khung, duong, tip } from "./ve.js";
     if (!svg.getClientRects().length) return;
     const tn = n.thi_nghiem.toArray();
     const n_lon = Math.max(...tn.map((d) => d[0])), y_lon = Math.max(...tn.map((d) => d[1]));
-    const k = khung(svg, { cao: 320, x: { tu: 0, den: n_lon * 1.05 }, y: { tu: 0, den: Math.ceil((y_lon + 1) / 5) * 5 }, nhanX: "số mồi ban đầu N₀", nhanY: `số bị ăn trong ${so(bo.thoi_gian)} giờ` });
+    // Trục tung chứa cả dữ liệu lẫn mọi đường cong đã khớp.
+    const dinh = Math.max(y_lon, ...kq.khop.map((kh) => pu.du_doan(kh.mo_hinh, kh.theta, n_lon * 1.05, bo.thoi_gian)));
+    const y_den = Math.ceil((dinh + 0.5) / 5) * 5;
+    const k = khung(svg, { cao: 320, x: { tu: 0, den: n_lon * 1.05 }, y: { tu: 0, den: y_den }, nhanX: "số mồi ban đầu N₀", nhanY: `số bị ăn trong ${so(bo.thoi_gian)} giờ` });
     let s = k.s;
     // Đường Nₑ = N₀: ăn hết.
-    const m = Math.min(n_lon * 1.05, Math.ceil((y_lon + 1) / 5) * 5);
+    const m = Math.min(n_lon * 1.05, y_den);
     s += `<line x1="${k.px(0)}" y1="${k.py(0)}" x2="${k.px(m)}" y2="${k.py(m)}" stroke="var(--xam)" stroke-dasharray="2 4"><title>Ăn hết mọi con mồi</title></line>`;
     const ve_mh = (kh, dam) => {
       const mh = ma_cua(kh.mo_hinh);
@@ -143,6 +211,9 @@ import { so, esc, khung, duong, tip } from "./ve.js";
     };
     for (const kh of kq.khop) if (ma_cua(kh.mo_hinh).ma !== tt.noi) s += ve_mh(kh, false);
     for (const kh of kq.khop) if (ma_cua(kh.mo_hinh).ma === tt.noi) s += ve_mh(kh, true);
+    // Trung bình theo mật độ.
+    for (const tb of pu.trung_binh_theo_mat_do(n.thi_nghiem).toArray())
+      s += `<rect x="${k.px(tb[0]) - 7}" y="${k.py(tb[1]) - 1.5}" width="14" height="3" rx="1.5" style="fill:var(--ink)"><title>N₀ = ${tb[0]}: trung bình ${so(tb[1], 2)} con (${tb[2]} lần)</title></rect>`;
     // Chấm: gộp các lần trùng (N₀, số bị ăn), bán kính theo số lần.
     const dem = new Map();
     for (const [x, y] of tn) dem.set(x + "," + y, (dem.get(x + "," + y) || 0) + 1);
@@ -150,9 +221,6 @@ import { so, esc, khung, duong, tip } from "./ve.js";
       const [x, y] = kh.split(",").map(Number);
       s += `<circle class="pu-cham" data-x="${x}" data-y="${y}" data-c="${c}" cx="${k.px(x)}" cy="${k.py(y)}" r="${2.5 + 2 * Math.sqrt(c - 1)}"/>`;
     }
-    // Trung bình theo mật độ.
-    for (const tb of pu.trung_binh_theo_mat_do(n.thi_nghiem).toArray())
-      s += `<rect x="${k.px(tb[0]) - 7}" y="${k.py(tb[1]) - 1.5}" width="14" height="3" rx="1.5" style="fill:var(--ink)"><title>N₀ = ${tb[0]}: trung bình ${so(tb[1], 2)} con (${tb[2]} lần)</title></rect>`;
     svg.setAttribute("viewBox", `0 0 ${k.W} ${k.H}`);
     svg.setAttribute("height", k.H);
     svg.innerHTML = s;
@@ -177,7 +245,7 @@ import { so, esc, khung, duong, tip } from "./ve.js";
   else bat_dau();
   // Vẽ lại khi mở thẻ Mồi – kẻ săn hoặc khi đổi cỡ.
   const ve_lai = () => {
-    const x = NHOM.find((v) => v.n.ma === tt.nhom);
+    const x = NHOM.find((v) => v.k === tt.nhom);
     const kq = nho.get(tt.nhom);
     if (kq) ve(x.bo, x.n, kq, false);
   };

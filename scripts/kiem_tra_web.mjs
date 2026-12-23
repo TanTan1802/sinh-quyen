@@ -74,3 +74,10 @@ const xh_w = pu_w.so_sanh(nho_w.thi_nghiem, 12).toArray();
 if (!(xh_w[0].khop.mo_hinh instanceof pu_w.LoaiIII) || Math.abs(xh_w[0].khop.aicc - 84.50) > 0.01)
   throw new Error(`Phản ứng: mong đợi loại III, AICc 84.50, được ${pu_w.ten(xh_w[0].khop.mo_hinh)}, ${xh_w[0].khop.aicc}`);
 console.log(`Trang web, phản ứng chức năng: Bythotrephes mồi nhỏ chọn ${pu_w.ten(xh_w[0].khop.mo_hinh)}, AICc ${xh_w[0].khop.aicc.toFixed(2)}, khớp dòng lệnh`);
+// Đọc dữ liệu: CSV ghi ra từ Gammarus đọc lại y nguyên, chạy được ngoài Node.
+import * as dd_w from "../docs/web/js/sinh_quyen/sinh_quyen/doc_du_lieu.mjs";
+const g_w = ca_w.gammarus();
+const r_w = dd_w.tu_csv(dd_w.sang_csv(g_w), "g.csv", 40);
+if (!r_w.isOk() || JSON.stringify(r_w[0].nhom.toArray().map((n) => n.thi_nghiem.toArray())) !== JSON.stringify(g_w.nhom.toArray().map((n) => n.thi_nghiem.toArray())))
+  throw new Error("Đọc CSV: không đọc lại được dữ liệu Gammarus");
+console.log(`Trang web, đọc dữ liệu: CSV Gammarus ${r_w[0].nhom.toArray().map((n) => n.thi_nghiem.toArray().length).join(" + ")} lần đọc lại y nguyên`);

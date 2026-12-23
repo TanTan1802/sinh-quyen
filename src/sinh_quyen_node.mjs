@@ -24,3 +24,11 @@ export function ghi_tep(p, noi_dung) {
     return new Error(String(e.message || e));
   }
 }
+
+export function doc_tep(p) {
+  try {
+    return new Ok(fs.readFileSync(p, "utf8"));
+  } catch (e) {
+    return new Error(String(e.message || e));
+  }
+}

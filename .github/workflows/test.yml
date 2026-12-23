@@ -56,6 +56,8 @@ jobs:
           gleam run -- cau-truc ho-sinh | grep "cấu trúc lồng làm độ bền TĂNG 30 điểm %"
           gleam run -- phan-ung gammarus nhom=celticus | grep "Loại II (Rogers)        249.06    2   502.24"
           gleam run -- phan-ung bythotrephes nhom=lon | grep "💡 Tốt nhất: Loại III (a = b·N₀) (w = 0.65)."
+          gleam run -- phan-ung tep=docs/du_lieu/gammarus.csv T=40 nhom=g-duebeni-celticus-ban-dia | grep "Loại II (Rogers)        249.06    2   502.24"
+          gleam run -- phan-ung tep=docs/du_lieu/bythotrephes.json nhom=lon | grep "💡 Tốt nhất: Loại III (a = b·N₀) (w = 0.65)."
           gleam run -- ngau-nhien vuon-cao-vit n=20 th=0.05 | grep "228/500 lần = 45.6%"
           gleam run -- ngau-nhien n=10 | grep "Thời gian trung bình tới tuyệt chủng"
           gleam run -- can-huyet n=50 nam=200 nhap=2 lan=300 | grep "Cận huyết + 2 nhập cư/thế hệ        46%"
