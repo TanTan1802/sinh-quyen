@@ -3690,7 +3690,32 @@
   "natgeo": ""
  },
  "meganeura": {
-  "anh": [],
+  "anh": [
+   {
+    "tep": "meganeura.jpg",
+    "tac_gia": "Gaëlle Doitteau & Sandra Daillie (mẫu chuẩn MNHN R51142, Bảo tàng Lịch sử Tự nhiên Paris)",
+    "giay_phep": "CC BY 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://commons.wikimedia.org/wiki/File:Meganeura_monyi_MNHN_R51142_1.jpg",
+    "nguon": "Wikimedia Commons"
+   },
+   {
+    "tep": "meganeura-2.jpg",
+    "tac_gia": "Ghedo (cánh hóa thạch, Galerie de Paléontologie, Paris)",
+    "giay_phep": "CC BY-SA 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://commons.wikimedia.org/wiki/File:Meganeura_monyi_wings.jpg",
+    "nguon": "Wikimedia Commons"
+   },
+   {
+    "tep": "meganeura-3.jpg",
+    "tac_gia": "Ghedo (phiến đá chứa mẫu, Galerie de Paléontologie, Paris)",
+    "giay_phep": "CC BY-SA 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://commons.wikimedia.org/wiki/File:Meganeura_monyi_type.jpg",
+    "nguon": "Wikimedia Commons"
+   }
+  ],
   "wiki": "https://en.wikipedia.org/wiki/Meganeura_monyi",
   "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Meganeura+monyi",
   "natgeo": ""
@@ -3735,7 +3760,32 @@
   "natgeo": ""
  },
  "plateosaurus": {
-  "anh": [],
+  "anh": [
+   {
+    "tep": "plateosaurus.jpg",
+    "tac_gia": "Daderot (bộ xương, Naturhistorisches Museum Nürnberg)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://commons.wikimedia.org/wiki/File:Plateosaurus_engelhardti%2C_view_1_-_Naturhistorisches_Museum_N%C3%BCrnberg_-_Nuremberg%2C_Gemany_-_DSC04236.jpg",
+    "nguon": "Wikimedia Commons"
+   },
+   {
+    "tep": "plateosaurus-2.jpg",
+    "tac_gia": "Szilas (bộ xương, Paläontologisches Museum München)",
+    "giay_phep": "Public domain",
+    "link_giay_phep": "",
+    "trang": "https://commons.wikimedia.org/wiki/File:Plateosaurus_engelhardti%2C_Munich%2C_2017-09-11.jpg",
+    "nguon": "Wikimedia Commons"
+   },
+   {
+    "tep": "plateosaurus-3.jpg",
+    "tac_gia": "DagdaMor (bộ xương P. engelhardti từ Frick, Naturhistorisches Museum Bern)",
+    "giay_phep": "CC BY 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0/",
+    "trang": "https://commons.wikimedia.org/wiki/File:Plateosaurus_engelhardti_-_Frick_-_Naturhistorisches_Museum_Bern.jpg",
+    "nguon": "Wikimedia Commons"
+   }
+  ],
   "wiki": "https://en.wikipedia.org/wiki/Plateosaurus_engelhardti",
   "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Plateosaurus+engelhardti",
   "natgeo": ""
@@ -3827,19 +3877,94 @@
   "natgeo": ""
  },
  "paraceratherium": {
-  "anh": [],
+  "anh": [
+   {
+    "tep": "paraceratherium.jpg",
+    "tac_gia": "Ghedoghedo (răng hàm trên P. transouralicum, Bảo tàng Lịch sử Tự nhiên Paris)",
+    "giay_phep": "CC BY-SA 3.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "trang": "https://commons.wikimedia.org/wiki/File:Paraceratherium_transouralicum_teeth.JPG",
+    "nguon": "Wikimedia Commons"
+   },
+   {
+    "tep": "paraceratherium-2.jpg",
+    "tac_gia": "Ryan Somma (xương bàn chân sau P. transouralicum)",
+    "giay_phep": "CC BY-SA 2.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "trang": "https://commons.wikimedia.org/wiki/File:Indricotherium_transouralicum_hind_foot.jpg",
+    "nguon": "Wikimedia Commons"
+   },
+   {
+    "tep": "paraceratherium-3.jpg",
+    "tac_gia": "BleachedRice (bộ xương dựng, Bảo tàng Lịch sử Tự nhiên Bắc Kinh)",
+    "giay_phep": "CC BY-SA 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://commons.wikimedia.org/wiki/File:Paraceratherium_at_the_Beijing_Museum_of_Natural_History.jpg",
+    "nguon": "Wikimedia Commons"
+   }
+  ],
   "wiki": "https://en.wikipedia.org/wiki/Paraceratherium_transouralicum",
   "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Paraceratherium+transouralicum",
   "natgeo": ""
  },
  "gigantopithecus": {
-  "anh": [],
+  "anh": [
+   {
+    "tep": "gigantopithecus.jpg",
+    "tac_gia": "Wilson44691 (bản đúc hàm dưới, mẫu PA83, College of Wooster)",
+    "giay_phep": "CC BY-SA 3.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "trang": "https://commons.wikimedia.org/wiki/File:Gigantopithecus_blacki_mandible_010112.jpg",
+    "nguon": "Wikimedia Commons"
+   },
+   {
+    "tep": "gigantopithecus-2.jpg",
+    "tac_gia": "James St. John (bản đúc hàm dưới, Cleveland Museum of Natural History)",
+    "giay_phep": "CC BY 2.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/2.0/",
+    "trang": "https://commons.wikimedia.org/wiki/File:Gigantopithecus_mandible.jpg",
+    "nguon": "Wikimedia Commons"
+   },
+   {
+    "tep": "gigantopithecus-3.jpg",
+    "tac_gia": "Jonathan Chen (bản đúc hàm dưới, University of Iowa Museum of Natural History)",
+    "giay_phep": "CC BY-SA 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://commons.wikimedia.org/wiki/File:Gigantopithecus_UIMNH.jpg",
+    "nguon": "Wikimedia Commons"
+   }
+  ],
   "wiki": "https://en.wikipedia.org/wiki/Gigantopithecus_blacki",
   "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Gigantopithecus+blacki",
   "natgeo": ""
  },
  "stegodon": {
-  "anh": [],
+  "anh": [
+   {
+    "tep": "stegodon.jpg",
+    "tac_gia": "宜蘭第一公民 (hóa thạch hàm trên, Trung Pleistocen, đồi Tân Hóa, Đài Loan)",
+    "giay_phep": "CC BY-SA 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://commons.wikimedia.org/wiki/File:Stegodon_orientalis.jpg",
+    "nguon": "Wikimedia Commons"
+   },
+   {
+    "tep": "stegodon-2.jpg",
+    "tac_gia": "Daderot (răng hàm, Bảo tàng Đại học Kyoto)",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang": "https://commons.wikimedia.org/wiki/File:Stegodon_orientalis_molar_-_Kyoto_University_Museum_-_DSC06416.JPG",
+    "nguon": "Wikimedia Commons"
+   },
+   {
+    "tep": "stegodon-3.jpg",
+    "tac_gia": "Dlyj0604 (răng hàm, Bảo tàng An Huy)",
+    "giay_phep": "CC BY-SA 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://commons.wikimedia.org/wiki/File:Anhui_Museum_20240810_163537.jpg",
+    "nguon": "Wikimedia Commons"
+   }
+  ],
   "wiki": "https://en.wikipedia.org/wiki/Stegodon_orientalis",
   "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Stegodon+orientalis",
   "natgeo": ""
@@ -3947,7 +4072,32 @@
   "natgeo": ""
  },
  "ichthyostega": {
-  "anh": [],
+  "anh": [
+   {
+    "tep": "ichthyostega.jpg",
+    "tac_gia": "OlegTarabanov (bộ xương, Bảo tàng Cổ sinh vật Orlov, Moskva)",
+    "giay_phep": "CC BY-SA 3.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "trang": "https://commons.wikimedia.org/wiki/File:Skeleton_of_Ichthyostega.JPG",
+    "nguon": "Wikimedia Commons"
+   },
+   {
+    "tep": "ichthyostega-2.jpg",
+    "tac_gia": "FunkMonk (một phần đuôi có tia vây, mẫu A.69, Bảo tàng Động vật học Copenhagen)",
+    "giay_phep": "CC BY-SA 3.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "trang": "https://commons.wikimedia.org/wiki/File:Ichthyostega_tail.jpg",
+    "nguon": "Wikimedia Commons"
+   },
+   {
+    "tep": "ichthyostega-3.jpg",
+    "tac_gia": "Ghedo (xương đuôi)",
+    "giay_phep": "CC BY-SA 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "trang": "https://commons.wikimedia.org/wiki/File:Ichthyostega_caudal_skeleton.jpg",
+    "nguon": "Wikimedia Commons"
+   }
+  ],
   "wiki": "https://en.wikipedia.org/wiki/Ichthyostega_stensioei",
   "wiki_vi": "https://vi.wikipedia.org/w/index.php?search=Ichthyostega+stensioei",
   "natgeo": ""

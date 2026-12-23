@@ -2,7 +2,7 @@
 
 *Gigantopithecus blacki* · EX – Tuyệt chủng
 
-_Chưa tìm được ảnh có giấy phép mở._
+<img src="../anh/gigantopithecus.jpg" height="180" alt="Vượn khổng lồ Gigantopithecus"> <img src="../anh/gigantopithecus-2.jpg" height="180" alt="Vượn khổng lồ Gigantopithecus"> <img src="../anh/gigantopithecus-3.jpg" height="180" alt="Vượn khổng lồ Gigantopithecus">
 
 > Loài vượn lớn nhất từng sống, sống ở Nam Trung Quốc và có thể cả miền Bắc Việt Nam.
 
@@ -38,7 +38,9 @@ Răng Gigantopithecus đầu tiên được nhà cổ sinh vật học von Koeni
 
 ## Ảnh và nguồn
 
-Chưa có ảnh.
+1. [gigantopithecus.jpg](../anh/gigantopithecus.jpg): Wilson44691 (bản đúc hàm dưới, mẫu PA83, College of Wooster), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gigantopithecus_blacki_mandible_010112.jpg)
+2. [gigantopithecus-2.jpg](../anh/gigantopithecus-2.jpg): James St. John (bản đúc hàm dưới, Cleveland Museum of Natural History), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gigantopithecus_mandible.jpg)
+3. [gigantopithecus-3.jpg](../anh/gigantopithecus-3.jpg): Jonathan Chen (bản đúc hàm dưới, University of Iowa Museum of Natural History), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gigantopithecus_UIMNH.jpg)
 
 Đọc thêm: [Wikipedia](https://en.wikipedia.org/wiki/Gigantopithecus_blacki) · [Wikipedia tiếng Việt](https://vi.wikipedia.org/w/index.php?search=Gigantopithecus+blacki)
 

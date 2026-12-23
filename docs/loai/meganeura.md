@@ -2,7 +2,7 @@
 
 *Meganeura monyi* · EX – Tuyệt chủng
 
-_Chưa tìm được ảnh có giấy phép mở._
+<img src="../anh/meganeura.jpg" height="180" alt="Chuồn chuồn khổng lồ Meganeura"> <img src="../anh/meganeura-2.jpg" height="180" alt="Chuồn chuồn khổng lồ Meganeura"> <img src="../anh/meganeura-3.jpg" height="180" alt="Chuồn chuồn khổng lồ Meganeura">
 
 > Côn trùng bay lớn nhất từng biết đến, sải cánh khoảng 70 cm.
 
@@ -38,7 +38,9 @@ Côn trùng thở qua ống khí, không có phổi; khi oxy giảm, những cô
 
 ## Ảnh và nguồn
 
-Chưa có ảnh.
+1. [meganeura.jpg](../anh/meganeura.jpg): Gaëlle Doitteau & Sandra Daillie (mẫu chuẩn MNHN R51142, Bảo tàng Lịch sử Tự nhiên Paris), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Meganeura_monyi_MNHN_R51142_1.jpg)
+2. [meganeura-2.jpg](../anh/meganeura-2.jpg): Ghedo (cánh hóa thạch, Galerie de Paléontologie, Paris), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Meganeura_monyi_wings.jpg)
+3. [meganeura-3.jpg](../anh/meganeura-3.jpg): Ghedo (phiến đá chứa mẫu, Galerie de Paléontologie, Paris), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Meganeura_monyi_type.jpg)
 
 Đọc thêm: [Wikipedia](https://en.wikipedia.org/wiki/Meganeura_monyi) · [Wikipedia tiếng Việt](https://vi.wikipedia.org/w/index.php?search=Meganeura+monyi)
 

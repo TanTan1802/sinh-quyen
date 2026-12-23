@@ -1980,12 +1980,20 @@ pub fn anh_nguon_test() {
       assert list.contains(
         [
           "CC0", "CC BY", "CC BY-SA", "CC BY-NC", "CC BY-NC-SA", "CC BY 4.0",
-          "CC BY-SA 4.0",
+          "CC BY-SA 4.0", "CC BY 2.0", "CC BY-SA 2.0", "CC BY-SA 3.0",
+          "Public domain",
         ],
         t.giay_phep,
       )
+      // Có giấy phép CC thì phải có đường dẫn tới giấy phép.
+      assert t.giay_phep == "Public domain" || t.link_giay_phep != ""
     })
   })
+  // Hóa thạch: ảnh mẫu vật thật ở bảo tàng (Wikimedia Commons), có chú thích mẫu.
+  let assert Ok(meg) = anh.dai_dien("meganeura")
+  assert string.contains(meg.tac_gia, "MNHN R51142")
+  let assert Ok(gig) = anh.dai_dien("gigantopithecus")
+  assert string.contains(gig.tac_gia, "bản đúc")
   // Hầu hết loài còn sống có ít nhất một ảnh thật.
   let co_anh =
     list.count(ds, fn(l) {

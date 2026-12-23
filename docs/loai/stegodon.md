@@ -2,7 +2,7 @@
 
 *Stegodon orientalis* · EX – Tuyệt chủng
 
-_Chưa tìm được ảnh có giấy phép mở._
+<img src="../anh/stegodon.jpg" height="180" alt="Voi cổ Stegodon"> <img src="../anh/stegodon-2.jpg" height="180" alt="Voi cổ Stegodon"> <img src="../anh/stegodon-3.jpg" height="180" alt="Voi cổ Stegodon">
 
 > Voi cổ có ngà rất dài, từng sống khắp châu Á, kể cả Việt Nam.
 
@@ -38,7 +38,9 @@ Chúng tôi chưa có ảnh tự do của mẫu vật Stegodon.
 
 ## Ảnh và nguồn
 
-Chưa có ảnh.
+1. [stegodon.jpg](../anh/stegodon.jpg): 宜蘭第一公民 (hóa thạch hàm trên, Trung Pleistocen, đồi Tân Hóa, Đài Loan), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Stegodon_orientalis.jpg)
+2. [stegodon-2.jpg](../anh/stegodon-2.jpg): Daderot (răng hàm, Bảo tàng Đại học Kyoto), [CC0](https://creativecommons.org/publicdomain/zero/1.0/), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Stegodon_orientalis_molar_-_Kyoto_University_Museum_-_DSC06416.JPG)
+3. [stegodon-3.jpg](../anh/stegodon-3.jpg): Dlyj0604 (răng hàm, Bảo tàng An Huy), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Anhui_Museum_20240810_163537.jpg)
 
 Đọc thêm: [Wikipedia](https://en.wikipedia.org/wiki/Stegodon_orientalis) · [Wikipedia tiếng Việt](https://vi.wikipedia.org/w/index.php?search=Stegodon+orientalis)
 

@@ -2,7 +2,7 @@
 
 *Ichthyostega stensioei* · EX – Tuyệt chủng
 
-_Chưa tìm được ảnh có giấy phép mở._
+<img src="../anh/ichthyostega.jpg" height="180" alt="Ichthyostega"> <img src="../anh/ichthyostega-2.jpg" height="180" alt="Ichthyostega"> <img src="../anh/ichthyostega-3.jpg" height="180" alt="Ichthyostega">
 
 > Một trong những động vật bốn chân đầu tiên bò lên bờ.
 
@@ -38,7 +38,9 @@ Những động vật bốn chân sớm nhất có nhiều hơn năm ngón: năm
 
 ## Ảnh và nguồn
 
-Chưa có ảnh.
+1. [ichthyostega.jpg](../anh/ichthyostega.jpg): OlegTarabanov (bộ xương, Bảo tàng Cổ sinh vật Orlov, Moskva), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Skeleton_of_Ichthyostega.JPG)
+2. [ichthyostega-2.jpg](../anh/ichthyostega-2.jpg): FunkMonk (một phần đuôi có tia vây, mẫu A.69, Bảo tàng Động vật học Copenhagen), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ichthyostega_tail.jpg)
+3. [ichthyostega-3.jpg](../anh/ichthyostega-3.jpg): Ghedo (xương đuôi), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ichthyostega_caudal_skeleton.jpg)
 
 Đọc thêm: [Wikipedia](https://en.wikipedia.org/wiki/Ichthyostega_stensioei) · [Wikipedia tiếng Việt](https://vi.wikipedia.org/w/index.php?search=Ichthyostega+stensioei)
 
