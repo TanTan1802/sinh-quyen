@@ -29,7 +29,7 @@ jobs:
       name: github-pages
       url: ${{ steps.lan_1.outputs.page_url || steps.lan_2.outputs.page_url || steps.lan_3.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Gom trang và ảnh vào _site
         run: |
           mkdir -p _site
@@ -41,21 +41,20 @@ jobs:
           done
           ! grep -l '"\.\./anh/' _site/*.js
           grep -q 'const GOC = "anh/";' _site/loai.js _site/do_vui.js
-          touch _site/.nojekyll
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
         with:
           enablement: true
       # GitHub đôi khi lỗi lúc triển khai dù trang không sai: thử tối đa 3 lần.
       # Mỗi lần tải lên một gói tên khác, vì trùng tên thì bước triển khai từ chối.
       - name: Tải lên (lần 1)
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         continue-on-error: true
         with:
           name: github-pages
           path: _site
       - name: Triển khai (lần 1)
         id: lan_1
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         continue-on-error: true
         with:
           artifact_name: ${{ inputs.thu_hong && 'khong-co-goi-nay' || 'github-pages' }}
@@ -67,7 +66,7 @@ jobs:
           sleep 30
       - name: Tải lên (lần 2)
         if: steps.lan_1.outcome == 'failure'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         continue-on-error: true
         with:
           name: github-pages-2
@@ -75,7 +74,7 @@ jobs:
       - name: Triển khai (lần 2)
         id: lan_2
         if: steps.lan_1.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         continue-on-error: true
         with:
           artifact_name: github-pages-2
@@ -87,7 +86,7 @@ jobs:
           sleep 120
       - name: Tải lên (lần 3)
         if: steps.lan_2.outcome == 'failure'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           name: github-pages-3
           path: _site
@@ -95,6 +94,6 @@ jobs:
       - name: Triển khai (lần 3)
         id: lan_3
         if: steps.lan_2.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         with:
           artifact_name: github-pages-3

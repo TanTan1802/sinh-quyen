@@ -10,7 +10,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Dự án biên dịch sang JavaScript (target = "javascript" trong gleam.toml),
       # nên việc này chỉ cần Gleam và Node; bản Erlang ở việc "erlang" bên dưới.
@@ -19,7 +19,7 @@ jobs:
           otp-version: false
           gleam-version: "1.14.0"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
 
@@ -102,12 +102,12 @@ jobs:
   erlang:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: erlef/setup-beam@v1
         with:
           otp-version: "27"
           gleam-version: "1.14.0"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - run: gleam test --target erlang
