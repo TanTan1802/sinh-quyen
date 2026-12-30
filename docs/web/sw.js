@@ -3,11 +3,20 @@
 // - Mọi thứ khác (HTML, JS, font): lấy từ mạng trước để luôn có bản mới,
 //   mất mạng thì dùng bản đã lưu.
 const BAN = "sinh-quyen-v1";
+// Tên các gói JavaScript của bản này, do scripts/gop_web.mjs điền khi triển khai.
+const GOI = [];
+const goi_cu = (url) => {
+  const ten = new URL(url).pathname.split("/").pop();
+  return GOI.length > 0 && /^goi-.*\.js$/.test(ten) && !GOI.includes(ten);
+};
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) =>
   e.waitUntil(
-    caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== BAN).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
+    caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== BAN).map((k) => caches.delete(k))))
+      .then(() => caches.open(BAN))
+      .then((c) => c.keys().then((rs) => Promise.all(rs.filter((r) => goi_cu(r.url)).map((r) => c.delete(r)))))
+      .then(() => self.clients.claim()),
   ),
 );
 

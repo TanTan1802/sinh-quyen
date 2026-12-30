@@ -5,7 +5,7 @@ name: Trang web
 on:
   push:
     branches: [main]
-    paths: ["docs/web/**", "docs/anh/**", ".github/workflows/pages.yml"]
+    paths: ["docs/web/**", "docs/anh/**", "scripts/gop_web.mjs", ".github/workflows/pages.yml"]
   workflow_dispatch:
     inputs:
       thu_hong:
@@ -30,17 +30,11 @@ jobs:
       url: ${{ steps.lan_1.outputs.page_url || steps.lan_2.outputs.page_url || steps.lan_3.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      - name: Gom trang và ảnh vào _site
-        run: |
-          mkdir -p _site
-          cp -r docs/web/. _site/
-          cp -r docs/anh _site/anh
-          # Trong repo ảnh nằm ở ../anh so với docs/web; trên trang thì ở anh/.
-          for f in $(grep -l 'const GOC = "../anh/";' _site/*.js); do
-            sed -i 's#const GOC = "../anh/";#const GOC = "anh/";#' "$f"
-          done
-          ! grep -l '"\.\./anh/' _site/*.js
-          grep -q 'const GOC = "anh/";' _site/loai.js _site/do_vui.js
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Dựng trang vào _site (gộp JavaScript, chép ảnh)
+        run: node scripts/gop_web.mjs _site
       - uses: actions/configure-pages@v6
         with:
           enablement: true

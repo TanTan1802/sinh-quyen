@@ -1,6 +1,7 @@
 // Thẻ "Đố vui": đoán loài qua ảnh thật. Mười câu một lượt; ba lựa chọn sai
 // lấy ưu tiên từ cùng lớp (rồi cùng giới) để câu hỏi không quá dễ.
 // Kỷ lục lưu trong localStorage.
+import { ten_kieu } from "./kieu.js";
 import * as dl from "./js/sinh_quyen/sinh_quyen/du_lieu.mjs";
 import * as lo from "./js/sinh_quyen/sinh_quyen/loai.mjs";
 import * as anh from "./js/sinh_quyen/sinh_quyen/du_lieu/anh.mjs";
@@ -14,9 +15,9 @@ import { esc } from "./ve.js";
   const ds = dl.tat_ca().toArray();
   const theo_anh = Object.fromEntries(anh.tat_ca().toArray().map((a) => [a.ma, a.anh.toArray()]));
   const theo_bai = Object.fromEntries(bv.tat_ca().toArray().map((b) => [b.ma, b]));
-  const gioi = (l) => l.phan_loai.gioi.constructor.name;
+  const gioi = (l) => ten_kieu(l.phan_loai.gioi);
   const lop = (l) => l.phan_loai.lop;
-  const de_doa = (l) => ["CucKyNguyCap", "NguyCap", "SapNguyCap"].includes(l.tinh_trang.constructor.name);
+  const de_doa = (l) => ["CucKyNguyCap", "NguyCap", "SapNguyCap"].includes(ten_kieu(l.tinh_trang));
   const co_anh = ds.filter((l) => theo_anh[l.ma]?.length);
   const NHOM = {
     "tat-ca": (l) => lo.dang_song(l),

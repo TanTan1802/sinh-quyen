@@ -8,6 +8,8 @@ import * as anh from "./js/sinh_quyen/sinh_quyen/du_lieu/anh.mjs";
 import * as bv from "./js/sinh_quyen/sinh_quyen/du_lieu/bai_viet.mjs";
 import * as bvn from "./js/sinh_quyen/sinh_quyen/du_lieu/bao_ve_vn.mjs";
 import * as dc from "./js/sinh_quyen/sinh_quyen/dia_chat.mjs";
+import { Some } from "./js/gleam_stdlib/gleam/option.mjs";
+import { ten_kieu } from "./kieu.js";
 import { esc } from "./ve.js";
 
 {
@@ -33,8 +35,8 @@ import { esc } from "./ve.js";
     return b ? (b.tom_tat + " " + b.muc.toArray().map((m) => m[0] + " " + m[1]).join(" ")).toLowerCase() : "";
   };
   const ten = (ma) => ds.find((l) => l.ma === ma)?.ten ?? ma;
-  const gioi = (l) => l.phan_loai.gioi.constructor.name; // DongVat | ThucVat | Nam
-  const tt = (l) => l.tinh_trang.constructor.name;
+  const gioi = (l) => ten_kieu(l.phan_loai.gioi); // DongVat | ThucVat | Nam
+  const tt = (l) => ten_kieu(l.tinh_trang);
   const song = (l) => lo.dang_song(l);
   const MUC = {
     TuyetChung: ["EX", "Tuyệt chủng"], CucKyNguyCap: ["CR", "Cực kỳ nguy cấp"], NguyCap: ["EN", "Nguy cấp"],
@@ -44,7 +46,7 @@ import { esc } from "./ve.js";
   // Ảnh nằm ở docs/anh (README dùng chung). Bản gộp một tệp đổi thành "anh/".
   const GOC = "../anh/";
   const BIEU = { DongVat: "🐾", ThucVat: "🌿", Nam: "🍄" };
-  const nho = (v) => (v && v.constructor.name === "Some" ? v[0] : null);
+  const nho = (v) => (v instanceof Some ? v[0] : null);
 
   let loc = { gioi: "tat-ca", muc: "", tu: "" };
   const hop = (l) => {
@@ -210,7 +212,7 @@ import { esc } from "./ve.js";
     const ky = dc.cac_ky().toArray();
     const loai_tg = ds
       .map((l) => ({ l, k: dc.khoang(l) }))
-      .filter(({ l }) => l.nien_dai.constructor.name !== "HienDai")
+      .filter(({ l }) => ten_kieu(l.nien_dai) !== "HienDai")
       .sort((a, b) => b.k[0] - a.k[0]);
     const vach = loai_tg.map(({ l, k: [tu, den] }) => {
       const a = dd(l.ma);
@@ -241,9 +243,9 @@ import { esc } from "./ve.js";
       const tg = (x) => (x === 0 ? "nay" : dc.dinh_dang(x) + " triệu năm trước");
       $("ct-kq").innerHTML = a === b
         ? "Chọn hai loài khác nhau."
-        : k.constructor.name !== "CungThoi" && k.trieu_nam < 3 && [a, b].some((l) => l.nien_dai.constructor.name === "HienDai")
+        : ten_kieu(k) !== "CungThoi" && k.trieu_nam < 3 && [a, b].some((l) => ten_kieu(l.nien_dai) === "HienDai")
           ? `❓ <b>Chưa đủ dữ liệu.</b> Theo dữ liệu hai loài chỉ cách nhau khoảng ${dc.dinh_dang(k.trieu_nam)} triệu năm, nhưng loài hiện đại không được ghi niên đại hoá thạch (nhiều loài, như hổ, đã có từ vài triệu năm trước), nên có thể chúng từng gặp nhau.`
-        : k.constructor.name === "CungThoi"
+        : ten_kieu(k) === "CungThoi"
           ? `✅ <b>Có.</b> ${esc(a.ten)} và ${esc(b.ten)} (hoặc dòng dõi của chúng) cùng có mặt từ ${tg(k.tu)} tới ${tg(k.den)}.`
           : `❌ <b>Không.</b> ${esc(a.ten)} và ${esc(b.ten)} cách nhau khoảng <b>${dc.dinh_dang(k.trieu_nam)} triệu năm</b>, không bao giờ gặp nhau.`;
     };

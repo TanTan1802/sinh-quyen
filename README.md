@@ -1216,6 +1216,10 @@ quả với dòng lệnh** (trang hiện sẵn lệnh tương ứng, có nút sa
 - **Biểu đồ:** 12 quỹ đạo (quỹ đạo xui nhất màu cam, logistic nét đứt), có
   đường dóng và chú thích khi rê chuột; biểu đồ cột năm tuyệt chủng; đường
   P(còn sống) theo N₀ so với chỉ có may rủi nhân khẩu. Có bảng số liệu.
+- **Mở nhanh trên mạng chậm:** khi đưa lên Pages, `scripts/gop_web.mjs` gộp và
+  nén các module bằng esbuild; trong repo vẫn là tệp rời, dễ đọc và chạy thẳng
+  được. Trên mạng 4G chậm giả lập (trễ 150 ms, 1,6 Mbit/s), số liệu đầu tiên
+  hiện sau 2,3 giây thay vì 5,6 giây, 39 yêu cầu thay vì 190.
 - **Không làm đứng trang:** các phép tính lặp nhiều lần chia thành mẻ nhỏ, chạy
   song song trong **Web Worker** (`nhom_tho.js` chia việc, `tho.js` là luồng,
   `tinh.js` gọi mã Gleam), biểu đồ hiện dần; đổi thiết lập giữa chừng thì các
@@ -1877,6 +1881,7 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [x] Chạy trên Erlang/BEAM (OTP ≥ 27), đầu ra giống bản JavaScript từng ký tự
 - [x] Chạy song song các lần mô phỏng trên BEAM
 - [x] Chạy song song trên trang web (Web Worker), kể cả hoạt hình lưới
+- [x] Gộp và nén JavaScript khi đưa lên GitHub Pages, mở trang nhanh hơn trên mạng chậm
 
 ## Cấu trúc
 
@@ -1948,7 +1953,7 @@ test/sinh_quyen_test.gleam      191 test (gleeunit), chạy trên cả hai nền
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 docs/hinh/                      Ảnh SVG / PNG do chính chương trình vẽ
 docs/du_lieu/                   Thí nghiệm cho ăn mẫu (CSV, JSON) cho phan-ung tep=; chữ của Phụ lục I TT 85/2025
-docs/web/                       Trang tương tác: index.html, app.js, moi_san.js, on_dinh.js, cau_truc.js, phan_ung.js, manh.js, luoi.js, loai.js, tinh.js + nhom_tho.js + tho.js + luoi_may.js + tho_luoi.js (Web Worker), do_vui.js, tabs.js, sw.js, js/ (mã Gleam đã biên dịch)
+docs/web/                       Trang tương tác: index.html, app.js, moi_san.js, on_dinh.js, cau_truc.js, phan_ung.js, manh.js, luoi.js, loai.js, kieu.js, tinh.js + nhom_tho.js + tho.js + luoi_may.js + tho_luoi.js (Web Worker), do_vui.js, tabs.js, sw.js, js/ (mã Gleam đã biên dịch)
 docs/anh/                       Ảnh thật của các loài + nguon.json (tác giả, giấy phép, trang gốc)
 docs/bai/                       Bài viết chi tiết từng loài (JSON, theo nhóm)
 docs/loai/                      Một trang Markdown cho mỗi loài (sinh bởi scripts/tao_trang_loai.mjs)
