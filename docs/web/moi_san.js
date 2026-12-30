@@ -6,8 +6,9 @@ import * as qt from "./js/sinh_quyen/sinh_quyen/quan_the.mjs";
 import * as g from "./js/sinh_quyen/sinh_quyen/gillespie.mjs";
 import * as ns from "./js/sinh_quyen/sinh_quyen/ngau_so.mjs";
 import * as dl from "./js/sinh_quyen/sinh_quyen/du_lieu.mjs";
-import { Some, None } from "./js/gleam_stdlib/gleam/option.mjs";
 import { Ok, toList } from "./js/sinh_quyen/gleam.mjs";
+import { chay_nhom, chia_me, ve_thua } from "./nhom_tho.js";
+import { tham_so_san_moi, loai_ket_cuc as ket_cuc } from "./tinh.js";
 import { so, pt, esc, tran_dep, khung, duong, chu_giai, tip } from "./ve.js";
 import { KB } from "./kich_ban.js";
 
@@ -47,8 +48,9 @@ import { KB } from "./kich_ban.js";
   const kb = () => KB[tt.cap];
   const han = () => kb().nam * 10;
   const dem = (v, om = tt.om) => Math.max(1, Math.round(v * om));
-  const tham_so = (s = tt, k = s.coK ? new Some(s.k) : new None()) =>
-    new qt.ThamSo(s.alpha, s.beta, s.delta, s.gamma, k, 0, s.h, 0, 0, false);
+  // Tham số dạng thường (gửi được sang Worker) và dạng của quan_the.gleam.
+  const ts_cua = (s = tt, k = s.coK ? s.k : null) => ({ alpha: s.alpha, beta: s.beta, delta: s.delta, gamma: s.gamma, k, h: s.h });
+  const tham_so = () => tham_so_san_moi(ts_cua());
   const lam_tron = (x) => +x.toFixed(4);
 
   const DK = [
@@ -120,21 +122,16 @@ import { KB } from "./kich_ban.js";
 
   // ── Kết quả ──────────────────────────────────────────────────────
   let kq = null;
-  const ket_cuc = (kc) =>
-    kc instanceof gsm.MoiMatTruoc ? ["moi", kc.nam]
-    : kc instanceof gsm.SanMatTruoc ? ["san", kc.nam]
-    : kc instanceof gsm.MoiBungNo ? ["no", kc.nam]
-    : ["con", null];
   const trung_vi = (a) => (a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : null);
   const MAU = { moi: "var(--s0)", san: "var(--s1)", khac: "var(--s2)" };
 
   function bien_the() {
     // Như lệnh CLI: có K thì so với cổ điển; không có K thì thêm K = 4x*.
-    if (tt.coK) return { p: tham_so(tt, new None()), ten: "không có sức chứa (cổ điển)" };
+    if (tt.coK) return { p: ts_cua(tt, null), ten: "không có sức chứa (cổ điển)" };
     const cb = qt.can_bang(tham_so());
     if (!(cb instanceof Ok)) return null;
     const k = 4 * cb[0][0];
-    return { p: tham_so(tt, new Some(k)), ten: `có sức chứa K = 4x* = ${so(k)}` };
+    return { p: ts_cua(tt, k), ten: `có sức chứa K = 4x* = ${so(k)}` };
   }
   const ten_hien = () => (tt.coK ? `có sức chứa K = ${so(tt.k)}` : "không có sức chứa (cổ điển)");
 
@@ -242,7 +239,7 @@ import { KB } from "./kich_ban.js";
     svg.setAttribute("viewBox", `0 0 ${k.W} ${k.H}`);
     svg.setAttribute("height", k.H);
     svg.innerHTML = s;
-    const xong = kq.quet.hien.filter(Boolean).length;
+    const xong = LUOI_OM.filter((_, i) => loat.every(([t]) => kq.quet[t][i])).length;
     $("mg4").textContent = xong < LUOI_OM.length ? `Đang tính ${xong}/${LUOI_OM.length} mức Ω…` : `Trung vị năm mất loài đầu tiên · mô phỏng ngẫu nhiên, ${LAN_QUET} lần mỗi điểm · Ω nhân cả số cá thể ban đầu`;
     chu_giai($("mcg4"), loat.map(([, t, m]) => [t, m]));
     const o = (d) => (!d ? "đang tính" : d.no ? "con mồi bùng nổ" : d.tv === null ? `> ${so(H)} năm` : `năm ${so(d.tv)}`);
@@ -292,13 +289,15 @@ import { KB } from "./kich_ban.js";
     ve1(); ve2(); ve3(); ve4(); hien_so();
   }
 
-  // ── Chạy theo từng phần ──────────────────────────────────────────
-  let phien = 0, hen = null;
+  // ── Chạy trong Web Worker ────────────────────────────────────────
+  let nhom = null, hen = null;
+  const hien = () => !$("trang-2").hidden;
+  const ve_tk = ve_thua(() => { if (hien()) { ve3(); hien_so(); } });
+  const ve_quet = ve_thua(() => { if (hien()) { ve4(); hien_so(); } });
   const hen_chay = () => { clearTimeout(hen); hen = setTimeout(chay, 60); };
-  const nghi = () => new Promise((r) => setTimeout(r, 0));
 
-  async function chay() {
-    const id = ++phien;
+  function chay() {
+    nhom?.huy();
     const p = tham_so(), km = kb(), H = han();
     const x0 = dem(km.x0), y0 = dem(km.y0);
     const h = ns.tao(tt.hat);
@@ -317,44 +316,41 @@ import { KB } from "./kich_ban.js";
     const khac = bien_the();
     kq = { qd: q.diem.toArray(), het, ket_chu, td, moi: [], san: [], no: 0, xong: 0, khac, quet: { hien: LUOI_OM.map(() => null), khac: LUOI_OM.map(() => null) } };
     ve_tat_ca();
-    // 2. 200 lần.
-    const h1 = ns.tach(h, 1);
-    let moc = performance.now();
-    for (let i = 0; i < LAN; i++) {
-      const [l, t] = ket_cuc(gsm.ket_cuc(p, tt.om, x0, y0, H, ns.tach(h1, i)));
-      if (l === "moi") kq.moi.push(t);
-      else if (l === "san") kq.san.push(t);
-      else if (l === "no") kq.no++;
-      kq.xong = i + 1;
-      if (performance.now() - moc > 40) {
-        ve3(); hien_so();
-        await nghi();
-        if (id !== phien) return;
-        moc = performance.now();
-      }
-    }
-    ve3(); hien_so();
-    // 3. Quét Ω (cùng hạt với lệnh CLI).
-    for (let i = 0; i < LUOI_OM.length; i++) {
-      const om = LUOI_OM[i];
-      for (const [ten_l, pp, j] of [["hien", p, 0], ...(khac ? [["khac", khac.p, 1]] : [])]) {
-        const hh = ns.tach(h, 77 + j * 31 + Math.round(om * 8));
-        const tg = [];
-        let no = 0;
-        for (let r = 0; r < LAN_QUET; r++) {
-          const [l, t] = ket_cuc(gsm.ket_cuc(pp, om, dem(km.x0, om), dem(km.y0, om), H, ns.tach(hh, r)));
-          if (l === "moi" || l === "san") tg.push(t);
-          else if (l === "no") no++;
-          if (performance.now() - moc > 40) {
-            await nghi();
-            if (id !== phien) return;
-            moc = performance.now();
-          }
+    // 2. 200 lần. 3. Quét Ω. Cùng hạt với lệnh CLI.
+    const kq_nay = kq;
+    const viec = [], nhan = [];
+    for (const [tu, den] of chia_me(LAN, 5)) {
+      viec.push(["san_moi", ts_cua(), tt.om, x0, y0, H, [tt.hat, 1], tu, den]);
+      nhan.push((ds) => {
+        for (const [l, t] of ds) {
+          if (l === "moi") kq_nay.moi.push(t);
+          else if (l === "san") kq_nay.san.push(t);
+          else if (l === "no") kq_nay.no++;
         }
-        kq.quet[ten_l][i] = { tv: tg.length * 2 > LAN_QUET ? trung_vi(tg) : null, no: no * 2 > LAN_QUET };
-      }
-      ve4(); hien_so();
+        kq_nay.xong += ds.length;
+        ve_tk();
+      });
     }
+    LUOI_OM.forEach((om, i) => {
+      for (const [ten_l, pp, j] of [["hien", ts_cua(), 0], ...(khac ? [["khac", khac.p, 1]] : [])]) {
+        const tg = [];
+        let no = 0, xong = 0;
+        for (const [tu, den] of chia_me(LAN_QUET, 5)) {
+          viec.push(["san_moi", pp, om, dem(km.x0, om), dem(km.y0, om), H, [tt.hat, 77 + j * 31 + Math.round(om * 8)], tu, den]);
+          nhan.push((ds) => {
+            for (const [l, t] of ds) {
+              if (l === "moi" || l === "san") tg.push(t);
+              else if (l === "no") no++;
+            }
+            xong += ds.length;
+            if (xong < LAN_QUET) return;
+            kq_nay.quet[ten_l][i] = { tv: tg.length * 2 > LAN_QUET ? trung_vi(tg) : null, no: no * 2 > LAN_QUET };
+            ve_quet();
+          });
+        }
+      }
+    });
+    nhom = chay_nhom(viec, (ds, i) => nhan[i](ds));
   }
 
   new ResizeObserver(() => ve_tat_ca()).observe($("mbd1"));

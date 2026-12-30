@@ -1,7 +1,7 @@
 // Phần "elip trị riêng" của thẻ Mồi – kẻ săn: phổ đầy đủ của một ma trận
 // cộng đồng ngẫu nhiên. Ma trận, phổ (ma_tran.pho) và elip là mã Gleam của
 // on_dinh_luoi.gleam đã biên dịch; tệp này chỉ lo giao diện và vẽ.
-import * as od from "./js/sinh_quyen/sinh_quyen/on_dinh_luoi.mjs";
+import { chay_nhom } from "./nhom_tho.js";
 import { so, pt, vach, nhan_so, tip, chu_giai } from "./ve.js";
 
 {
@@ -50,19 +50,14 @@ import { so, pt, vach, nhan_so, tip, chu_giai } from "./ve.js";
   $("odHat").addEventListener("change", (e) => doi({ odHat: Math.max(1, Math.round(+e.target.value || 1)) }));
   document.querySelectorAll("#od-kb button").forEach((b) => b.addEventListener("click", () => doi({ odPm: +b.dataset.pm })));
 
+  let nhom = null;
   function tinh() {
-    const p = new od.PhoNgauNhien(tt.odS, tt.odC, tt.odSigma, tt.odPm, tt.odD, tt.odHat);
-    const r = od.tinh_pho(p);
-    kq = {
-      pho: r.pho.toArray().map(([x, y]) => [x, y]),
-      e: r.elip,
-      dd: r.du_doan,
-      trong: r.trong_elip,
-      duong: r.so_duong,
-      thuc: r.so_thuc,
-    };
-    hien_so();
-    ve();
+    nhom?.huy();
+    nhom = chay_nhom([["pho", tt.odS, tt.odC, tt.odSigma, tt.odPm, tt.odD, tt.odHat]], (r) => {
+      kq = r;
+      hien_so();
+      ve();
+    });
   }
 
   function hien_so() {

@@ -1,8 +1,9 @@
 // Phần "mạng lồng hay mô-đun" của thẻ Mồi – kẻ săn. Sinh mạng, động lực học,
 // cân bằng và phổ là cau_truc.gleam đã biên dịch; tệp này lo giao diện, chạy
-// đường quét từng mạng một (nhường trình duyệt giữa các mạng) và vẽ.
+// đường quét từng mạng một (trong Web Worker) và vẽ.
 import * as ct from "./js/sinh_quyen/sinh_quyen/cau_truc.mjs";
 import * as ns from "./js/sinh_quyen/sinh_quyen/ngau_so.mjs";
+import { chay_nhom, ve_thua } from "./nhom_tho.js";
 import { so, pt, khung, duong, chu_giai, tip } from "./ve.js";
 
 {
@@ -42,7 +43,7 @@ import { so, pt, khung, duong, chu_giai, tip } from "./ve.js";
       });
   }
 
-  let hen = null, quet = null, phien = 0;
+  let hen = null, quet = null, nhom = null;
   const doi = (moi) => {
     const cu = tt;
     tt = { ...tt, ...moi };
@@ -136,36 +137,30 @@ import { so, pt, khung, duong, chu_giai, tip } from "./ve.js";
   }
 
   // ── Đường quét: như ct.diem, từng mạng một ────────────────────────
-  const nghi = () => new Promise((r) => setTimeout(r, 0));
-  async function chay_quet() {
-    const id = ++phien;
-    const tn = thi_nghiem();
-    const h = hat();
-    const p = ct.mac_dinh(tuong_tac());
-    quet = { long: CAC_T.map(() => ({ tong: 0, xong: 0 })), "mo-dun": CAC_T.map(() => ({ tong: 0, xong: 0 })), lap: tn.lap };
+  const ve_quet_thua = ve_thua(() => ve_quet());
+  function chay_quet() {
+    nhom?.huy();
+    const lap = thi_nghiem().lap;
+    const o = () => ({ ben: Array(lap).fill(null), tong: 0, xong: 0 });
+    // t = 0 giống nhau ở hai trục: tính một lần.
+    const long = CAC_T.map(o);
+    const q = { long, "mo-dun": CAC_T.map((_, a) => (a === 0 ? long[0] : o())), lap };
+    quet = q;
     ve_quet();
-    let moc = performance.now();
-    for (let i = 0; i < tn.lap; i++)
+    const vi_tri = [];
+    for (let i = 0; i < lap; i++)
       for (const truc of ["long", "mo-dun"])
-        for (let a = 0; a < CAC_T.length; a++) {
-          // t = 0 giống nhau ở hai trục: tính một lần.
-          if (truc === "mo-dun" && a === 0) {
-            quet[truc][0] = quet.long[0];
-            continue;
-          }
-          const m = ct.tao_mang(tn.so_cay, tn.so_con, ct.so_lk(tn), tn.so_khoi, truc_cua(truc), CAC_T[a], ns.tach(h, i));
-          const cd = ct.cong_dong(m, tuong_tac(), p, ns.tach(h, 1000 + i));
-          const kq = ct.chay(cd, tn.nam);
-          quet[truc][a].tong += kq.ben;
-          quet[truc][a].xong++;
-          if (performance.now() - moc > 120) {
-            ve_quet();
-            await nghi();
-            if (id !== phien) return;
-            moc = performance.now();
-          }
-        }
-    ve_quet();
+        for (let a = truc === "long" ? 0 : 1; a < CAC_T.length; a++) vi_tri.push([truc, a, i]);
+    const viec = vi_tri.map(([truc, a, i]) => ["cau_truc", tt.tt, truc, CAC_T[a], tt.ctKhoi, [tt.ctHat, tt.tt === "ho-sinh" ? 1 : 2], i]);
+    nhom = chay_nhom(viec, (ben, v) => {
+      const [truc, a, i] = vi_tri[v];
+      const d = q[truc][a];
+      d.ben[i] = ben;
+      // Cộng theo thứ tự lần lặp, để tổng không phụ thuộc mẻ nào xong trước.
+      d.tong = d.ben.reduce((s, b) => s + (b ?? 0), 0);
+      d.xong++;
+      ve_quet_thua();
+    });
   }
 
   function ve_quet() {

@@ -1216,9 +1216,21 @@ quả với dòng lệnh** (trang hiện sẵn lệnh tương ứng, có nút sa
 - **Biểu đồ:** 12 quỹ đạo (quỹ đạo xui nhất màu cam, logistic nét đứt), có
   đường dóng và chú thích khi rê chuột; biểu đồ cột năm tuyệt chủng; đường
   P(còn sống) theo N₀ so với chỉ có may rủi nhân khẩu. Có bảng số liệu.
-- **Không làm đứng trang:** 500 lần chạy và 1 600 lần cho đường MVP được chia
-  thành từng phần 40 ms, biểu đồ hiện dần; đổi thiết lập giữa chừng thì phiên
-  cũ tự dừng.
+- **Không làm đứng trang:** các phép tính lặp nhiều lần chia thành mẻ nhỏ, chạy
+  song song trong **Web Worker** (`nhom_tho.js` chia việc, `tho.js` là luồng,
+  `tinh.js` gọi mã Gleam), biểu đồ hiện dần; đổi thiết lập giữa chừng thì các
+  mẻ cũ bị hủy. Số luồng là số nhân CPU trừ một (tối đa 8), không làm đổi
+  kết quả; trình duyệt không nạp được Worker thì tự tính trên luồng chính.
+  Thêm `?luong=N` vào địa chỉ để thử số luồng khác (0 = không dùng Worker).
+
+  | Thẻ (tới khi xong hết) | Trước | Web Worker, 3 luồng |
+  |---|---:|---:|
+  | Tuyệt chủng | 4.5 s | **1.8 s** |
+  | Mồi – kẻ săn (cả mạng, phổ, khớp mô hình) | 18.2 s | **5.8 s** |
+  | Nhiều mảnh | 21.1 s | **7.5 s** |
+
+  Đo một lần bằng Chromium trên máy 4 nhân. Lần khựng dài nhất của trang giảm từ
+  0,9 giây còn 0,2 giây.
 - **Thẻ thứ hai, "Mồi – kẻ săn"** (`#moi-san`): chọn cặp (chuột đồng ← rắn
   ráo, hươu sao ← hổ, châu chấu ← ếch đồng, cá chép ← cò trắng), kéo Ω, K,
   h, α, β, δ, γ. Có quỹ đạo trọn đời, mặt phẳng pha so với chu kỳ tất định,
@@ -1229,8 +1241,8 @@ quả với dòng lệnh** (trang hiện sẵn lệnh tương ứng, có nút sa
 - **Thẻ thứ ba, "Nhiều mảnh"** (`#manh-song`): kéo số mảnh, tốc độ di cư, Ω,
   K, h. Có tổng số cá thể, bản đồ nhiệt mồi từng mảnh (di chuột xem từng ô),
   bốn cách chia cùng số cá thể, đường quét di cư so với một mảnh lớn. Gọi
-  thẳng `manh_song.gleam`, nên ra đúng 17/20 như dòng lệnh. Chạy hết khoảng
-  25 giây, các con số hiện dần.
+  thẳng `manh_song.gleam`, nên ra đúng 17/20 như dòng lệnh. Các
+  con số hiện dần.
 
   <p align="center"><img src="docs/hinh/web-manh-song.jpg" width="760" alt="Thẻ nhiều mảnh: 8 mảnh nối nhau còn đủ hai loài 17/20 lần, một mảnh lớn cùng tổng số 0/20; tổng số chuột và rắn theo thời gian, bản đồ nhiệt chuột trên 8 mảnh, thanh so sánh bốn cách chia và đường quét di cư hình cái bướu"></p>
 - **Thẻ thứ tư, "Lưới 2 chiều"** (`#luoi`): hoạt hình sóng xoắn ốc trên
@@ -1860,6 +1872,7 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [x] Tính ED thật từ cây phát sinh chủng loại có chiều dài nhánh
 - [x] Chạy trên Erlang/BEAM (OTP ≥ 27), đầu ra giống bản JavaScript từng ký tự
 - [x] Chạy song song các lần mô phỏng trên BEAM
+- [x] Chạy song song trên trang web (Web Worker)
 
 ## Cấu trúc
 

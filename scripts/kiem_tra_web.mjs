@@ -80,4 +80,21 @@ const g_w = ca_w.gammarus();
 const r_w = dd_w.tu_csv(dd_w.sang_csv(g_w), "g.csv", 40);
 if (!r_w.isOk() || JSON.stringify(r_w[0].nhom.toArray().map((n) => n.thi_nghiem.toArray())) !== JSON.stringify(g_w.nhom.toArray().map((n) => n.thi_nghiem.toArray())))
   throw new Error("Đọc CSV: không đọc lại được dữ liệu Gammarus");
+// Các mẻ tính gửi sang Web Worker (docs/web/tinh.js): đối số và kết quả phải
+// chép được giữa các luồng, và gộp các mẻ lại phải ra đúng số của dòng lệnh.
+import { HAM, dung_khop } from "../docs/web/tinh.js";
+const goi = (ten, ...ds) => structuredClone(HAM[ten](...structuredClone(ds)));
+const me = (tong, co, f) => Array.from({ length: tong / co }, (_, i) => f(i * co, (i + 1) * co)).reverse().flat();
+const bang = (ten, duoc, doi) => { if (JSON.stringify(duoc) !== JSON.stringify(doi)) throw new Error(`Mẻ ${ten}: mong đợi ${JSON.stringify(doi)}, được ${JSON.stringify(duoc)}`); };
+const dem_kc = (ds) => ["moi", "san"].map((l) => ds.filter((d) => d[0] === l).length);
+bang("tuyet_chung", me(500, 10, (a, b) => goi("tuyet_chung", [0.2, 0.12, 20, 0, 0.05, 0.5], 20, 100, [1, 1], a, b)).filter((t) => t !== null).length, 228);
+bang("can_huyet", me(300, 15, (a, b) => goi("can_huyet", [0.2, 0.12, 50, 0, 0, 0.5], [3, 0.5, 5, 2], 50, 200, [1, 5], a, b)).filter((t) => t !== null).length, 138);
+const ts_w = { alpha: 1, beta: 0.1, delta: 0.02, gamma: 0.5, k: null, h: 0 };
+bang("san_moi", dem_kc(me(200, 5, (a, b) => goi("san_moi", ts_w, 1, 40, 8, 400, [1, 1], a, b))), [139, 61]);
+bang("manh_song", dem_kc(me(20, 1, (a, b) => goi("manh_song", { p: { ...ts_w, k: 300, h: 0.2 }, om: 0.5, manh: 8, dc: 0.1 }, 40, 8, 100, [1, 4], a, b))), [1, 2]);
+bang("cau_truc", Array.from({ length: 8 }, (_, i) => goi("cau_truc", "ho-sinh", "long", 1, 3, [1, 1], i)).reduce((s, b) => s + b, 0) / 8, dct.ben);
+bang("pho", goi("pho", 50, 0.2, 0.5, 1, 1, 11).pho[0][0], l1);
+const kh_w = dung_khop(goi("khop", "III", nho_w.thi_nghiem.toArray(), 12));
+bang("khop", JSON.stringify(pu_w.tham_so(kh_w).toArray()), JSON.stringify(pu_w.tham_so(xh_w[0].khop).toArray()));
+console.log("Trang web, Web Worker: 7 loại mẻ tính khớp dòng lệnh");
 console.log(`Trang web, đọc dữ liệu: CSV Gammarus ${r_w[0].nhom.toArray().map((n) => n.thi_nghiem.toArray().length).join(" + ")} lần đọc lại y nguyên`);

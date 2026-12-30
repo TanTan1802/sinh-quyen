@@ -6,6 +6,8 @@ import * as pu from "./js/sinh_quyen/sinh_quyen/phan_ung.mjs";
 import * as ca from "./js/sinh_quyen/sinh_quyen/du_lieu/cho_an.mjs";
 import * as dd from "./js/sinh_quyen/sinh_quyen/doc_du_lieu.mjs";
 import { Some, None } from "./js/gleam_stdlib/gleam/option.mjs";
+import { chay_nhom } from "./nhom_tho.js";
+import { MO_HINH as MH, dung_khop } from "./tinh.js";
 import { so, esc, khung, duong, tip } from "./ve.js";
 
 {
@@ -23,10 +25,10 @@ import { so, esc, khung, duong, tip } from "./ve.js";
   };
   dung_nhom();
   const MO_HINH = [
-    { m: new pu.LoaiI(), ma: "I", ngan: "Loại I", ct: "không bão hòa", mau: "var(--xam)", dut: true },
-    { m: new pu.LoaiII(), ma: "II", ngan: "Loại II", ct: "Rogers, a hằng", mau: "var(--s0)" },
-    { m: new pu.LoaiIII(), ma: "III", ngan: "Loại III", ct: "a = b·N₀", mau: "var(--s1)" },
-    { m: new pu.LuyThua(), ma: "q", ngan: "Lũy thừa", ct: "a = b·N₀<sup>q</sup>", mau: "var(--s2)" },
+    { m: MH.I, ma: "I", ngan: "Loại I", ct: "không bão hòa", mau: "var(--xam)", dut: true },
+    { m: MH.II, ma: "II", ngan: "Loại II", ct: "Rogers, a hằng", mau: "var(--s0)" },
+    { m: MH.III, ma: "III", ngan: "Loại III", ct: "a = b·N₀", mau: "var(--s1)" },
+    { m: MH.q, ma: "q", ngan: "Lũy thừa", ct: "a = b·N₀<sup>q</sup>", mau: "var(--s2)" },
   ];
   const ma_cua = (m) => MO_HINH.find((x) => x.m.constructor === m.constructor);
   const ngan = (m) => ma_cua(m).ngan;
@@ -110,10 +112,9 @@ import { so, esc, khung, duong, tip } from "./ve.js";
 
   // Kết quả khớp được nhớ theo nhóm: khớp lại Gammarus mất ~2 giây.
   const nho = new Map();
-  let phien = 0;
-  const nghi = () => new Promise((r) => setTimeout(r, 0));
+  let nhom = null;
   async function chay() {
-    const id = ++phien;
+    nhom?.huy();
     document.querySelectorAll("#pu-nhom button").forEach((b) => {
       const on = b.dataset.nhom === tt.nhom;
       b.classList.toggle("chon", on);
@@ -127,12 +128,12 @@ import { so, esc, khung, duong, tip } from "./ve.js";
     if (!kq) {
       kq = { khop: [], juliano: pu.juliano(n.thi_nghiem) };
       ve(bo, n, kq, true);
-      for (const x of MO_HINH) {
-        await nghi();
-        if (id !== phien) return;
-        kq.khop.push(pu.khop(x.m, n.thi_nghiem, bo.thoi_gian));
+      const du_lieu = n.thi_nghiem.toArray();
+      nhom = chay_nhom(MO_HINH.map((x) => ["khop", x.ma, du_lieu, bo.thoi_gian]), (r) => {
+        kq.khop.push(dung_khop(r));
         ve(bo, n, kq, kq.khop.length < MO_HINH.length);
-      }
+      });
+      if (!(await nhom.xong)) return;
       nho.set(kh, kq);
     }
     ve(bo, n, kq, false);

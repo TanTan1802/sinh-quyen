@@ -2,11 +2,10 @@
 // nhau bằng di cư (thí nghiệm Huffaker). Mô phỏng là manh_song.gleam và
 // gillespie_san_moi.gleam đã biên dịch; tệp này lo giao diện và vẽ.
 import * as ms from "./js/sinh_quyen/sinh_quyen/manh_song.mjs";
-import * as gsm from "./js/sinh_quyen/sinh_quyen/gillespie_san_moi.mjs";
-import * as qt from "./js/sinh_quyen/sinh_quyen/quan_the.mjs";
 import * as ns from "./js/sinh_quyen/sinh_quyen/ngau_so.mjs";
 import * as dl from "./js/sinh_quyen/sinh_quyen/du_lieu.mjs";
-import { Some } from "./js/gleam_stdlib/gleam/option.mjs";
+import { chay_nhom, ve_thua } from "./nhom_tho.js";
+import { cau_hinh_manh, loai_ket_cuc as loai_kc } from "./tinh.js";
 import { so, pt, esc, khung, duong, chu_giai, tip } from "./ve.js";
 import { KB } from "./kich_ban.js";
 
@@ -40,9 +39,9 @@ import { KB } from "./kich_ban.js";
   const dem = (v, om) => Math.max(1, Math.round(v * om));
   const tham_so = () => {
     const k = kb();
-    return new qt.ThamSo(k.alpha, k.beta, k.delta, k.gamma, new Some(tt.k), 0, tt.h, 0, 0, false);
+    return { alpha: k.alpha, beta: k.beta, delta: k.delta, gamma: k.gamma, k: tt.k, h: tt.h };
   };
-  const cau_hinh = (dc) => new ms.CauHinh(tham_so(), tt.om, tt.manh, dc, dc);
+  const cau_hinh = (dc) => ({ p: tham_so(), om: tt.om, manh: tt.manh, dc });
   const chu_dc = (v) => (v ? so(v, 3) : "0 (tách biệt)");
 
   function lenh() {
@@ -111,11 +110,6 @@ import { KB } from "./kich_ban.js";
 
   // ── Kết quả ──────────────────────────────────────────────────────
   let kq = null;
-  const loai_kc = (kc) =>
-    kc instanceof gsm.MoiMatTruoc ? ["moi", kc.nam]
-    : kc instanceof gsm.SanMatTruoc ? ["san", kc.nam]
-    : kc instanceof gsm.MoiBungNo ? ["no", kc.nam]
-    : ["con", null];
   const trung_vi = (a) => (a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : null);
   const tong = (s) => s.reduce((a, m) => [a[0] + m[0], a[1] + m[1]], [0, 0]);
   const tai = (t) => {
@@ -304,16 +298,18 @@ import { KB } from "./kich_ban.js";
     ve1(); ve2(); ve3(); ve4(); hien_so();
   }
 
-  // ── Chạy theo từng phần ──────────────────────────────────────────
-  let phien = 0, hen = null;
+  // ── Chạy trong Web Worker ────────────────────────────────────────
+  let nhom = null, hen = null;
+  const hien = () => !$("trang-3").hidden;
+  const ve_tk = ve_thua(() => { if (hien()) { ve3(); ve4(); hien_so(); } });
+  const ve_quet = ve_thua(() => { if (hien()) { ve4(); hien_so(); } });
   const hen_chay = () => { clearTimeout(hen); hen = setTimeout(chay, 60); };
-  const nghi = () => new Promise((r) => setTimeout(r, 0));
 
   async function chay() {
-    const id = ++phien;
+    nhom?.huy();
     const p = tham_so(), km = kb(), H = han(), M = tt.manh, om = tt.om;
     const h = ns.tao(tt.hat);
-    const ch = cau_hinh(tt.dc);
+    const ch = cau_hinh_manh(cau_hinh(tt.dc));
     const s0 = ms.ban_dau(ch, km.x0, km.y0, true);
     // 1. Một quỹ đạo của cả hệ (cùng hạt với lệnh CLI).
     const q = ms.quy_dao(ch, s0, H, H / 200, ns.tach(h, 1000));
@@ -338,52 +334,34 @@ import { KB } from "./kich_ban.js";
       bat_dau_quet: false,
     };
     ve_tat_ca();
-    let moc = performance.now();
-    const cho = async () => {
-      if (performance.now() - moc > 40) {
-        await nghi();
-        if (id !== phien) return false;
-        moc = performance.now();
-      }
-      return true;
-    };
-    const ghi = (d, kc) => {
-      const [l, t] = loai_kc(kc);
+    const kq_nay = kq;
+    const ghi = (d, [l, t]) => {
       if (l === "moi") { d.tg.push(t); d.moi++; }
       else if (l === "san") { d.tg.push(t); d.san++; }
       else if (l === "no") d.no++;
       d.xong++;
     };
+    const tung_lan = (f) => Array.from({ length: LAN }, (_, i) => f(i));
     // 2. Bốn cách chia, cùng hạt với lệnh CLI.
-    const c0 = cau_hinh(0);
     const viec = [
-      (i) => gsm.ket_cuc(p, om, dem(km.x0, om), dem(km.y0, om), H, ns.tach(ns.tach(h, 1), i)),
-      (i) => gsm.ket_cuc(p, om * M, dem(km.x0, om * M), dem(km.y0, om * M), H, ns.tach(ns.tach(h, 2), i)),
-      (i) => ms.ket_cuc(c0, ms.ban_dau(c0, km.x0, km.y0, true), H, ns.tach(ns.tach(h, 3), i)),
-      (i) => ms.ket_cuc(ch, s0, H, ns.tach(ns.tach(h, 4), i)),
-    ];
-    for (let j = 0; j < 4; j++) {
-      for (let i = 0; i < LAN; i++) {
-        ghi(kq.tk[j], viec[j](i));
-        if (!(await cho())) return;
-        ve3(); hien_so();
-      }
-    }
-    ve4();
-    // 3. Quét tốc độ di cư (như `quet` của CLI).
-    kq.bat_dau_quet = true;
-    for (let i = 0; i < LUOI_DC.length; i++) {
-      const c = cau_hinh(LUOI_DC[i]);
-      const s = ms.ban_dau(c, km.x0, km.y0, true);
-      const hh = ns.tach(h, 500 + i);
-      const d = tk("");
-      for (let r = 0; r < LAN; r++) {
-        ghi(d, ms.ket_cuc(c, s, H, ns.tach(hh, r)));
-        if (!(await cho())) return;
-      }
-      kq.quet[i] = song(d) / LAN;
-      ve4(); hien_so();
-    }
+      (i) => ["san_moi", p, om, dem(km.x0, om), dem(km.y0, om), H, [tt.hat, 1], i, i + 1],
+      (i) => ["san_moi", p, om * M, dem(km.x0, om * M), dem(km.y0, om * M), H, [tt.hat, 2], i, i + 1],
+      (i) => ["manh_song", cau_hinh(0), km.x0, km.y0, H, [tt.hat, 3], i, i + 1],
+      (i) => ["manh_song", cau_hinh(tt.dc), km.x0, km.y0, H, [tt.hat, 4], i, i + 1],
+    ].flatMap(tung_lan);
+    // Chuẩn bị luôn phần 3 (quét tốc độ di cư, như `quet` của CLI) theo thiết lập này.
+    const viec_quet = LUOI_DC.flatMap((dc, i) => tung_lan((r) => ["manh_song", cau_hinh(dc), km.x0, km.y0, H, [tt.hat, 500 + i], r, r + 1]));
+    const n1 = (nhom = chay_nhom(viec, ([kc], v) => { ghi(kq_nay.tk[Math.floor(v / LAN)], kc); ve_tk(); }));
+    if (!(await n1.xong)) return;
+    kq_nay.bat_dau_quet = true;
+    const dq = LUOI_DC.map(() => tk(""));
+    nhom = chay_nhom(viec_quet, ([kc], v) => {
+      const i = Math.floor(v / LAN);
+      ghi(dq[i], kc);
+      if (dq[i].xong < LAN) return;
+      kq_nay.quet[i] = song(dq[i]) / LAN;
+      ve_quet();
+    });
   }
 
   new ResizeObserver(() => ve_tat_ca()).observe($("nbd1"));

@@ -8,6 +8,7 @@ import * as dl from "./js/sinh_quyen/sinh_quyen/du_lieu.mjs";
 import * as L from "./js/sinh_quyen/sinh_quyen/loai.mjs";
 import { Some } from "./js/gleam_stdlib/gleam/option.mjs";
 import { toList } from "./js/sinh_quyen/gleam.mjs";
+import { chay_nhom, chia_me, ve_thua } from "./nhom_tho.js";
 import { so, pt, nam_chu, esc, tran_dep, khung, duong, chu_giai, tip } from "./ve.js";
 
 {
@@ -300,7 +301,7 @@ import { so, pt, nam_chu, esc, tran_dep, khung, duong, chu_giai, tip } from "./v
     svg.setAttribute("viewBox", `0 0 ${k.W} ${k.H}`);
     svg.setAttribute("height", k.H);
     svg.innerHTML = s;
-    const xong = kq.mvp.hien.filter((v) => v !== null).length;
+    const xong = LUOI_N.filter((_, i) => kq.mvp.hien[i] !== null && kq.mvp.nen[i] !== null).length;
     $("g3").textContent = xong < LUOI_N.length
       ? `Đang tính ${xong}/${LUOI_N.length} mức N₀…`
       : `Mô phỏng ngẫu nhiên, ${LAN_MVP} lần mỗi điểm, ${so(tt.nam)} năm`;
@@ -349,14 +350,15 @@ import { so, pt, nam_chu, esc, tran_dep, khung, duong, chu_giai, tip } from "./v
     $("bang").innerHTML = `<table><thead><tr><th>N₀ = K</th><th>P(còn sống), thiết lập hiện tại</th><th>P(còn sống), chỉ nhân khẩu</th></tr></thead><tbody>${hang}</tbody></table><br><table><thead><tr><th>Năm tuyệt chủng</th><th>Số lần</th></tr></thead><tbody>${hang2}</tbody></table>`;
   }
 
-  // ── Chạy mô phỏng theo từng phần, không làm đứng trang ──────────
-  let phien = 0, hen = null;
+  // ── Chạy mô phỏng trong Web Worker, không làm đứng trang ────────
+  let nhom = null, hen = null;
+  const ve_tk = ve_thua(() => { ve2(); hien_so(); });
+  const ve_mvp = ve_thua(() => { ve3(); hien_so(); });
   const hen_chay = () => { clearTimeout(hen); hen = setTimeout(chay, 60); };
-  const nghi = () => new Promise((r) => setTimeout(r, 0));
   const tc_cua = (o) => (o instanceof Some ? o[0] : null);
 
-  async function chay() {
-    const id = ++phien;
+  function chay() {
+    nhom?.huy();
     const p = tham_so();
     const h = ns.tao(tt.hat);
     // 1. Quỹ đạo: nhanh, vẽ ngay (cùng hạt với lệnh CLI).
@@ -374,46 +376,43 @@ import { so, pt, nam_chu, esc, tran_dep, khung, duong, chu_giai, tip } from "./v
     hen_ch();
     kq = { qd, xui, td, tg: [], xong: 0, mvp: { hien: LUOI_N.map(() => null), nen: LUOI_N.map(() => null) }, t: g.tat_dinh(p) ? g.thoi_gian_trung_binh(p, tt.n) : null };
     ve1(); ve2(); ve3(); hien_so();
-    // 2. Nguy cơ tuyệt chủng: 500 lần.
-    const h1 = ns.tach(h, 1);
-    let moc = performance.now();
-    for (let i = 0; i < SO_LAN; i++) {
-      const t = tc_cua(g.tuyet_chung(p, tt.n, tt.nam, ns.tach(h1, i)));
-      if (t !== null) kq.tg.push(t);
-      kq.xong = i + 1;
-      if (performance.now() - moc > 40) {
-        ve2(); hien_so();
-        await nghi();
-        if (id !== phien) return;
-        moc = performance.now();
-      }
+    // 2. Nguy cơ tuyệt chủng: 500 lần. 3. Quần thể tối thiểu: thiết lập hiện
+    // tại và chỉ nhân khẩu. Cùng hạt với lệnh CLI.
+    const ts = [tt.b, tt.d, tt.k, tt.mt, tt.th, tt.thm];
+    const nen = [tt.b, tt.d, 1, 0, 0, tt.thm];
+    const kq_nay = kq;
+    const viec = [], nhan = [];
+    for (const [tu, den] of chia_me(SO_LAN, 10)) {
+      viec.push(["tuyet_chung", ts, tt.n, tt.nam, [tt.hat, 1], tu, den]);
+      nhan.push((ds) => {
+        kq_nay.tg.push(...ds.filter((t) => t !== null));
+        kq_nay.xong += ds.length;
+        ve_tk();
+      });
     }
-    ve2(); hien_so();
-    // 3. Quần thể tối thiểu: thiết lập hiện tại và chỉ nhân khẩu.
-    const nen = new g.ThamSo(tt.b, tt.d, 1, 0, 0, tt.thm);
-    for (let i = 0; i < LUOI_N.length; i++) {
-      const n = LUOI_N[i];
-      for (const [ten, goc, j] of [["hien", p, 1], ["nen", nen, 0]]) {
-        const pn = new g.ThamSo(goc.b, goc.d, n, goc.moi_truong, goc.tham_hoa, goc.muc_tham_hoa);
-        const hh = ns.tach(h, 50 + j * 97 + n);
-        let chet = 0;
-        for (let r = 0; r < LAN_MVP; r++) {
-          if (tc_cua(g.tuyet_chung(pn, n, tt.nam, ns.tach(hh, r))) !== null) chet++;
-          if (performance.now() - moc > 40) {
-            await nghi();
-            if (id !== phien) return;
-            moc = performance.now();
-          }
+    LUOI_N.forEach((n, i) => {
+      for (const [ten, goc, j] of [["hien", ts, 1], ["nen", nen, 0]]) {
+        const pn = goc.map((v, a) => (a === 2 ? n : v));
+        let chet = 0, xong = 0;
+        for (const [tu, den] of chia_me(LAN_MVP, n >= 200 ? 5 : 20)) {
+          viec.push(["tuyet_chung", pn, n, tt.nam, [tt.hat, 50 + j * 97 + n], tu, den]);
+          nhan.push((ds) => {
+            chet += ds.filter((t) => t !== null).length;
+            xong += ds.length;
+            if (xong < LAN_MVP) return;
+            kq_nay.mvp[ten][i] = 1 - chet / LAN_MVP;
+            ve_mvp();
+          });
         }
-        kq.mvp[ten][i] = 1 - chet / LAN_MVP;
       }
-      ve3(); hien_so();
-    }
+    });
+    nhom = chay_nhom(viec, (ds, i) => nhan[i](ds));
   }
 
   // ── Cận huyết: vòng xoáy tuyệt chủng (can_huyet.gleam) ──────────
   const LAN_CH = 300;
-  let kch = null, phien_ch = 0, hen_c = null;
+  let kch = null, nhom_ch = null, hen_c = null;
+  const ve_ch = ve_thua(() => hien_ch());
   function hen_ch() { clearTimeout(hen_c); hen_c = setTimeout(chay_ch, 80); }
   const di_truyen = (s = tt, sua = {}) => {
     const o = { b: s.chB, ne: s.chNe, g: s.chG, m: s.chNhap, ...sua };
@@ -492,8 +491,8 @@ import { so, pt, nam_chu, esc, tran_dep, khung, duong, chu_giai, tip } from "./v
     $("ch-ng").textContent = kch.ng === null ? "không có" : so(kch.ng, 2);
   }
 
-  async function chay_ch() {
-    const id = ++phien_ch;
+  function chay_ch() {
+    nhom_ch?.huy();
     const p = tham_so();
     const dt = di_truyen();
     const h = ns.tao(tt.hat);
@@ -509,23 +508,16 @@ import { so, pt, nam_chu, esc, tran_dep, khung, duong, chu_giai, tip } from "./v
     kch = { qd, kv, ng, kb };
     ve5(); ve6(); hien_ch();
     // Cùng hạt với lệnh CLI: kịch bản j dùng tach(h, 3 + j), lần i dùng tach(…, i).
-    let moc = performance.now();
-    for (let j = 0; j < 3; j++) {
-      const hj = ns.tach(h, 3 + j);
-      const r = kb[j];
-      for (let i = 0; i < LAN_CH; i++) {
-        const q = ch.chay(p, r.d, tt.n, tt.nam, ns.tach(hj, i));
-        if (tc_cua(q.tuyet_chung) !== null) r.chet++;
-        r.xong = i + 1;
-        if (performance.now() - moc > 40) {
-          hien_ch();
-          await nghi();
-          if (id !== phien_ch) return;
-          moc = performance.now();
-        }
-      }
-      hien_ch();
-    }
+    const ts = [tt.b, tt.d, tt.k, tt.mt, tt.th, tt.thm];
+    const viec = kb.flatMap((r, j) => chia_me(LAN_CH, 15).map(([tu, den]) =>
+      ["can_huyet", ts, [r.d.gay_chet, r.d.ne_n, r.d.the_he, r.d.nhap_cu], tt.n, tt.nam, [tt.hat, 3 + j], tu, den]));
+    const me = viec.length / kb.length;
+    nhom_ch = chay_nhom(viec, (ds, i) => {
+      const r = kb[Math.floor(i / me)];
+      r.chet += ds.filter((t) => t !== null).length;
+      r.xong += ds.length;
+      ve_ch();
+    });
   }
 
   const ro = new ResizeObserver(() => { ve1(); ve2(); ve3(); ve5(); ve6(); });
