@@ -1,13 +1,11 @@
 // Thẻ "Lưới 2 chiều": hoạt hình sóng xoắn ốc của mồi và kẻ săn trên lưới
-// N × N ô. Mô phỏng là luoi_2d.gleam đã biên dịch (cùng bước với lệnh
-// `quan-the ... luoi`); tệp này lo hoạt hình, vẽ và nút bấm.
-import * as l2 from "./js/sinh_quyen/sinh_quyen/luoi_2d.mjs";
-import * as lnn from "./js/sinh_quyen/sinh_quyen/luoi_ngau_nhien.mjs";
-import * as ns from "./js/sinh_quyen/sinh_quyen/ngau_so.mjs";
+// N × N ô. Mô phỏng chạy trong Web Worker (tho_luoi.js, luoi_may.js); tệp này
+// ra lệnh cho nó, lo hoạt hình, vẽ và nút bấm.
 import * as qt from "./js/sinh_quyen/sinh_quyen/quan_the.mjs";
 import * as dl from "./js/sinh_quyen/sinh_quyen/du_lieu.mjs";
-import { Some, None } from "./js/gleam_stdlib/gleam/option.mjs";
-import { toList } from "./js/sinh_quyen/gleam.mjs";
+import { DT, tao_may } from "./luoi_may.js";
+import { so_luong } from "./nhom_tho.js";
+import { tham_so_san_moi } from "./tinh.js";
 import { so, esc, khung, duong, chu_giai, tip } from "./ve.js";
 import { KB } from "./kich_ban.js";
 
@@ -16,8 +14,6 @@ import { KB } from "./kich_ban.js";
   const loai = dl.tat_ca().toArray();
   const ten = (ma) => loai.find((l) => l.ma === ma)?.ten ?? ma;
   const DC = [0, 0.01, 0.03, 0.1, 0.3, 1, 3];
-  const DT = 0.1; // năm mỗi bước, như lệnh CLI
-  const MAU_MOI = 0.5; // ghi chuỗi mỗi nửa năm
   const LUU = "sinh-quyen:luoi:v1";
   const OM = [0.3, 1, 3, 10];
   const MAC_DINH = { cap: 0, dau: "xoay", n: 60, dc: 0.1, k: 300, h: 0.2, hat: 1, nhieu: false, om: 1 };
@@ -36,12 +32,12 @@ import { KB } from "./kich_ban.js";
     });
   }
   const kb = () => KB[tt.cap];
-  const tham_so = () => {
+  // Tham số dạng thường, gửi được sang Worker; và dạng của quan_the.gleam.
+  const ts_cua = () => {
     const k = kb();
-    return new qt.ThamSo(k.alpha, k.beta, k.delta, k.gamma, new Some(tt.k), 0, tt.h, 0, 0, false);
+    return { alpha: k.alpha, beta: k.beta, delta: k.delta, gamma: k.gamma, k: tt.k, h: tt.h };
   };
-  const khoi_dau = () =>
-    tt.dau === "ngau-nhien" ? new l2.NgauNhien(tt.hat) : tt.dau === "diem" ? new l2.MotDiem() : tt.dau === "dong" ? new l2.DongBo() : new l2.GaySong();
+  const tham_so = () => tham_so_san_moi(ts_cua());
   const chu_dc = (v) => (v ? so(v, 2) : "0 (không di cư)");
   const chu_h = (v) => (v ? so(v, 2) : "0 (loại I)");
 
@@ -128,66 +124,79 @@ import { KB } from "./kich_ban.js";
     setTimeout(() => ($("l-sao-chep").textContent = "Sao chép"), 1500);
   });
 
-  // ── Trạng thái mô phỏng ──────────────────────────────────────────
-  let ch = null, luoi = null, cb = [1, 1], buoc = 0, chuoi = [], da_tha = false, loi = null, loi_buoc = -1;
+  // ── Trạng thái nhận từ Worker ────────────────────────────────────
+  // luoi = { n, mat, tho }: mật độ [mồi, kẻ săn] từng ô, trải phẳng; null khi
+  // cặp loài không có cân bằng chung. san_sang: đã có kết quả đầu tiên.
+  let luoi = null, cb = [1, 1], buoc = 0, chuoi = [], da_tha = false, loi = null, ket = null;
+  let san_sang = false;
   let chay = true, xem = 0; // 0: mồi, 1: kẻ săn
   const nam = () => buoc * DT;
 
-  // Hai mô hình chung một giao diện: tất định (luoi_2d) và có nhiễu
-  // (luoi_ngau_nhien, số cá thể nguyên mỗi ô, dòng ngẫu nhiên `hat`).
-  let mh = null, hat = null, ket = null;
-  const TAT_DINH = {
-    tao: () => new l2.CauHinh(tham_so(), tt.n, tt.dc, tt.dc, DT),
-    ban_dau: (c) => l2.ban_dau(c, khoi_dau()),
-    tien: (c, l, k) => l2.tien(c, l, k),
-    do_tai: (c, l, t) => l2.do_tai(c, l, t),
-    loi: (c, l) => l2.loi_xoay(l, cb),
-    mat_do: (c, l) => l,
-    o_tai: (c, l, i, j) => l2.o_tai(l, i, j),
-    tha: (c, o) => [o[0], Math.max(o[1], cb[1] * 3)],
-  };
-  const NGAU_NHIEN = {
-    tao: () => new lnn.CauHinh(tham_so(), tt.n, tt.om, tt.dc, tt.dc, DT),
-    ban_dau: (c) => lnn.ban_dau(c, khoi_dau()),
-    tien: (c, l, k) => { const r = lnn.tien(c, l, k, hat); hat = r[1]; return r[0]; },
-    do_tai: (c, l, t) => lnn.do_tai(c, l, t),
-    loi: (c, l) => lnn.loi_xoay(c, l),
-    mat_do: (c, l) => l2.lam_min(lnn.mat_do(c, l)),
-    o_tai: (c, l, i, j) => l2.o_tai(lnn.mat_do(c, l), i, j),
-    tha: (c, o) => [o[0], Math.max(o[1], Math.round(cb[1] * 3 * c.quy_mo))],
-  };
-  let anh = null; // mật độ để vẽ, tính lại khi lưới đổi
-  const lay_anh = () => (anh ??= mh.mat_do(ch, luoi));
+  // Lệnh được làm lần lượt. Kết quả của phiên cũ (trước khi đổi thiết lập) bị bỏ.
+  let phien = 0, dang_tien = false, gui_di = null, lenh_dau = null;
+  const cho = []; // { tin, xong } của từng lệnh đã gửi, theo thứ tự; xong(false) = phiên cũ
+  function gui(lenh, ds = [], dem_loi = true) {
+    gui_di ??= mo_may();
+    const tin = { phien, lenh, ds, dem_loi };
+    if (lenh === "bat_dau") lenh_dau = tin;
+    return new Promise((xong) => { cho.push({ tin, xong }); gui_di(tin); });
+  }
+  function mo_may() {
+    const tai_cho = () => {
+      const may = tao_may();
+      return (tin) => setTimeout(() => nhan({ phien: tin.phien, kq: may(tin) }), 0);
+    };
+    if (so_luong === 0) return tai_cho();
+    let w;
+    try { w = new Worker(new URL("./tho_luoi.js", import.meta.url), { type: "module" }); } catch { return tai_cho(); }
+    w.onmessage = ({ data }) => nhan(data);
+    // Lỗi khi tính đã được bắt ở tho_luoi.js, nên đây là không nạp được Worker:
+    // tính trên luồng chính, làm lại các lệnh còn chờ (kể từ đầu phiên).
+    w.onerror = (e) => {
+      e.preventDefault?.();
+      w.terminate();
+      gui_di = tai_cho();
+      if (cho[0]?.tin.lenh !== "bat_dau") cho.unshift({ tin: lenh_dau, xong: () => {} });
+      for (const c of cho) gui_di(c.tin);
+    };
+    return (tin) => w.postMessage(tin);
+  }
+  function nhan({ phien: p, kq, loi: hong }) {
+    const { xong } = cho.shift();
+    if (hong) throw new Error(hong);
+    if (p === phien) {
+      dat_kq(kq);
+      dang_tien = false;
+    }
+    xong(p === phien);
+  }
+  function dat_kq(kq) {
+    luoi = kq.mat && { n: kq.n, mat: kq.mat, tho: kq.tho ?? kq.mat };
+    buoc = kq.buoc;
+    no = Math.max(0, no - kq.da);
+    if (kq.loi) loi = kq.loi;
+    chuoi.push(...kq.them);
+    // Giữ tối đa 100 năm gần nhất.
+    const cuoi = chuoi.at(-1)?.[0] ?? 0;
+    while (chuoi.length && chuoi[0][0] < cuoi - 100 - 1e-9) chuoi.shift();
+    ve_lai = true;
+    if (kq.ket && !ket) {
+      ket = `${ten(kq.ket.loai === "moi" ? kb().moi : kb().san)} mất khỏi mọi ô ở năm ${so(kq.ket.nam, 1)}`;
+      if (chay) dat_chay(false);
+    }
+  }
 
   function bat_dau() {
-    mh = tt.nhieu ? NGAU_NHIEN : TAT_DINH;
-    ch = mh.tao();
-    // Cùng hạt với lệnh CLI: tach(tao(hat), 1000).
-    hat = ns.tach(ns.tao(tt.hat), 1000);
-    const c = qt.can_bang(ch.p);
+    phien++;
+    dang_tien = false;
+    const c = qt.can_bang(tham_so());
     cb = c.isOk() ? c[0] : [1, 1];
-    const r = mh.ban_dau(ch);
-    luoi = r.isOk() ? r[0] : null;
-    anh = null; ket = null;
-    buoc = 0; chuoi = []; da_tha = false; loi = null; loi_buoc = -1;
-    if (luoi) ghi();
-    ve_tat_ca();
-  }
-  function tien(k) {
-    luoi = mh.tien(ch, luoi, k);
-    anh = null;
-    buoc += k;
-  }
-  function ghi() {
-    const d = mh.do_tai(ch, luoi, nam());
-    // Có nhiễu: một loài có thể mất khỏi mọi ô.
-    if (!ket && (d.moi === 0 || d.san === 0)) {
-      ket = d.moi === 0 ? `${ten(kb().moi)} mất khỏi mọi ô ở năm ${so(d.nam, 1)}` : `${ten(kb().san)} mất khỏi mọi ô ở năm ${so(d.nam, 1)}`;
-      dat_chay(false);
-    }
-    chuoi.push([d.nam, d.moi, d.san, d.moi_giua, d.san_giua]);
-    // Giữ tối đa 100 năm gần nhất.
-    while (chuoi.length && chuoi[0][0] < d.nam - 100 - 1e-9) chuoi.shift();
+    chuoi = []; da_tha = false; loi = null; ket = null; no = 0;
+    gui("bat_dau", [{ n: tt.n, dc: tt.dc, om: tt.om, dau: tt.dau, hat: tt.hat, nhieu: tt.nhieu, p: ts_cua() }]).then((dung) => {
+      if (!dung) return;
+      san_sang = true;
+      ve_tat_ca();
+    });
   }
 
   // ── Vẽ cánh đồng ─────────────────────────────────────────────────
@@ -208,22 +217,19 @@ import { KB } from "./kich_ban.js";
   function ve_canh_dong() {
     if (!luoi) return;
     if (!bang_mau) lay_mau();
-    const n = tt.n;
+    const n = luoi.n;
     nho.width = n; nho.height = n;
     const g = nho.getContext("2d");
     const anh = g.createImageData(n, n);
     const [r1, g1, b1] = bang_mau.s[xem], [r0, g0, b0] = bang_mau.nen;
     const T = tran();
-    let i = 0;
-    for (const hang of lay_anh()) {
-      for (const o of hang) {
-        const v = o[xem];
-        const a = v > 0 ? 0.08 + 0.92 * Math.min(1, v / T) : 0;
-        anh.data[i++] = r0 + (r1 - r0) * a;
-        anh.data[i++] = g0 + (g1 - g0) * a;
-        anh.data[i++] = b0 + (b1 - b0) * a;
-        anh.data[i++] = 255;
-      }
+    for (let i = 0, j = xem; i < anh.data.length; j += 2) {
+      const v = luoi.mat[j];
+      const a = v > 0 ? 0.08 + 0.92 * Math.min(1, v / T) : 0;
+      anh.data[i++] = r0 + (r1 - r0) * a;
+      anh.data[i++] = g0 + (g1 - g0) * a;
+      anh.data[i++] = b0 + (b1 - b0) * a;
+      anh.data[i++] = 255;
     }
     g.putImageData(anh, 0, 0);
     const W = Math.round(cv.clientWidth * devicePixelRatio) || 560;
@@ -232,13 +238,6 @@ import { KB } from "./kich_ban.js";
     c.imageSmoothingEnabled = true;
     c.imageSmoothingQuality = "high";
     c.drawImage(nho, 0, 0, W, W);
-  }
-
-  function dem_loi() {
-    if (loi_buoc === buoc || !luoi) return;
-    const r = mh.loi(ch, luoi);
-    loi = [r[0], r[1]];
-    loi_buoc = buoc;
   }
 
   function ve_chuoi() {
@@ -275,6 +274,7 @@ import { KB } from "./kich_ban.js";
   }
 
   function hien_so() {
+    if (!san_sang) return;
     const km = kb();
     $("l-nam").textContent = so(Math.floor(nam()));
     $("l-nam-ghi").textContent = !luoi ? "cặp này không có cân bằng chung" : ket ? ket : da_tha ? "đã thả thêm kẻ săn: khác lệnh CLI" : (chay ? "đang chạy" : "đang dừng") + (tt.nhieu ? ` · có nhiễu, Ω = ${so(tt.om, 1)}` : "");
@@ -295,42 +295,46 @@ import { KB } from "./kich_ban.js";
       $("l-giua").textContent = "…"; $("l-giua-ghi").textContent = "chờ đủ 50 năm";
       $("l-vung").textContent = "…"; $("l-vung-ghi").textContent = "chờ đủ 50 năm";
     }
-    const qs = qt.on_dinh(ch.p);
+    const qs = qt.on_dinh(tham_so());
     const tinh = qs instanceof qt.KhongOnDinh ? "mỗi ô tự dao động" : qs instanceof qt.HoiTu ? "mỗi ô hội tụ về cân bằng: sóng sẽ tắt dần" : qs instanceof qt.TrungTinh ? "chu kỳ trung tính" : "kẻ săn không thể tồn tại";
     $("lg1").textContent = `${tt.n} × ${tt.n} ô · di cư ${chu_dc(tt.dc)} · ${tinh}${tt.nhieu ? ` · có nhiễu (tau-leap), Ω = ${so(tt.om, 1)} mỗi ô, vẽ trung bình 3 × 3 ô` : " · tất định"} · bấm hoặc chạm vào cánh đồng để thả ${ten(km.san).toLowerCase()}`;
     chu_giai($("lcg1"), [[`${ten(xem === 0 ? km.moi : km.san)}: nhạt = ít, đậm = từ ${so(tran())} trở lên`, xem === 0 ? "var(--s0)" : "var(--s1)"]]);
   }
 
   function ve_tat_ca() {
-    if ($("trang-4").hidden) return;
-    if (luoi) { ve_canh_dong(); dem_loi(); }
+    if ($("trang-4").hidden || !san_sang) return;
+    ve_lai = false;
+    ve_canh_dong();
     ve_chuoi();
     hien_so();
   }
 
   // ── Hoạt hình ────────────────────────────────────────────────────
-  let truoc = 0, no = 0, lan_ve_so = 0;
+  // Mỗi lúc chỉ có một lệnh "tien" đang chạy. Máy chậm thì Worker trả về sau
+  // 30 ms với số bước đã kịp làm; trang vẫn mượt, chỉ thời gian trôi chậm lại.
+  let truoc = 0, no = 0, ve_lai = false, lan_ve_so = 0, lan_dem_loi = 0;
+  function tien_tiep() {
+    if (!chay || !san_sang || !luoi || dang_tien || no < 1 || $("trang-4").hidden) return;
+    dang_tien = true;
+    const bay_gio = performance.now(), dem = bay_gio - lan_dem_loi > 250;
+    if (dem) lan_dem_loi = bay_gio;
+    gui("tien", [Math.floor(no), 30], dem).then(tien_tiep);
+  }
   function khung_hinh(t) {
     requestAnimationFrame(khung_hinh);
     const dt_that = Math.min(0.1, (t - truoc) / 1000 || 0);
     truoc = t;
-    if (!chay || !luoi || $("trang-4").hidden) return;
-    no += (dt_that * +$("l-tocdo").value) / DT;
-    const bat = performance.now();
-    let da = 0;
-    // Mỗi lần nửa năm, để ghi chuỗi; dừng nếu quá 25 ms cho khung hình này.
-    const moi = Math.round(MAU_MOI / DT);
-    while (no >= 1 && performance.now() - bat < 25) {
-      const k = Math.min(Math.floor(no), moi - (buoc % moi));
-      tien(k);
-      no -= k; da += k;
-      if (buoc % moi === 0) ghi();
-      if (!chay) break;
+    if (!san_sang || $("trang-4").hidden) return;
+    if (chay && luoi) {
+      // Số bước còn nợ, không dồn quá 0,1 giây.
+      const moi_giay = +$("l-tocdo").value / DT;
+      no = Math.min(no + dt_that * moi_giay, Math.max(1, 0.1 * moi_giay));
+      tien_tiep();
     }
-    if (no > 5) no = 0; // máy chậm: bỏ bớt, không dồn
-    if (!da) return;
+    if (!ve_lai) return;
+    ve_lai = false;
     ve_canh_dong();
-    if (t - lan_ve_so > 250) { lan_ve_so = t; dem_loi(); ve_chuoi(); hien_so(); }
+    if (t - lan_ve_so > 250) { lan_ve_so = t; ve_chuoi(); hien_so(); }
   }
   requestAnimationFrame(khung_hinh);
 
@@ -338,7 +342,10 @@ import { KB } from "./kich_ban.js";
     chay = v;
     $("l-chay").textContent = v ? "⏸ Dừng" : "▶ Chạy";
     $("l-chay").setAttribute("aria-pressed", String(v));
+    no = 0;
     hien_so();
+    // Dừng: đếm lõi xoáy đúng ở bước đang hiện.
+    if (!v && san_sang && luoi) gui("tien", [0, 0]).then(ve_tat_ca);
   };
   $("l-chay").addEventListener("click", () => dat_chay(!chay));
   const dat_xem = (v) => {
@@ -353,29 +360,21 @@ import { KB } from "./kich_ban.js";
   // Bấm vào cánh đồng: thả kẻ săn trong một đĩa nhỏ quanh chỗ bấm.
   const o_tai = (e) => {
     const r = cv.getBoundingClientRect();
-    const j = Math.floor(((e.clientX - r.left) / r.width) * tt.n);
-    const i = Math.floor(((e.clientY - r.top) / r.height) * tt.n);
-    return [Math.max(0, Math.min(tt.n - 1, i)), Math.max(0, Math.min(tt.n - 1, j))];
+    const n = luoi.n;
+    const j = Math.floor(((e.clientX - r.left) / r.width) * n);
+    const i = Math.floor(((e.clientY - r.top) / r.height) * n);
+    return [Math.max(0, Math.min(n - 1, i)), Math.max(0, Math.min(n - 1, j))];
   };
   cv.addEventListener("click", (e) => {
     if (!luoi) return;
-    const [i0, j0] = o_tai(e);
-    const R = Math.max(2, tt.n / 20);
-    const m = luoi.toArray().map((h) => h.toArray());
-    for (let i = 0; i < tt.n; i++)
-      for (let j = 0; j < tt.n; j++)
-        if ((i - i0) ** 2 + (j - j0) ** 2 <= R * R) m[i][j] = mh.tha(ch, m[i][j]);
-    luoi = toList(m.map((h) => toList(h)));
-    anh = null;
     da_tha = true;
-    loi_buoc = -1;
-    ve_tat_ca();
+    gui("tha", o_tai(e)).then(ve_tat_ca);
   });
   const el1 = $("ltip1"), the1 = cv.parentElement;
   cv.addEventListener("pointermove", (e) => {
     if (!luoi) return;
     const [i, j] = o_tai(e);
-    const o = mh.o_tai(ch, luoi, i, j);
+    const v = 2 * (i * luoi.n + j), o = [luoi.tho[v], luoi.tho[v + 1]];
     const rr = the1.getBoundingClientRect(), km = kb();
     tip(el1, the1, e.clientX - rr.left, e.clientY - rr.top, `Ô hàng ${i + 1}, cột ${j + 1}<br>${esc(ten(km.moi))}: <b>${so(o[0], 1)}</b> · ${esc(ten(km.san))}: <b>${so(o[1], 1)}</b><br><small>Bấm để thả ${esc(ten(km.san).toLowerCase())}</small>`);
   });
@@ -400,12 +399,9 @@ import { KB } from "./kich_ban.js";
     } else ve_tat_ca();
   });
   // Dùng trong kiểm tra tự động: chạy tới năm t, không hoạt hình.
-  window.__luoi_toi = (t) => {
-    dat_chay(false);
-    const k = Math.round(t / DT) - buoc;
-    const moi = Math.round(MAU_MOI / DT);
-    for (let i = 0; i < k && !ket; i++) { tien(1); if (buoc % moi === 0) ghi(); }
-    loi_buoc = -1;
+  window.__luoi_toi = async (t) => {
+    if (chay) dat_chay(false);
+    await gui("toi", [t]);
     ve_tat_ca();
   };
 }

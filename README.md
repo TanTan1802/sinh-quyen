@@ -1231,6 +1231,10 @@ quả với dòng lệnh** (trang hiện sẵn lệnh tương ứng, có nút sa
 
   Đo một lần bằng Chromium trên máy 4 nhân. Lần khựng dài nhất của trang giảm từ
   0,9 giây còn 0,2 giây.
+
+  Hoạt hình lưới 2 chiều có Worker riêng (`tho_luoi.js`, `luoi_may.js`): lưới
+  100 × 100 có nhiễu, ở 25 năm/giây, vẽ được 60 hình/giây thay vì 9. Thời gian
+  mô phỏng không trôi nhanh hơn, vì mỗi bước phụ thuộc bước trước.
 - **Thẻ thứ hai, "Mồi – kẻ săn"** (`#moi-san`): chọn cặp (chuột đồng ← rắn
   ráo, hươu sao ← hổ, châu chấu ← ếch đồng, cá chép ← cò trắng), kéo Ω, K,
   h, α, β, δ, γ. Có quỹ đạo trọn đời, mặt phẳng pha so với chu kỳ tất định,
@@ -1872,7 +1876,7 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [x] Tính ED thật từ cây phát sinh chủng loại có chiều dài nhánh
 - [x] Chạy trên Erlang/BEAM (OTP ≥ 27), đầu ra giống bản JavaScript từng ký tự
 - [x] Chạy song song các lần mô phỏng trên BEAM
-- [x] Chạy song song trên trang web (Web Worker)
+- [x] Chạy song song trên trang web (Web Worker), kể cả hoạt hình lưới
 
 ## Cấu trúc
 
@@ -1944,7 +1948,7 @@ test/sinh_quyen_test.gleam      191 test (gleeunit), chạy trên cả hai nền
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 docs/hinh/                      Ảnh SVG / PNG do chính chương trình vẽ
 docs/du_lieu/                   Thí nghiệm cho ăn mẫu (CSV, JSON) cho phan-ung tep=; chữ của Phụ lục I TT 85/2025
-docs/web/                       Trang tương tác: index.html, app.js, moi_san.js, on_dinh.js, cau_truc.js, phan_ung.js, manh.js, luoi.js, loai.js, do_vui.js, tabs.js, sw.js, js/ (mã Gleam đã biên dịch)
+docs/web/                       Trang tương tác: index.html, app.js, moi_san.js, on_dinh.js, cau_truc.js, phan_ung.js, manh.js, luoi.js, loai.js, tinh.js + nhom_tho.js + tho.js + luoi_may.js + tho_luoi.js (Web Worker), do_vui.js, tabs.js, sw.js, js/ (mã Gleam đã biên dịch)
 docs/anh/                       Ảnh thật của các loài + nguon.json (tác giả, giấy phép, trang gốc)
 docs/bai/                       Bài viết chi tiết từng loài (JSON, theo nhóm)
 docs/loai/                      Một trang Markdown cho mỗi loài (sinh bởi scripts/tao_trang_loai.mjs)

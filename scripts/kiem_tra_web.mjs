@@ -97,4 +97,18 @@ bang("pho", goi("pho", 50, 0.2, 0.5, 1, 1, 11).pho[0][0], l1);
 const kh_w = dung_khop(goi("khop", "III", nho_w.thi_nghiem.toArray(), 12));
 bang("khop", JSON.stringify(pu_w.tham_so(kh_w).toArray()), JSON.stringify(pu_w.tham_so(xh_w[0].khop).toArray()));
 console.log("Trang web, Web Worker: 7 loại mẻ tính khớp dòng lệnh");
+// Máy của thẻ Lưới 2 chiều, chia thành nhiều lệnh nhỏ, phải ra đúng lưới của CLI.
+import { tao_may } from "../docs/web/luoi_may.js";
+const toi_100 = (nhieu, n) => {
+  const may = tao_may();
+  const s = { n, dc: 0.1, om: 1, dau: "xoay", hat: 1, nhieu, p: { ...ts_w, k: 300, h: 0.2 } };
+  may(structuredClone({ lenh: "bat_dau", ds: [s] }));
+  for (const k of [3, 0, 7, 390]) may({ lenh: "tien", ds: [k, Infinity] });
+  return structuredClone(may({ lenh: "toi", ds: [100], dem_loi: true }));
+};
+const phang = (l) => l.toArray().flatMap((h) => h.toArray().flatMap((o) => [o[0], o[1]]));
+const m1 = toi_100(false, 60), m2 = toi_100(true, 40);
+bang("lưới", [m1.buoc, m1.loi, [...m1.mat]], [1000, [lx[0], lx[1]], phang(ll)]);
+bang("lưới có nhiễu", [m2.buoc, [...m2.tho]], [1000, phang(lnn.mat_do(cn, rn[0]))]);
+console.log("Trang web, Worker của lưới 2 chiều: khớp dòng lệnh, có và không có nhiễu");
 console.log(`Trang web, đọc dữ liệu: CSV Gammarus ${r_w[0].nhom.toArray().map((n) => n.thi_nghiem.toArray().length).join(" + ")} lần đọc lại y nguyên`);
