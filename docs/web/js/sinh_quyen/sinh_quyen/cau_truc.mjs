@@ -17,6 +17,7 @@ import {
 import * as $cs from "../sinh_quyen/cong_sinh.mjs";
 import * as $mt from "../sinh_quyen/ma_tran.mjs";
 import * as $ngau_so from "../sinh_quyen/ngau_so.mjs";
+import * as $song_song from "../sinh_quyen/song_song.mjs";
 
 const FILEPATH = "src/sinh_quyen/cau_truc.gleam";
 
@@ -423,15 +424,15 @@ function lay(xs, i) {
       "let_assert",
       FILEPATH,
       "sinh_quyen/cau_truc",
-      219,
+      220,
       "lay",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 6911,
-        end: 6948,
-        pattern_start: 6922,
-        pattern_end: 6929
+        start: 6939,
+        end: 6976,
+        pattern_start: 6950,
+        pattern_end: 6957
       }
     )
   } else {
@@ -820,6 +821,28 @@ export function sai_so_chuan(xs) {
   }
 }
 
+function gop_diem(tn, t, kq) {
+  let n = $int.to_float($int.max(tn.lap, 1));
+  let dh = $list.filter_map(kq, (c) => { return c[2].dan_hoi; });
+  return new Diem(
+    t,
+    divideFloat($float.sum($list.map(kq, (c) => { return c[0]; })), n),
+    divideFloat($float.sum($list.map(kq, (c) => { return c[1]; })), n),
+    divideFloat($float.sum($list.map(kq, (c) => { return c[2].ben; })), n),
+    sai_so_chuan($list.map(kq, (c) => { return c[2].ben; })),
+    (() => {
+      if (dh instanceof $Empty) {
+        return new Error(undefined);
+      } else {
+        return new Ok(
+          divideFloat($float.sum(dh), $int.to_float($list.length(dh))),
+        );
+      }
+    })(),
+    $list.length(dh),
+  );
+}
+
 function rk4(cd, x, dt) {
   let cong_k = (a, k, s) => {
     return $list.map2(a, k, (u, v) => { return u + (s * v); });
@@ -907,15 +930,15 @@ export function chay(cd, nam) {
                 "let_assert",
                 FILEPATH,
                 "sinh_quyen/cau_truc",
-                534,
+                535,
                 "chay",
                 "Pattern match failed, no pattern matched the value.",
                 {
                   value: $,
-                  start: 16312,
-                  end: 16368,
-                  pattern_start: 16323,
-                  pattern_end: 16331
+                  start: 16340,
+                  end: 16396,
+                  pattern_start: 16351,
+                  pattern_end: 16359
                 }
               )
             } else {
@@ -967,52 +990,57 @@ export function chay(cd, nam) {
   );
 }
 
+function mot_lan(tn, tt, p, truc, t, h, i) {
+  let m = tao_mang(
+    tn.so_cay,
+    tn.so_con,
+    so_lk(tn),
+    tn.so_khoi,
+    truc,
+    t,
+    $ngau_so.tach(h, i),
+  );
+  let cd = cong_dong(m, tt, p, $ngau_so.tach(h, 1000 + i));
+  return [nodf(m), do_mo_dun(m), chay(cd, tn.nam)];
+}
+
 /**
  * Một điểm của đường quét: `lap` mạng với cùng t, mỗi mạng một hạt riêng.
  * Lần lặp i dùng tach(h, i) cho mạng và tach(h, 1000 + i) cho tham số loài,
  * nên mọi trục và mọi t dùng CHUNG bộ tham số loài: chỉ cấu trúc khác.
  */
 export function diem(tn, tt, p, truc, t, h) {
-  let _block;
-  let _pipe = $mt.day(0, tn.lap);
-  _block = $list.map(
-    _pipe,
-    (i) => {
-      let m = tao_mang(
-        tn.so_cay,
-        tn.so_con,
-        so_lk(tn),
-        tn.so_khoi,
-        truc,
-        t,
-        $ngau_so.tach(h, i),
-      );
-      let cd = cong_dong(m, tt, p, $ngau_so.tach(h, 1000 + i));
-      return [nodf(m), do_mo_dun(m), chay(cd, tn.nam)];
-    },
+  let _pipe = $song_song.lap(
+    tn.lap,
+    (_capture) => { return mot_lan(tn, tt, p, truc, t, h, _capture); },
   );
-  let kq = _block;
-  let n = $int.to_float($int.max(tn.lap, 1));
-  let dh = $list.filter_map(kq, (c) => { return c[2].dan_hoi; });
-  return new Diem(
-    t,
-    divideFloat($float.sum($list.map(kq, (c) => { return c[0]; })), n),
-    divideFloat($float.sum($list.map(kq, (c) => { return c[1]; })), n),
-    divideFloat($float.sum($list.map(kq, (c) => { return c[2].ben; })), n),
-    sai_so_chuan($list.map(kq, (c) => { return c[2].ben; })),
-    (() => {
-      if (dh instanceof $Empty) {
-        return new Error(undefined);
-      } else {
-        return new Ok(
-          divideFloat($float.sum(dh), $int.to_float($list.length(dh))),
-        );
-      }
-    })(),
-    $list.length(dh),
-  );
+  return ((_capture) => { return gop_diem(tn, t, _capture); })(_pipe);
 }
 
 export function quet(tn, tt, p, truc, cac_t, h) {
-  return $list.map(cac_t, (t) => { return diem(tn, tt, p, truc, t, h); });
+  let lap = $mt.day(0, tn.lap);
+  let _block;
+  let _pipe = $list.flat_map(
+    cac_t,
+    (t) => { return $list.map(lap, (i) => { return [t, i]; }); },
+  );
+  _block = $song_song.anh_xa(
+    _pipe,
+    (c) => { return mot_lan(tn, tt, p, truc, c[0], h, c[1]); },
+  );
+  let kq = _block;
+  return $list.index_map(
+    cac_t,
+    (t, k) => {
+      return gop_diem(
+        tn,
+        t,
+        (() => {
+          let _pipe$1 = kq;
+          let _pipe$2 = $list.drop(_pipe$1, k * tn.lap);
+          return $list.take(_pipe$2, tn.lap);
+        })(),
+      );
+    },
+  );
 }

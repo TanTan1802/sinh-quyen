@@ -17,6 +17,7 @@ import sinh_quyen/luoi_2d.{type KhoiDau, DongBo, GaySong, MotDiem, NgauNhien} as
 import sinh_quyen/luoi_ngau_nhien as lnn
 import sinh_quyen/ngau_so
 import sinh_quyen/quan_the.{type ThamSo}
+import sinh_quyen/song_song
 
 pub type CaiDat {
   CaiDat(
@@ -333,9 +334,8 @@ fn quet_quy_mo(
   dd_td: Float,
 ) -> #(bieu_do.BieuDo, List(String)) {
   let kq =
-    list.index_map(luoi_quy_mo, fn(om, i) {
-      #(om, chay_mot(c, om, ngau_so.tach(h, 2000 + i)))
-    })
+    list.index_map(luoi_quy_mo, fn(om, i) { #(om, ngau_so.tach(h, 2000 + i)) })
+    |> song_song.anh_xa(fn(d) { #(d.0, chay_mot(c, d.0, d.1)) })
   let dong = [
     "   Ω mỗi ô   Lõi xoáy cuối   Cả vùng dao động   Kết cục",
     ..list.map(kq, fn(d) {

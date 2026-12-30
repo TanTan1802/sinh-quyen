@@ -10,6 +10,7 @@ import sinh_quyen/bieu_do.{type Hinh, BieuDo, Chuoi, Dam, Duong, NetDut, Truc}
 import sinh_quyen/hien_thi
 import sinh_quyen/nguon_hut.{type Manh, CauHinh, Hut, Nguon, Pha} as nh
 import sinh_quyen/quan_the.{type ThamSo}
+import sinh_quyen/song_song
 
 pub type CaiDat {
   CaiDat(
@@ -136,12 +137,12 @@ pub fn bao_cao(c: CaiDat, mau: Bool) -> String {
     #("Phục hồi 1 mảnh hút sát nguồn", thay(manh, [c.so_nguon], Nguon)),
   ]
   let kq_tn =
-    list.map(thi_nghiem, fn(t) {
+    song_song.anh_xa(thi_nghiem, fn(t) {
       #(t.0, nh.tong({ chay(c, t.1, c.di_cu) }.trung_binh))
     })
   // Quét tốc độ di cư.
   let quet =
-    list.map(luoi_di_cu, fn(m) {
+    song_song.anh_xa(luoi_di_cu, fn(m) {
       let k = chay(c, manh, m)
       #(m, nh.tong(k.trung_binh), phan_hut(manh, k.trung_binh))
     })

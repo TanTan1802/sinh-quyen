@@ -45,6 +45,7 @@ import sinh_quyen/phan_loai
 import sinh_quyen/phan_ung as pu
 import sinh_quyen/quan_the.{ThamSo}
 import sinh_quyen/so
+import sinh_quyen/song_song
 
 pub fn main() -> Nil {
   gleeunit.main()
@@ -2819,4 +2820,14 @@ pub fn json_loi_hai_nen_test() {
     let assert Error(e) = ddl.json(s)
     assert string.starts_with(e, "JSON không hợp lệ: ")
   })
+}
+
+pub fn song_song_test() {
+  // Kết quả theo đúng thứ tự đầu vào dù việc dài ngắn khác nhau, kể cả khi
+  // gọi lồng nhau.
+  let nang = fn(i) { int.range(0, { 200 - i } * 50, i, fn(a, _) { a }) }
+  assert song_song.lap(200, nang) == list.map(mt.day(0, 200), fn(i) { i })
+  assert song_song.anh_xa([3, 1, 2], fn(n) { song_song.lap(n, fn(i) { i * n }) })
+    == [[0, 3, 6], [0], [0, 2]]
+  assert song_song.lap(0, fn(i) { i }) == []
 }

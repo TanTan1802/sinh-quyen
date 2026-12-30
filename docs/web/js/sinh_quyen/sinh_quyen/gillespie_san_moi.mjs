@@ -13,6 +13,7 @@ import {
 } from "../gleam.mjs";
 import * as $ngau_so from "../sinh_quyen/ngau_so.mjs";
 import * as $qt from "../sinh_quyen/quan_the.mjs";
+import * as $song_song from "../sinh_quyen/song_song.mjs";
 
 export class CaHaiCon extends $CustomType {}
 export const KetCuc$CaHaiCon = () => new CaHaiCon();
@@ -373,31 +374,35 @@ export function ket_cuc(p, quy_mo, x0, y0, nam, h) {
 }
 
 export function nhieu_lan(p, quy_mo, x0, y0, nam, so_lan, h) {
-  let $ = $int.range(
-    0,
+  let _block;
+  let _pipe = $song_song.lap(
     so_lan,
+    (i) => { return ket_cuc(p, quy_mo, x0, y0, nam, $ngau_so.tach(h, i)); },
+  );
+  _block = $list.fold(
+    _pipe,
     [toList([]), toList([]), 0],
-    (acc, i) => {
+    (acc, k) => {
       let moi;
       let san;
       let no;
       moi = acc[0];
       san = acc[1];
       no = acc[2];
-      let $1 = ket_cuc(p, quy_mo, x0, y0, nam, $ngau_so.tach(h, i));
-      if ($1 instanceof CaHaiCon) {
+      if (k instanceof CaHaiCon) {
         return acc;
-      } else if ($1 instanceof MoiMatTruoc) {
-        let t = $1.nam;
+      } else if (k instanceof MoiMatTruoc) {
+        let t = k.nam;
         return [listPrepend(t, moi), san, no];
-      } else if ($1 instanceof SanMatTruoc) {
-        let t = $1.nam;
+      } else if (k instanceof SanMatTruoc) {
+        let t = k.nam;
         return [moi, listPrepend(t, san), no];
       } else {
         return [moi, san, no + 1];
       }
     },
   );
+  let $ = _block;
   let moi;
   let san;
   let no;

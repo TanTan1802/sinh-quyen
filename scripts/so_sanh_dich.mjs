@@ -69,7 +69,7 @@ function chay(dich, nhom, i) {
       "io:setopts([{encoding,unicode}]), " + (gop ? ERL_GOP : ERL), "-extra", ...ds]];
   const t0 = performance.now();
   return new Promise((ok) =>
-    execFile(ct, ts, { maxBuffer: 1 << 28, env: { ...process.env, NO_COLOR: "1" } }, (loi, ra, err) => {
+    execFile(ct, ts, { maxBuffer: 1 << 28, env: { ...process.env, NO_COLOR: "1", SINH_QUYEN_LUONG: "3" } }, (loi, ra, err) => {
       const tep = fs.readdirSync(thu).sort()
         .map((f) => `\n### ${f}\n` + fs.readFileSync(path.join(thu, f), "utf8")).join("");
       ok({ ra: ((loi ? `[mã thoát ${loi.code}] ${err}` : "") + ra + tep).replaceAll(thu, "@"),
@@ -77,21 +77,27 @@ function chay(dich, nhom, i) {
     }));
 }
 
+// Bản Erlang chia 3 luồng (SINH_QUYEN_LUONG) dù mỗi máy ảo chỉ dùng 1 nhân: đủ
+// để thứ tự xong việc xáo trộn, mà không tranh CPU với các tiến trình khác.
+const chay_xong = viec.map(() => ({}));
+const hang_doi = viec.flatMap((nhom, i) => [["erl", nhom, i], ["js", nhom, i]]);
 const kq = [];
 let k = 0;
 await Promise.all(Array.from({ length: os.availableParallelism() }, async () => {
-  while (k < viec.length) {
-    const i = k++, nhom = viec[i];
-    const js = await chay("js", nhom, i);
-    const erl = await chay("erl", nhom, i);
-    if (nhom.length === 1) { kq.push({ l: nhom[0], js, erl }); continue; }
-    const a = js.ra.split("\x1e"), b = erl.ra.split("\x1e");
-    if (a.length !== nhom.length || b.length !== nhom.length) js.loi = true;
-    nhom.forEach((l, j) => kq.push({
-      l, js: { ...js, ra: a[j], ms: 0 }, erl: { ...erl, ra: b[j], ms: 0 },
-    }));
+  while (k < hang_doi.length) {
+    const [dich, nhom, i] = hang_doi[k++];
+    chay_xong[i][dich] = await chay(dich, nhom, i);
   }
 }));
+viec.forEach((nhom, i) => {
+  const { js, erl } = chay_xong[i];
+  if (nhom.length === 1) { kq.push({ l: nhom[0], js, erl }); return; }
+  const a = js.ra.split("\x1e"), b = erl.ra.split("\x1e");
+  if (a.length !== nhom.length || b.length !== nhom.length) js.loi = true;
+  nhom.forEach((l, j) => kq.push({
+    l, js: { ...js, ra: a[j], ms: 0 }, erl: { ...erl, ra: b[j], ms: 0 },
+  }));
+});
 fs.rmSync(goc, { recursive: true });
 
 let khac = 0, hong = 0;

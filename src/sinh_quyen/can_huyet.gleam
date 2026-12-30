@@ -26,6 +26,7 @@ import gleam/list
 import gleam/option.{type Option, None, Some}
 import sinh_quyen/gillespie.{type ThamSo, type ThongKe, ThongKe} as g
 import sinh_quyen/ngau_so.{type Hat}
+import sinh_quyen/song_song
 
 pub type DiTruyen {
   DiTruyen(
@@ -228,11 +229,14 @@ pub fn nhieu_lan(
   h: Hat,
 ) -> KetQua {
   let #(tg, fs) =
-    int.range(0, so_lan, #([], []), fn(acc, i) {
+    song_song.lap(so_lan, fn(i) {
       let q = chay(p, dt, n0, nam, ngau_so.tach(h, i))
-      case q.tuyet_chung {
+      #(q.tuyet_chung, q.f_cuoi)
+    })
+    |> list.fold(#([], []), fn(acc, q) {
+      case q.0 {
         Some(t) -> #([t, ..acc.0], acc.1)
-        None -> #(acc.0, [q.f_cuoi, ..acc.1])
+        None -> #(acc.0, [q.1, ..acc.1])
       }
     })
   KetQua(ThongKe(so_lan, list.length(tg), list.sort(tg, float.compare)), fs)

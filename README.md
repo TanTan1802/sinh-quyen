@@ -189,9 +189,27 @@ chạy 226 lệnh trên cả hai bản (đã build) rồi so đầu ra và tệp
 | `1.0e6` và `1000000.0` | Cách in số thực | `so.viet` |
 | `tim rùa` không ra gì khi máy không đặt locale UTF-8 | Erlang đọc tham số theo latin1 | Ghép lại đúng byte gốc |
 
-Phần tính nặng trên BEAM chậm hơn: `cau-truc` mất khoảng 36 giây so với 21 giây
-trên Node 22 (cùng máy, chạy chung với lệnh khác). Thông báo lỗi cú pháp JSON là
-của từng nền nên câu chữ khác nhau.
+Thông báo lỗi cú pháp JSON là của từng nền nên câu chữ khác nhau.
+
+**Song song trên nhiều nhân.** Trên BEAM, các lần mô phỏng độc lập được chia cho
+nhiều tiến trình (`song_song.gleam`). Mỗi lần có hạt ngẫu nhiên riêng và kết quả
+ráp lại đúng thứ tự, nên số luồng **không làm đổi đầu ra**. Thời gian (giây, một lần
+đo, kể cả khởi động, máy 4 nhân, OTP 27, Node 22):
+
+| Lệnh | Node | BEAM 1 luồng | 2 luồng | 4 luồng |
+|---|---:|---:|---:|---:|
+| `cau-truc` | 22.6 | 34.4 | 18.6 | **10.3** |
+| `quan-the chuot-dong ran-rao ngau-nhien` | 5.7 | 4.2 | 2.9 | **2.1** |
+| `quan-the chuot-dong ran-rao manh-song` | 3.4 | 3.4 | 2.6 | **1.9** |
+| `ngau-nhien` | 4.4 | 3.0 | 2.2 | **1.7** |
+| `on-dinh` | 4.9 | 6.2 | 4.9 | **4.4** |
+
+Lệnh chỉ có một quỹ đạo dài (`luoi-dong`, lưới 2 chiều không quét) không nhanh hơn, vì
+bước sau cần kết quả bước trước. Mặc định dùng mọi nhân CPU; giới hạn bằng biến môi trường:
+
+```bash
+SINH_QUYEN_LUONG=2 gleam run --target erlang -- cau-truc
+```
 
 ### Các lệnh
 
@@ -1785,7 +1803,7 @@ và trang cũng cho tải hai tệp mẫu về.
    `Int` sang `Float`.
 7. **FFI hai nền:** mỗi hàm ngoài có một `@external(erlang, …)` và một `@external(javascript, …)`: đọc
    tham số, kiểm tra terminal để tô màu, đọc/ghi tệp, `cos`, JSON.
-8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 190 test,
+8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 191 test,
    một số test kiểm tra *toàn vẹn dữ liệu*: các kỷ phải liên tục, loài bị đe
    dọa phải ghi mối đe dọa, loài tuyệt chủng phải mang nhãn EX…
 
@@ -1841,6 +1859,7 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [x] Trang HTML tương tác (kéo thanh trượt b, d, K, th rồi xem quỹ đạo ngay)
 - [x] Tính ED thật từ cây phát sinh chủng loại có chiều dài nhánh
 - [x] Chạy trên Erlang/BEAM (OTP ≥ 27), đầu ra giống bản JavaScript từng ký tự
+- [x] Chạy song song các lần mô phỏng trên BEAM
 
 ## Cấu trúc
 
@@ -1850,6 +1869,7 @@ src/
   sinh_quyen_ffi.mjs            Cầu nối JavaScript thuần (chạy cả trong trình duyệt)
   sinh_quyen_node.mjs           Cầu nối chỉ cho Node (argv, isTTY, ghi tệp)
   sinh_quyen_ffi.erl            Cầu nối cho Erlang/BEAM (cả hai phần trên)
+  sinh_quyen_song_song.erl      list.map song song trên BEAM (cho song_song.gleam)
   sinh_quyen/
     loai.gleam                  Kiểu dữ liệu: Loai, PhanLoai, TinhTrang, NienDai, MoiDeDoa
     du_lieu.gleam               Gộp toàn bộ dữ liệu
@@ -1907,7 +1927,7 @@ src/
     cong_sinh.gleam             Phân loại quan hệ, tuyệt chủng đồng hành, mạng thụ phấn, NODF
     ho_sinh.gleam               Mô hình hai loài hỗ sinh: RK4, cân bằng, ngưỡng Allee
     lenh_cong_sinh.gleam        Lệnh CLI cong-sinh, thu-phan, ho-sinh
-test/sinh_quyen_test.gleam      190 test (gleeunit), chạy trên cả hai nền
+test/sinh_quyen_test.gleam      191 test (gleeunit), chạy trên cả hai nền
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 docs/hinh/                      Ảnh SVG / PNG do chính chương trình vẽ
 docs/du_lieu/                   Thí nghiệm cho ăn mẫu (CSV, JSON) cho phan-ung tep=; chữ của Phụ lục I TT 85/2025

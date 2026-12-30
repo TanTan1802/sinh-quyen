@@ -25,6 +25,7 @@ import gleam/set
 import sinh_quyen/cong_sinh as cs
 import sinh_quyen/ma_tran as mt
 import sinh_quyen/ngau_so.{type Hat}
+import sinh_quyen/song_song
 
 // ── Mạng ─────────────────────────────────────────────────────────────
 
@@ -618,22 +619,34 @@ pub fn diem(
   t: Float,
   h: Hat,
 ) -> Diem {
-  let kq =
-    mt.day(0, tn.lap)
-    |> list.map(fn(i) {
-      let m =
-        tao_mang(
-          tn.so_cay,
-          tn.so_con,
-          so_lk(tn),
-          tn.so_khoi,
-          truc,
-          t,
-          ngau_so.tach(h, i),
-        )
-      let cd = cong_dong(m, tt, p, ngau_so.tach(h, 1000 + i))
-      #(nodf(m), do_mo_dun(m), chay(cd, tn.nam))
-    })
+  song_song.lap(tn.lap, mot_lan(tn, tt, p, truc, t, h, _))
+  |> gop_diem(tn, t, _)
+}
+
+fn mot_lan(
+  tn: ThiNghiem,
+  tt: TuongTac,
+  p: ThamSo,
+  truc: Truc,
+  t: Float,
+  h: Hat,
+  i: Int,
+) -> #(Float, Float, KetQua) {
+  let m =
+    tao_mang(
+      tn.so_cay,
+      tn.so_con,
+      so_lk(tn),
+      tn.so_khoi,
+      truc,
+      t,
+      ngau_so.tach(h, i),
+    )
+  let cd = cong_dong(m, tt, p, ngau_so.tach(h, 1000 + i))
+  #(nodf(m), do_mo_dun(m), chay(cd, tn.nam))
+}
+
+fn gop_diem(tn: ThiNghiem, t: Float, kq: List(#(Float, Float, KetQua))) -> Diem {
   let n = int.to_float(int.max(tn.lap, 1))
   let dh = list.filter_map(kq, fn(c) { { c.2 }.dan_hoi })
   Diem(
@@ -658,7 +671,14 @@ pub fn quet(
   cac_t: List(Float),
   h: Hat,
 ) -> List(Diem) {
-  list.map(cac_t, fn(t) { diem(tn, tt, p, truc, t, h) })
+  // Trải mọi cặp (t, lần lặp) thành một danh sách để chia đều cho các nhân.
+  let lap = mt.day(0, tn.lap)
+  let kq =
+    list.flat_map(cac_t, fn(t) { list.map(lap, fn(i) { #(t, i) }) })
+    |> song_song.anh_xa(fn(c) { mot_lan(tn, tt, p, truc, c.0, h, c.1) })
+  list.index_map(cac_t, fn(t, k) {
+    gop_diem(tn, t, kq |> list.drop(k * tn.lap) |> list.take(tn.lap))
+  })
 }
 
 /// Sai số chuẩn của trung bình: độ lệch chuẩn mẫu / √n (0 nếu n < 2).

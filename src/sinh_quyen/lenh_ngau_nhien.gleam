@@ -14,6 +14,7 @@ import sinh_quyen/gillespie.{type ThamSo, ThamSo} as g
 import sinh_quyen/hien_thi
 import sinh_quyen/loai.{type Loai}
 import sinh_quyen/ngau_so
+import sinh_quyen/song_song
 
 pub type TuyChon {
   TuyChon(
@@ -370,10 +371,9 @@ fn hinh_quy_dao(tc: TuyChon, h: ngau_so.Hat) -> bieu_do.BieuDo {
   let so = 12
   let buoc = tc.nam /. 100.0
   let qd =
-    int.range(0, so, [], fn(acc, i) {
-      [g.quy_dao(tc.p, tc.n, tc.nam, buoc, ngau_so.tach(h, 1000 + i)), ..acc]
+    song_song.lap(so, fn(i) {
+      g.quy_dao(tc.p, tc.n, tc.nam, buoc, ngau_so.tach(h, 1000 + i))
     })
-    |> list.reverse
   let so_mat = list.count(qd, fn(q) { q.tuyet_chung != None })
   let thap_nhat = fn(q: g.QuyDao) {
     list.fold(q.diem, 1.0e9, fn(m, p) { float.min(m, int.to_float(p.1)) })

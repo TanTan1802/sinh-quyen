@@ -25,6 +25,7 @@ import gleam/list
 import gleam/option.{None, Some}
 import sinh_quyen/ngau_so.{type Hat}
 import sinh_quyen/quan_the.{type ThamSo} as qt
+import sinh_quyen/song_song
 
 pub type KetCuc {
   /// Cả hai loài còn sống khi hết thời gian mô phỏng.
@@ -231,9 +232,12 @@ pub fn nhieu_lan(
   h: Hat,
 ) -> ThongKe {
   let #(moi, san, no) =
-    int.range(0, so_lan, #([], [], 0), fn(acc, i) {
+    song_song.lap(so_lan, fn(i) {
+      ket_cuc(p, quy_mo, x0, y0, nam, ngau_so.tach(h, i))
+    })
+    |> list.fold(#([], [], 0), fn(acc, k) {
       let #(moi, san, no) = acc
-      case ket_cuc(p, quy_mo, x0, y0, nam, ngau_so.tach(h, i)) {
+      case k {
         CaHaiCon -> acc
         MoiMatTruoc(t) -> #([t, ..moi], san, no)
         SanMatTruoc(t) -> #(moi, [t, ..san], no)

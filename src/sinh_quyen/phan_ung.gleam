@@ -25,6 +25,7 @@ import gleam/int
 import gleam/list
 import gleam/result
 import sinh_quyen/ma_tran as mt
+import sinh_quyen/song_song
 
 // ── Hàm toán học ─────────────────────────────────────────────────────
 
@@ -450,7 +451,7 @@ pub type XepHang {
 pub fn so_sanh(du_lieu: List(#(Int, Int)), t: Float) -> List(XepHang) {
   let ds =
     cac_mo_hinh()
-    |> list.map(fn(m) { khop(m, du_lieu, t) })
+    |> song_song.anh_xa(fn(m) { khop(m, du_lieu, t) })
     |> list.sort(fn(a, b) { float.compare(a.aicc, b.aicc) })
   let assert [tot, ..] = ds
   let tong =

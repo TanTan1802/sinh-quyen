@@ -15,6 +15,7 @@ import {
 import * as $g from "../sinh_quyen/gillespie.mjs";
 import { ThongKe } from "../sinh_quyen/gillespie.mjs";
 import * as $ngau_so from "../sinh_quyen/ngau_so.mjs";
+import * as $song_song from "../sinh_quyen/song_song.mjs";
 
 export class DiTruyen extends $CustomType {
   constructor(gay_chet, ne_n, the_he, nhap_cu) {
@@ -350,21 +351,28 @@ export function chay(p, dt, n0, nam, h) {
 }
 
 export function nhieu_lan(p, dt, n0, nam, so_lan, h) {
-  let $ = $int.range(
-    0,
+  let _block;
+  let _pipe = $song_song.lap(
     so_lan,
-    [toList([]), toList([])],
-    (acc, i) => {
+    (i) => {
       let q = chay(p, dt, n0, nam, $ngau_so.tach(h, i));
-      let $1 = q.tuyet_chung;
+      return [q.tuyet_chung, q.f_cuoi];
+    },
+  );
+  _block = $list.fold(
+    _pipe,
+    [toList([]), toList([])],
+    (acc, q) => {
+      let $1 = q[0];
       if ($1 instanceof Some) {
         let t = $1[0];
         return [listPrepend(t, acc[0]), acc[1]];
       } else {
-        return [acc[0], listPrepend(q.f_cuoi, acc[1])];
+        return [acc[0], listPrepend(q[1], acc[1])];
       }
     },
   );
+  let $ = _block;
   let tg;
   let fs;
   tg = $[0];

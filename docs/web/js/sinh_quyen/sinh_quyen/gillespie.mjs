@@ -11,6 +11,7 @@ import {
   divideFloat,
 } from "../gleam.mjs";
 import * as $ngau_so from "../sinh_quyen/ngau_so.mjs";
+import * as $song_song from "../sinh_quyen/song_song.mjs";
 
 export class ThamSo extends $CustomType {
   constructor(b, d, k, moi_truong, tham_hoa, muc_tham_hoa) {
@@ -413,20 +414,16 @@ export function tuyet_chung(p, n0, nam, h) {
 }
 
 export function nhieu_lan(p, n0, nam, so_lan, h) {
-  let tg = $int.range(
-    0,
+  let _block;
+  let _pipe = $song_song.lap(
     so_lan,
-    toList([]),
-    (acc, i) => {
-      let $ = tuyet_chung(p, n0, nam, $ngau_so.tach(h, i));
-      if ($ instanceof Some) {
-        let t = $[0];
-        return listPrepend(t, acc);
-      } else {
-        return acc;
-      }
-    },
+    (i) => { return tuyet_chung(p, n0, nam, $ngau_so.tach(h, i)); },
   );
+  _block = $list.filter_map(
+    _pipe,
+    (_capture) => { return $option.to_result(_capture, undefined); },
+  );
+  let tg = _block;
   return new ThongKe(so_lan, $list.length(tg), $list.sort(tg, $float.compare));
 }
 

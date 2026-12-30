@@ -23,6 +23,7 @@ import gleam/int
 import gleam/list
 import gleam/option.{type Option, None, Some}
 import sinh_quyen/ngau_so.{type Hat}
+import sinh_quyen/song_song
 
 pub type ThamSo {
   ThamSo(
@@ -252,12 +253,8 @@ pub type ThongKe {
 
 pub fn nhieu_lan(p: ThamSo, n0: Int, nam: Float, so_lan: Int, h: Hat) -> ThongKe {
   let tg =
-    int.range(0, so_lan, [], fn(acc, i) {
-      case tuyet_chung(p, n0, nam, ngau_so.tach(h, i)) {
-        Some(t) -> [t, ..acc]
-        None -> acc
-      }
-    })
+    song_song.lap(so_lan, fn(i) { tuyet_chung(p, n0, nam, ngau_so.tach(h, i)) })
+    |> list.filter_map(option.to_result(_, Nil))
   ThongKe(so_lan, list.length(tg), list.sort(tg, float.compare))
 }
 

@@ -15,6 +15,7 @@ import sinh_quyen/hien_thi
 import sinh_quyen/lenh_ngau_nhien.{type TuyChon} as nn
 import sinh_quyen/loai.{type Loai}
 import sinh_quyen/ngau_so
+import sinh_quyen/song_song
 
 pub fn huong_dan() -> String {
   "🧬 can-huyet: suy thoái cận huyết và vòng xoáy tuyệt chủng
@@ -147,10 +148,9 @@ pub fn bao_cao(tc: TuyChon, dt: DiTruyen, mau: Bool) -> String {
   let h = ngau_so.tao(tc.hat)
   let p = tc.p
   let qd =
-    int.range(0, 12, [], fn(acc, i) {
-      [ch.quy_dao(p, dt, tc.n, tc.nam, ngau_so.tach(h, 2000 + i)), ..acc]
+    song_song.lap(12, fn(i) {
+      ch.quy_dao(p, dt, tc.n, tc.nam, ngau_so.tach(h, 2000 + i))
     })
-    |> list.reverse
   let so_mat = list.count(qd, fn(q) { q.tuyet_chung != None })
   let lon =
     list.fold(qd, int.to_float(tc.n), fn(m, q) {

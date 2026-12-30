@@ -19,6 +19,7 @@ import sinh_quyen/luoi_thuc_an as lta
 import sinh_quyen/ma_tran as mt
 import sinh_quyen/on_dinh_luoi as od
 import sinh_quyen/so
+import sinh_quyen/song_song
 
 const so_lan_xao = 5
 
@@ -266,7 +267,7 @@ fn ngau_nhien(mau: Bool) -> #(List(String), Hinh) {
   let d = 1.0
   let du =
     [0.0, 0.25, 0.5, 0.75, 1.0]
-    |> list.map(fn(pm) {
+    |> song_song.anh_xa(fn(pm) {
       let do_ =
         [11, 23, 37]
         |> list.map(fn(h) {
@@ -349,7 +350,7 @@ fn quet_ho_sinh(
 ) -> #(List(String), List(Hinh)) {
   let ket_qua =
     [0.0, 0.5, 1.0, 2.0]
-    |> list.map(fn(g) {
+    |> song_song.anh_xa(fn(g) {
       let he = ld.dung_ho_sinh(luoi, ld.CauHinh(..ch, ho_sinh: g), [], qs)
       let kq = ld.mo_phong(he, ld.khoi_dau(he, []), nam, 0.1, 30)
       #(g, he, od.phan_tich(he, ld.cuoi(kq)))
@@ -628,7 +629,7 @@ fn pho_ngau_nhien(mau: Bool) -> #(List(String), List(Hinh)) {
     ),
   ]
   let kq =
-    list.map(cap, fn(c2) {
+    song_song.anh_xa(cap, fn(c2) {
       let #(pm, ten) = c2
       let j = od.ngau_nhien(s, c, sigma, d, pm, 11)
       let pho = mt.pho(j)

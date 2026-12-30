@@ -23,6 +23,7 @@ import sinh_quyen/gillespie_san_moi.{
 }
 import sinh_quyen/ngau_so.{type Hat}
 import sinh_quyen/quan_the.{type ThamSo} as qt
+import sinh_quyen/song_song
 
 pub type CauHinh {
   CauHinh(
@@ -349,9 +350,10 @@ pub fn nhieu_lan(
   h: Hat,
 ) -> ThongKe {
   let #(tg, m, sn, no) =
-    int.range(0, so_lan, #([], 0, 0, 0), fn(acc, i) {
+    song_song.lap(so_lan, fn(i) { ket_cuc(c, s, nam, ngau_so.tach(h, i)) })
+    |> list.fold(#([], 0, 0, 0), fn(acc, k) {
       let #(tg, m, sn, no) = acc
-      case ket_cuc(c, s, nam, ngau_so.tach(h, i)) {
+      case k {
         CaHaiCon -> acc
         MoiMatTruoc(t) -> #([t, ..tg], m + 1, sn, no)
         SanMatTruoc(t) -> #([t, ..tg], m, sn + 1, no)

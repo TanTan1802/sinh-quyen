@@ -19,6 +19,7 @@ import * as $gillespie_san_moi from "../sinh_quyen/gillespie_san_moi.mjs";
 import { CaHaiCon, MoiBungNo, MoiMatTruoc, SanMatTruoc } from "../sinh_quyen/gillespie_san_moi.mjs";
 import * as $ngau_so from "../sinh_quyen/ngau_so.mjs";
 import * as $qt from "../sinh_quyen/quan_the.mjs";
+import * as $song_song from "../sinh_quyen/song_song.mjs";
 
 export class CauHinh extends $CustomType {
   constructor(p, quy_mo, so_manh, di_cu_moi, di_cu_san) {
@@ -552,11 +553,15 @@ export function quy_dao(c, s, nam, buoc_mau, h) {
 }
 
 export function nhieu_lan(c, s, nam, so_lan, h) {
-  let $ = $int.range(
-    0,
+  let _block;
+  let _pipe = $song_song.lap(
     so_lan,
+    (i) => { return ket_cuc(c, s, nam, $ngau_so.tach(h, i)); },
+  );
+  _block = $list.fold(
+    _pipe,
     [toList([]), 0, 0, 0],
-    (acc, i) => {
+    (acc, k) => {
       let tg;
       let m;
       let sn;
@@ -565,20 +570,20 @@ export function nhieu_lan(c, s, nam, so_lan, h) {
       m = acc[1];
       sn = acc[2];
       no = acc[3];
-      let $1 = ket_cuc(c, s, nam, $ngau_so.tach(h, i));
-      if ($1 instanceof CaHaiCon) {
+      if (k instanceof CaHaiCon) {
         return acc;
-      } else if ($1 instanceof MoiMatTruoc) {
-        let t = $1.nam;
+      } else if (k instanceof MoiMatTruoc) {
+        let t = k.nam;
         return [listPrepend(t, tg), m + 1, sn, no];
-      } else if ($1 instanceof SanMatTruoc) {
-        let t = $1.nam;
+      } else if (k instanceof SanMatTruoc) {
+        let t = k.nam;
         return [listPrepend(t, tg), m, sn + 1, no];
       } else {
         return [tg, m, sn, no + 1];
       }
     },
   );
+  let $ = _block;
   let tg;
   let m;
   let sn;
