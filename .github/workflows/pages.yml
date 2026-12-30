@@ -7,6 +7,11 @@ on:
     branches: [main]
     paths: ["docs/web/**", "docs/anh/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
+    inputs:
+      thu_hong:
+        description: Cố ý làm hỏng lần triển khai đầu, để kiểm tra bước tự thử lại
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -22,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.trien_khai.outputs.page_url }}
+      url: ${{ steps.lan_1.outputs.page_url || steps.lan_2.outputs.page_url || steps.lan_3.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Gom trang và ảnh vào _site
@@ -40,8 +45,56 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true
-      - uses: actions/upload-pages-artifact@v3
+      # GitHub đôi khi lỗi lúc triển khai dù trang không sai: thử tối đa 3 lần.
+      # Mỗi lần tải lên một gói tên khác, vì trùng tên thì bước triển khai từ chối.
+      - name: Tải lên (lần 1)
+        uses: actions/upload-pages-artifact@v3
+        continue-on-error: true
         with:
+          name: github-pages
           path: _site
-      - id: trien_khai
+      - name: Triển khai (lần 1)
+        id: lan_1
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+        with:
+          artifact_name: ${{ inputs.thu_hong && 'khong-co-goi-nay' || 'github-pages' }}
+
+      - name: Chờ 30 giây rồi thử lại
+        if: steps.lan_1.outcome == 'failure'
+        run: |
+          echo "::warning::Triển khai lần 1 không được, đang thử lại."
+          sleep 30
+      - name: Tải lên (lần 2)
+        if: steps.lan_1.outcome == 'failure'
+        uses: actions/upload-pages-artifact@v3
+        continue-on-error: true
+        with:
+          name: github-pages-2
+          path: _site
+      - name: Triển khai (lần 2)
+        id: lan_2
+        if: steps.lan_1.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+        with:
+          artifact_name: github-pages-2
+
+      - name: Chờ 2 phút rồi thử lần cuối
+        if: steps.lan_2.outcome == 'failure'
+        run: |
+          echo "::warning::Triển khai lần 2 không được, đang thử lần cuối."
+          sleep 120
+      - name: Tải lên (lần 3)
+        if: steps.lan_2.outcome == 'failure'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          name: github-pages-3
+          path: _site
+      # Lần cuối mà vẫn hỏng thì báo đỏ như bình thường.
+      - name: Triển khai (lần 3)
+        id: lan_3
+        if: steps.lan_2.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-3
