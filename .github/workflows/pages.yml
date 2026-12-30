@@ -5,7 +5,7 @@ name: Trang web
 on:
   push:
     branches: [main]
-    paths: ["docs/web/**", "docs/anh/**", "scripts/gop_web.mjs", ".github/workflows/pages.yml"]
+    paths: ["docs/web/**", "docs/anh/**", "scripts/gop_web.mjs", "scripts/kiem_tra_trinh_duyet.mjs", ".github/workflows/pages.yml"]
   workflow_dispatch:
     inputs:
       thu_hong:
@@ -35,6 +35,19 @@ jobs:
           node-version: "22"
       - name: Dựng trang vào _site (gộp JavaScript, chép ảnh)
         run: node scripts/gop_web.mjs _site
+      # Hỏng ở đây thì dừng, trang đang chạy trên Pages giữ nguyên bản cũ.
+      - name: Kiểm tra bằng trình duyệt (Chrome có sẵn trên máy CI)
+        run: |
+          npm install --silent --no-save --prefix "$RUNNER_TEMP/pw" playwright-core@1.63.0
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" TRINH_DUYET=chrome node scripts/kiem_tra_trinh_duyet.mjs _site anh-chup-loi
+      - name: Lưu ảnh chụp khi kiểm tra hỏng
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: anh-chup-loi
+          path: anh-chup-loi
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/configure-pages@v6
         with:
           enablement: true

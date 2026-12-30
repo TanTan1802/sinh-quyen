@@ -1220,6 +1220,9 @@ quả với dòng lệnh** (trang hiện sẵn lệnh tương ứng, có nút sa
   nén các module bằng esbuild; trong repo vẫn là tệp rời, dễ đọc và chạy thẳng
   được. Trên mạng 4G chậm giả lập (trễ 150 ms, 1,6 Mbit/s), số liệu đầu tiên
   hiện sau 2,3 giây thay vì 5,6 giây, 39 yêu cầu thay vì 190.
+- **Kiểm tra trước khi đưa lên:** `scripts/kiem_tra_trinh_duyet.mjs` mở trang
+  bằng trình duyệt thật, so bản đã gộp với bản tệp rời ở cả 6 thẻ, thử màn hình
+  hẹp, mất mạng, không có Web Worker và tốc độ. Hỏng một mục thì không triển khai.
 - **Không làm đứng trang:** các phép tính lặp nhiều lần chia thành mẻ nhỏ, chạy
   song song trong **Web Worker** (`nhom_tho.js` chia việc, `tho.js` là luồng,
   `tinh.js` gọi mã Gleam), biểu đồ hiện dần; đổi thiết lập giữa chừng thì các
@@ -1882,6 +1885,7 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [x] Chạy song song các lần mô phỏng trên BEAM
 - [x] Chạy song song trên trang web (Web Worker), kể cả hoạt hình lưới
 - [x] Gộp và nén JavaScript khi đưa lên GitHub Pages, mở trang nhanh hơn trên mạng chậm
+- [x] Kiểm tra trang bằng trình duyệt thật trong CI trước khi triển khai
 
 ## Cấu trúc
 
