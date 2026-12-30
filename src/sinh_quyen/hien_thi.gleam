@@ -103,13 +103,16 @@ pub fn tia_lua(chuoi: List(Float), rong: Int) -> String {
 
 /// Có nên tô màu ANSI không: chỉ khi in ra terminal thật (theo NO_COLOR /
 /// FORCE_COLOR).
+@external(erlang, "sinh_quyen_ffi", "co_mau")
 @external(javascript, "../sinh_quyen_node.mjs", "co_mau")
 pub fn co_mau() -> Bool
 
 /// Đọc một tệp văn bản UTF-8.
+@external(erlang, "sinh_quyen_ffi", "doc_tep")
 @external(javascript, "../sinh_quyen_node.mjs", "doc_tep")
 pub fn doc_tep(duong_dan: String) -> Result(String, String)
 
 /// Ghi một tệp văn bản (tạo thư mục nếu cần).
+@external(erlang, "sinh_quyen_ffi", "ghi_tep")
 @external(javascript, "../sinh_quyen_node.mjs", "ghi_tep")
 pub fn ghi_tep(duong_dan: String, noi_dung: String) -> Result(Nil, String)

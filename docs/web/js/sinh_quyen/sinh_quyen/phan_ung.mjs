@@ -1,3 +1,4 @@
+import * as $bool from "../../gleam_stdlib/gleam/bool.mjs";
 import * as $float from "../../gleam_stdlib/gleam/float.mjs";
 import * as $int from "../../gleam_stdlib/gleam/int.mjs";
 import * as $list from "../../gleam_stdlib/gleam/list.mjs";
@@ -344,15 +345,15 @@ function lap_nm(loop$f, loop$dinh, loop$con, loop$tol) {
         "let_assert",
         FILEPATH,
         "sinh_quyen/phan_ung",
-        196,
+        198,
         "lap_nm",
         "Pattern match failed, no pattern matched the value.",
         {
           value: dinh$1,
-          start: 6321,
-          end: 6348,
-          pattern_start: 6332,
-          pattern_end: 6341
+          start: 6381,
+          end: 6408,
+          pattern_start: 6392,
+          pattern_end: 6401
         }
       )
     } else {
@@ -367,15 +368,15 @@ function lap_nm(loop$f, loop$dinh, loop$con, loop$tol) {
         "let_assert",
         FILEPATH,
         "sinh_quyen/phan_ung",
-        197,
+        199,
         "lap_nm",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $,
-          start: 6351,
-          end: 6386,
-          pattern_start: 6362,
-          pattern_end: 6368
+          start: 6411,
+          end: 6446,
+          pattern_start: 6422,
+          pattern_end: 6428
         }
       )
     }
@@ -413,15 +414,15 @@ function lap_nm(loop$f, loop$dinh, loop$con, loop$tol) {
           "let_assert",
           FILEPATH,
           "sinh_quyen/phan_ung",
-          212,
+          214,
           "lap_nm",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 6865,
-            end: 6903,
-            pattern_start: 6876,
-            pattern_end: 6883
+            start: 6925,
+            end: 6963,
+            pattern_start: 6936,
+            pattern_end: 6943
           }
         )
       }
@@ -612,36 +613,46 @@ function sai_so_hessian(f, x) {
     },
   );
   let h = _block;
-  let _pipe$1 = $mt.day(0, n);
-  return $list.try_map(
-    _pipe$1,
-    (i) => {
-      let ei = $list.index_map(
-        x,
-        (_, k) => {
-          let $ = k === i;
-          if ($) {
-            return 1.0;
-          } else {
-            return 0.0;
-          }
-        },
-      );
-      return $result.try$(
-        $mt.giai(h, ei),
-        (cot) => {
-          let v = $mt.phan_tu(toList([cot]), 0, i);
-          let $ = v > 0.0;
-          if ($) {
-            return new Ok(
-              (() => {
-                let _pipe$2 = $float.square_root(v);
-                return $result.unwrap(_pipe$2, 0.0);
-              })(),
-            );
-          } else {
-            return new Error(undefined);
-          }
+  let nhieu = 1e-7 * (1.0 + $float.absolute_value(f(x)));
+  return $bool.guard(
+    $list.any(
+      $mt.day(0, n),
+      (i) => { return $float.absolute_value($mt.phan_tu(h, i, i)) < nhieu; },
+    ),
+    new Error(undefined),
+    () => {
+      let _pipe$1 = $mt.day(0, n);
+      return $list.try_map(
+        _pipe$1,
+        (i) => {
+          let ei = $list.index_map(
+            x,
+            (_, k) => {
+              let $ = k === i;
+              if ($) {
+                return 1.0;
+              } else {
+                return 0.0;
+              }
+            },
+          );
+          return $result.try$(
+            $mt.giai(h, ei),
+            (cot) => {
+              let v = $mt.phan_tu(toList([cot]), 0, i);
+              let $ = v > 0.0;
+              if ($) {
+                return new Ok(
+                  (() => {
+                    let _pipe$2 = $float.square_root(v);
+                    return $result.unwrap(_pipe$2, 0.0);
+                  })(),
+                );
+              } else {
+                return new Error(undefined);
+              }
+            },
+          );
         },
       );
     },
@@ -731,15 +742,15 @@ export function tham_so(k) {
         "let_assert",
         FILEPATH,
         "sinh_quyen/phan_ung",
-        397,
+        409,
         "tham_so",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $,
-          start: 12068,
-          end: 12110,
-          pattern_start: 12079,
-          pattern_end: 12086
+          start: 12613,
+          end: 12655,
+          pattern_start: 12624,
+          pattern_end: 12631
         }
       )
     } else {
@@ -766,15 +777,15 @@ export function tham_so(k) {
         "let_assert",
         FILEPATH,
         "sinh_quyen/phan_ung",
-        406,
+        418,
         "tham_so",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $,
-          start: 12308,
-          end: 12350,
-          pattern_start: 12319,
-          pattern_end: 12326
+          start: 12853,
+          end: 12895,
+          pattern_start: 12864,
+          pattern_end: 12871
         }
       )
     } else {
@@ -861,15 +872,15 @@ export function so_sanh(du_lieu, t) {
       "let_assert",
       FILEPATH,
       "sinh_quyen/phan_ung",
-      443,
+      455,
       "so_sanh",
       "Pattern match failed, no pattern matched the value.",
       {
         value: ds,
-        start: 13568,
-        end: 13593,
-        pattern_start: 13579,
-        pattern_end: 13588
+        start: 14113,
+        end: 14138,
+        pattern_start: 14124,
+        pattern_end: 14133
       }
     )
   } else {
@@ -1024,15 +1035,15 @@ export function juliano(du_lieu) {
               "let_assert",
               FILEPATH,
               "sinh_quyen/phan_ung",
-              548,
+              560,
               "juliano",
               "Pattern match failed, no pattern matched the value.",
               {
                 value: b1,
-                start: 16861,
-                end: 16884,
-                pattern_start: 16872,
-                pattern_end: 16879
+                start: 17406,
+                end: 17429,
+                pattern_start: 17417,
+                pattern_end: 17424
               }
             )
           } else {
@@ -1042,15 +1053,15 @@ export function juliano(du_lieu) {
                 "let_assert",
                 FILEPATH,
                 "sinh_quyen/phan_ung",
-                548,
+                560,
                 "juliano",
                 "Pattern match failed, no pattern matched the value.",
                 {
                   value: b1,
-                  start: 16861,
-                  end: 16884,
-                  pattern_start: 16872,
-                  pattern_end: 16879
+                  start: 17406,
+                  end: 17429,
+                  pattern_start: 17417,
+                  pattern_end: 17424
                 }
               )
             } else {
@@ -1062,15 +1073,15 @@ export function juliano(du_lieu) {
                   "let_assert",
                   FILEPATH,
                   "sinh_quyen/phan_ung",
-                  548,
+                  560,
                   "juliano",
                   "Pattern match failed, no pattern matched the value.",
                   {
                     value: b1,
-                    start: 16861,
-                    end: 16884,
-                    pattern_start: 16872,
-                    pattern_end: 16879
+                    start: 17406,
+                    end: 17429,
+                    pattern_start: 17417,
+                    pattern_end: 17424
                   }
                 )
               }
@@ -1082,15 +1093,15 @@ export function juliano(du_lieu) {
               "let_assert",
               FILEPATH,
               "sinh_quyen/phan_ung",
-              549,
+              561,
               "juliano",
               "Pattern match failed, no pattern matched the value.",
               {
                 value: s1,
-                start: 16887,
-                end: 16910,
-                pattern_start: 16898,
-                pattern_end: 16905
+                start: 17432,
+                end: 17455,
+                pattern_start: 17443,
+                pattern_end: 17450
               }
             )
           } else {
@@ -1100,15 +1111,15 @@ export function juliano(du_lieu) {
                 "let_assert",
                 FILEPATH,
                 "sinh_quyen/phan_ung",
-                549,
+                561,
                 "juliano",
                 "Pattern match failed, no pattern matched the value.",
                 {
                   value: s1,
-                  start: 16887,
-                  end: 16910,
-                  pattern_start: 16898,
-                  pattern_end: 16905
+                  start: 17432,
+                  end: 17455,
+                  pattern_start: 17443,
+                  pattern_end: 17450
                 }
               )
             } else {
@@ -1120,15 +1131,15 @@ export function juliano(du_lieu) {
                   "let_assert",
                   FILEPATH,
                   "sinh_quyen/phan_ung",
-                  549,
+                  561,
                   "juliano",
                   "Pattern match failed, no pattern matched the value.",
                   {
                     value: s1,
-                    start: 16887,
-                    end: 16910,
-                    pattern_start: 16898,
-                    pattern_end: 16905
+                    start: 17432,
+                    end: 17455,
+                    pattern_start: 17443,
+                    pattern_end: 17450
                   }
                 )
               }

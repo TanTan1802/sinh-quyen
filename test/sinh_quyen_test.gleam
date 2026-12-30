@@ -3,6 +3,7 @@ import gleam/float
 import gleam/int
 import gleam/list
 import gleam/option.{None, Some}
+import gleam/result
 import gleam/set
 import gleam/string
 import gleeunit
@@ -43,6 +44,7 @@ import sinh_quyen/on_dinh_luoi as od
 import sinh_quyen/phan_loai
 import sinh_quyen/phan_ung as pu
 import sinh_quyen/quan_the.{ThamSo}
+import sinh_quyen/so
 
 pub fn main() -> Nil {
   gleeunit.main()
@@ -2787,4 +2789,34 @@ pub fn bao_ve_lenh_test() {
   // Loài tiền sử không có dòng bảo vệ.
   let assert Ok(tien_su) = list.find(ds, fn(l) { !loai.dang_song(l) })
   assert lenh_bao_ton.dong_bao_ve(tien_su) == []
+}
+
+// ── Hai nền biên dịch: JavaScript và Erlang ─────────────────────────
+
+pub fn viet_so_hai_nen_test() {
+  // BEAM viết 1.0e6 ở chỗ JavaScript viết 1000000.0: so.viet thống nhất lại.
+  assert so.viet(1_000_000.0) == "1000000.0"
+  assert so.viet(-250_000.0) == "-250000.0"
+  assert so.viet(1_234_567.5) == "1234567.5"
+  assert so.viet(0.00001) == "0.00001"
+  assert so.viet(-0.0000125) == "-0.0000125"
+  assert so.viet(0.05) == "0.05"
+  assert so.viet(0.0) == "0.0"
+  assert so.viet(1.0e-9) == "1.0e-9"
+  assert so.viet(1.0e30) == "1.0e30"
+}
+
+pub fn khoang_tin_cay_cham_bien_test() {
+  // h chạm biên 0: Hessian suy biến, nên không có khoảng tin cậy nào, thay vì
+  // một khoảng do nhiễu làm tròn quyết định (từng khác nhau giữa hai nền).
+  let ra = sinh_quyen.chay(["phan-ung", "bythotrephes"])
+  assert string.contains(ra, "a = 0.0825 [—] · h → 0 (chạm biên: về loại I)")
+}
+
+pub fn json_loi_hai_nen_test() {
+  assert result.is_ok(ddl.json(" [1, 2.5, null, \"đá\"] \n"))
+  list.each(["", "[1, 2", "{\"a\": }", "[1] thừa", "\"\\q\""], fn(s) {
+    let assert Error(e) = ddl.json(s)
+    assert string.starts_with(e, "JSON không hợp lệ: ")
+  })
 }

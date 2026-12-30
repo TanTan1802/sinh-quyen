@@ -12,6 +12,7 @@ import sinh_quyen/du_lieu/bao_ve_vn
 import sinh_quyen/du_lieu/ed_cay
 import sinh_quyen/hien_thi
 import sinh_quyen/loai.{type Loai}
+import sinh_quyen/so
 
 pub fn bao_cao(ds: List(Loai)) -> String {
   let tk = bao_ton.thong_ke(ds)
@@ -290,11 +291,10 @@ fn phan_tram(x: Float) -> String {
   let v = x *. 100.0
   case v >=. 99.9 {
     True -> {
-      let s = float.to_string(float.floor(v *. 1000.0) /. 1000.0)
+      let s = so.viet(float.floor(v *. 1000.0) /. 1000.0)
       s <> "%"
     }
-    False ->
-      float.to_string(int.to_float(float.round(v *. 10.0)) /. 10.0) <> "%"
+    False -> so.viet(int.to_float(float.round(v *. 10.0)) /. 10.0) <> "%"
   }
 }
 
@@ -302,7 +302,7 @@ fn phan_tram(x: Float) -> String {
 fn so_g(x: Float) -> String {
   case x >=. 100.0, x >=. 10.0 {
     True, _ -> int.to_string(float.round(x))
-    _, True -> float.to_string(int.to_float(float.round(x *. 10.0)) /. 10.0)
+    _, True -> so.viet(int.to_float(float.round(x *. 10.0)) /. 10.0)
     _, _ -> hien_thi.so_2(x)
   }
 }

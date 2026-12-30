@@ -9,6 +9,7 @@ import gleam/int
 import gleam/list
 import gleam/string
 import sinh_quyen/loai.{type Loai, DaTuyetChung, HienDai, HoaThachSong}
+import sinh_quyen/so
 
 pub type Ky {
   Ky(ma: String, ten: String, dai: String, bat_dau: Float, ket_thuc: Float)
@@ -134,7 +135,7 @@ pub fn dong_ho_24h(trieu_nam_truoc: Float) -> String {
 
 /// Định dạng số triệu năm kiểu Việt: 0,25 · 66 · 538,8
 pub fn dinh_dang(trieu_nam: Float) -> String {
-  let s = float.to_string(float.to_precision(trieu_nam, 3))
+  let s = so.viet(float.to_precision(trieu_nam, 3))
   let s = case string.ends_with(s, ".0") {
     True -> string.drop_end(s, 2)
     False -> s

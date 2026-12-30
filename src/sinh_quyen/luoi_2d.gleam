@@ -70,6 +70,7 @@ pub type KetQua {
   )
 }
 
+@external(erlang, "math", "atan2")
 @external(javascript, "../sinh_quyen_ffi.mjs", "atan2")
 fn atan2(y: Float, x: Float) -> Float
 

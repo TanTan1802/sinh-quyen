@@ -82,5 +82,6 @@ fn ln(x: Float) -> Float {
   float.logarithm(x) |> result.unwrap(-700.0)
 }
 
+@external(erlang, "math", "cos")
 @external(javascript, "../sinh_quyen_ffi.mjs", "cos")
 fn cos(x: Float) -> Float

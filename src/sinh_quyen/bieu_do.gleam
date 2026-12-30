@@ -17,6 +17,7 @@ import gleam/list
 import gleam/option.{type Option}
 import gleam/result
 import gleam/string
+import sinh_quyen/so
 
 // ── Mô tả biểu đồ ────────────────────────────────────────────────────
 
@@ -267,10 +268,13 @@ type O {
 pub fn ve_terminal(bd: BieuDo, rong: Int, cao: Int, mau: Bool) -> List(String) {
   let w = rong * 2
   let h = cao * 4
+  // Điểm rơi đúng giữa hai ô (như trị riêng thực trên trục đối xứng) luôn
+  // làm tròn lên, không để sai số làm tròn 10⁻¹⁶ quyết định.
+  let o_cua = fn(v) { float.round(v +. 1.0e-9) }
   let toa_do = fn(p: #(Float, Float)) {
     #(
-      float.round(ti_le(bd.x, p.0) *. int.to_float(w - 1)),
-      h - 1 - float.round(ti_le(bd.y, p.1) *. int.to_float(h - 1)),
+      o_cua(ti_le(bd.x, p.0) *. int.to_float(w - 1)),
+      h - 1 - o_cua(ti_le(bd.y, p.1) *. int.to_float(h - 1)),
     )
   }
   let moc_chuoi =
@@ -560,7 +564,7 @@ fn bien(s: String) -> String {
 }
 
 fn f(x: Float) -> String {
-  float.to_string(int.to_float(float.round(x *. 10.0)) /. 10.0)
+  so.viet(int.to_float(float.round(x *. 10.0)) /. 10.0)
 }
 
 fn kieu_svg() -> String {

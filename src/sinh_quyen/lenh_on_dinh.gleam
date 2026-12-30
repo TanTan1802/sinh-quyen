@@ -4,6 +4,7 @@
 import gleam/float
 import gleam/int
 import gleam/list
+import gleam/order
 import gleam/result
 import gleam/string
 import sinh_quyen/bieu_do.{
@@ -17,6 +18,7 @@ import sinh_quyen/luoi_dong as ld
 import sinh_quyen/luoi_thuc_an as lta
 import sinh_quyen/ma_tran as mt
 import sinh_quyen/on_dinh_luoi as od
+import sinh_quyen/so
 
 const so_lan_xao = 5
 
@@ -99,7 +101,7 @@ pub fn chay(
           <> int.to_string(float.round(tn.nam))
           <> " năm rồi giải Newton"
           <> case tn.hs >. 0.0 {
-            True -> " · có hỗ sinh γ=" <> float.to_string(tn.hs)
+            True -> " · có hỗ sinh γ=" <> so.viet(tn.hs)
             False -> ""
           },
         ],
@@ -356,7 +358,7 @@ fn quet_ho_sinh(
     ket_qua
     |> list.map(fn(c) {
       let #(g, he, p) = c
-      let dau = "   " <> string.pad_end(float.to_string(g), 6, " ")
+      let dau = "   " <> string.pad_end(so.viet(g), 6, " ")
       case p {
         Error(Nil) -> dau <> "  (Newton không hội tụ)"
         Ok(p) -> {
@@ -385,7 +387,7 @@ fn quet_ho_sinh(
     [
       "",
       "🔁 QUÉT CƯỜNG ĐỘ HỖ SINH trên lưới thật (h_m = "
-        <> float.to_string(ch.bao_hoa_ho_sinh)
+        <> so.viet(ch.bao_hoa_ho_sinh)
         <> ")",
       "   γ      sống        λ₁      May  xáo bất ổn",
     ],
@@ -438,7 +440,7 @@ fn tot_nhat(
   case list.sort(on, fn(a, b) { float.compare(a.1, b.1) }), on, list.last(on) {
     [#(g, l), ..], [#(g0, _), ..], Ok(#(g1, _)) if g != g0 && g != g1 -> [
       "   📈 Độ đàn hồi lớn nhất ở γ = "
-        <> float.to_string(g)
+        <> so.viet(g)
         <> " (λ₁ = "
         <> so_4(l)
         <> "), lớn hơn cả lưới thức ăn thuần lẫn hỗ sinh mạnh: hình",
@@ -447,7 +449,7 @@ fn tot_nhat(
     ]
     [#(g, l), ..], _, _ -> [
       "   📈 Độ đàn hồi lớn nhất ở γ = "
-      <> float.to_string(g)
+      <> so.viet(g)
       <> " (λ₁ = "
       <> so_4(l)
       <> ").",
@@ -511,7 +513,7 @@ pub fn bieu_do_pho(
         #(0.0, 0.0 -. y_tran),
         #(0.0, y_tran),
       ]),
-      Chuoi("Trị riêng", 0, Cham, False, pho),
+      Chuoi("Trị riêng", 0, Cham, False, sap_de_ve(pho)),
     ],
     moc: [],
   )
@@ -818,4 +820,15 @@ fn bao_cao_ngau_nhien(p: od.PhoNgauNhien, mau: Bool) -> String {
     ["", ..bieu_do.ve_terminal(bd, 60, 14, mau)],
   ])
   |> string.join("\n")
+}
+
+/// Thứ tự vẽ các trị riêng, so ở 9 chữ số thập phân: hai trị riêng có phần thực
+/// bằng nhau (chỉ lệch nhau vì làm tròn) thì xét phần ảo, nên tệp SVG giống
+/// nhau trên cả JavaScript lẫn Erlang.
+fn sap_de_ve(pho: List(#(Float, Float))) -> List(#(Float, Float)) {
+  let tron = fn(x) { float.round(x *. 1.0e9) }
+  list.sort(pho, fn(a, b) {
+    int.compare(tron(b.0), tron(a.0))
+    |> order.break_tie(int.compare(tron(b.1), tron(a.1)))
+  })
 }

@@ -5,6 +5,7 @@ import * as $string from "../../gleam_stdlib/gleam/string.mjs";
 import { toList, CustomType as $CustomType, divideFloat } from "../gleam.mjs";
 import * as $loai from "../sinh_quyen/loai.mjs";
 import { DaTuyetChung, HienDai, HoaThachSong } from "../sinh_quyen/loai.mjs";
+import * as $so from "../sinh_quyen/so.mjs";
 
 export class Ky extends $CustomType {
   constructor(ma, ten, dai, bat_dau, ket_thuc) {
@@ -224,7 +225,7 @@ export function dong_ho_24h(trieu_nam_truoc) {
  * Định dạng số triệu năm kiểu Việt: 0,25 · 66 · 538,8
  */
 export function dinh_dang(trieu_nam) {
-  let s = $float.to_string($float.to_precision(trieu_nam, 3));
+  let s = $so.viet($float.to_precision(trieu_nam, 3));
   let _block;
   let $ = $string.ends_with(s, ".0");
   if ($) {

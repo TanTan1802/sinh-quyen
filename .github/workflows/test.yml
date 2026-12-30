@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
 
       # Dự án biên dịch sang JavaScript (target = "javascript" trong gleam.toml),
-      # nên chỉ cần Gleam và Node. Không cần Erlang/OTP.
+      # nên việc này chỉ cần Gleam và Node; bản Erlang ở việc "erlang" bên dưới.
       - uses: erlef/setup-beam@v1
         with:
           otp-version: false
@@ -96,3 +96,25 @@ jobs:
           node scripts/xay_web.mjs
           git diff --exit-code docs/web/js || (echo "docs/web/js cũ: chạy gleam build && node scripts/xay_web.mjs" && exit 1)
           node scripts/kiem_tra_web.mjs
+
+  # Cùng mã nguồn trên máy ảo Erlang: chạy test, rồi so đầu ra với bản
+  # JavaScript từng ký tự một.
+  erlang:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: "27"
+          gleam-version: "1.14.0"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: gleam test --target erlang
+      - name: Tham số có dấu khi máy không đặt locale UTF-8
+        run: LC_ALL=C gleam run --target erlang -- tim rùa | grep "Rafetus swinhoei"
+      - name: So với bản JavaScript
+        run: |
+          gleam build --target javascript
+          gleam build --target erlang
+          node scripts/so_sanh_dich.mjs

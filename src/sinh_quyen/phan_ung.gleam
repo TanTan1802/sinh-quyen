@@ -19,6 +19,7 @@
 //// Khoảng tin cậy 95% từ ma trận Hessian (xấp xỉ Wald trên thang log).
 //// Chọn mô hình bằng AICc = −2 ln L + 2k + 2k(k + 1)/(n − k − 1).
 
+import gleam/bool
 import gleam/float
 import gleam/int
 import gleam/list
@@ -27,6 +28,7 @@ import sinh_quyen/ma_tran as mt
 
 // ── Hàm toán học ─────────────────────────────────────────────────────
 
+@external(erlang, "sinh_quyen_ffi", "mu")
 @external(javascript, "../sinh_quyen_ffi.mjs", "exp")
 fn exp(x: Float) -> Float
 
@@ -358,6 +360,16 @@ fn sai_so_hessian(
         { pp -. pm -. mp +. mm } /. { 4.0 *. e *. e }
       })
     })
+  // Đạo hàm bậc hai không vượt nổi sai số làm tròn của sai phân (cỡ
+  // 10⁻¹⁶·|f|/e²) nghĩa là dữ liệu không xác định được tham số đó, như h khi
+  // chạm biên 0: coi là suy biến thay vì đảo một ma trận toàn nhiễu.
+  let nhieu = 1.0e-7 *. { 1.0 +. float.absolute_value(f(x)) }
+  use <- bool.guard(
+    list.any(mt.day(0, n), fn(i) {
+      float.absolute_value(mt.phan_tu(h, i, i)) <. nhieu
+    }),
+    Error(Nil),
+  )
   mt.day(0, n)
   |> list.try_map(fn(i) {
     let ei =

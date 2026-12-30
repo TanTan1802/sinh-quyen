@@ -25,6 +25,7 @@ import gleam/option.{type Option, None, Some}
 import gleam/result
 import gleam/string
 import sinh_quyen/du_lieu/cho_an.{type BoDuLieu, type Nhom, BoDuLieu, Nhom}
+import sinh_quyen/so
 
 // ── CSV ──────────────────────────────────────────────────────────────
 
@@ -248,6 +249,7 @@ pub fn tu_ban_ghi(
 }
 
 // Mã nhóm dùng được trên dòng lệnh: chữ thường, chữ số, "-".
+@external(erlang, "sinh_quyen_ffi", "bo_dau")
 @external(javascript, "../sinh_quyen_ffi.mjs", "bo_dau")
 fn bo_dau(s: String) -> String
 
@@ -403,6 +405,7 @@ pub fn tu_csv(
 
 // ── JSON ─────────────────────────────────────────────────────────────
 
+@external(erlang, "sinh_quyen_ffi", "json_doc")
 @external(javascript, "../sinh_quyen_ffi.mjs", "json_doc")
 fn json_doc(van_ban: String) -> Result(Dynamic, String)
 
@@ -716,7 +719,7 @@ pub fn sang_json(b: BoDuLieu) -> String {
   "{\n  \"ten\": "
   <> chuoi_json(b.ten)
   <> ",\n  \"thoi_gian\": "
-  <> float.to_string(b.thoi_gian)
+  <> so.viet(b.thoi_gian)
   <> ",\n  \"nguon\": "
   <> chuoi_json(b.nguon)
   <> ",\n  \"nhom\": [\n"

@@ -10,6 +10,7 @@ import sinh_quyen/hien_thi.{so_2, ten}
 import sinh_quyen/ho_sinh as hs
 import sinh_quyen/loai.{type Loai}
 import sinh_quyen/luoi_thuc_an as lta
+import sinh_quyen/so
 
 // ── cong-sinh ───────────────────────────────────────────────────────
 
@@ -386,7 +387,7 @@ fn bao_cao(la: Loai, lb: Loai, d: DoiTac, tc: TuyChon) -> String {
     <> " · a = "
     <> so_2(a)
     <> " · b = "
-    <> float.to_string(float.to_precision(b, 3))
+    <> so.viet(float.to_precision(b, 3))
   }
   let ket_thuc = fn(v: Float) {
     case kq.bung_no, v <=. 0.0 {
@@ -428,9 +429,9 @@ fn bao_cao(la: Loai, lb: Loai, d: DoiTac, tc: TuyChon) -> String {
   {
     True, _, _ -> [
       "💥 BÙNG NỔ: h = 0 nên lợi ích tăng tuyến tính theo đối tác, và b₁·b₂ = "
-        <> float.to_string(float.to_precision(p.b1 *. p.b2, 5))
+        <> so.viet(float.to_precision(p.b1 *. p.b2, 5))
         <> " > a₁·a₂ = "
-        <> float.to_string(float.to_precision(p.a1 *. p.a2, 5))
+        <> so.viet(float.to_precision(p.a1 *. p.a2, 5))
         <> ".",
       "   Hai loài kéo nhau tăng mãi. May (1981) gọi đó là \"cuộc truy hoan của lợi ích qua lại\" (orgy of mutual benefaction).",
       "   Ngoài tự nhiên lợi ích luôn bão hòa: một bông hoa chỉ cần đủ phấn, một con ong chỉ uống được ngần ấy mật. Bỏ h=0 để thấy hệ ổn định trở lại.",

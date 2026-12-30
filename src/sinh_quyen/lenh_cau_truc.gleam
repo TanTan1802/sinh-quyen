@@ -13,6 +13,7 @@ import sinh_quyen/cau_truc.{
 } as ct
 import sinh_quyen/hien_thi
 import sinh_quyen/ngau_so
+import sinh_quyen/so
 
 pub fn huong_dan() -> String {
   "🕸  cau-truc: cấu trúc mạng và ổn định (Thébault & Fontaine 2010)
@@ -613,7 +614,7 @@ fn so_0(x: Float) -> String {
 
 fn so_2(x: Float) -> String {
   let v = int.to_float(float.round(x *. 100.0)) /. 100.0
-  float.to_string(v)
+  so.viet(v)
   |> fn(s) {
     case string.split_once(s, ".") {
       Ok(#(a, b)) -> a <> "." <> string.pad_end(b, 2, "0")

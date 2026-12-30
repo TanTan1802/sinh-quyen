@@ -6,7 +6,7 @@ một ngôn ngữ hàm, kiểu tĩnh, cú pháp gọn, biên dịch sang Erlang 
 JavaScript.
 
 🌐 **Trang tương tác:** https://tantan1802.github.io/sinh-quyen/: mô phỏng chạy
-ngay trong trình duyệt, 406 ảnh thật và bài viết cho 124 loài, dòng thời gian
+ngay trong trình duyệt, 424 ảnh thật và bài viết cho 124 loài, dòng thời gian
 538 triệu năm, đố vui nhận diện loài. Cài được như ứng dụng (PWA) và dùng được
 khi mất mạng sau lần mở đầu (`docs/web/sw.js`).
 
@@ -163,6 +163,35 @@ gleam run -- tro-giup
 ```bash
 gleam test
 ```
+
+### Chạy trên Erlang/BEAM
+
+Cùng mã nguồn chạy được trên máy ảo Erlang, không cần Node. Cần **Erlang/OTP ≥ 27**
+(bản 25 đi kèm Ubuntu 24.04 quá cũ, thư viện chuẩn của Gleam không biên dịch được).
+
+```bash
+gleam run --target erlang -- tim rùa
+```
+
+```bash
+gleam test --target erlang
+```
+
+Mặc định vẫn là JavaScript, vì trang web dùng bản đó. `node scripts/so_sanh_dich.mjs`
+chạy 226 lệnh trên cả hai bản (đã build) rồi so đầu ra và tệp SVG/CSV/JSON: hiện
+**giống nhau từng ký tự**. Lần so đầu lộ ra những chỗ mà test thường không thấy:
+
+| Khác nhau | Nguyên nhân | Cách sửa |
+|---|---|---|
+| Khoảng tin cậy của *a* khi h → 0: `[—]` hay `[0.0671; 0.101]` | Hessian suy biến, sai phân chỉ còn nhiễu làm tròn | Đạo hàm bậc hai nhỏ hơn mức nhiễu thì coi là không xác định (`[—]`) |
+| Tên loài trên biểu đồ khi hai loài mất cùng lúc | Thứ tự duyệt `Dict` khác nhau | Hòa thì xét thứ tự loài |
+| Điểm trên biểu đồ lệch một hàng, thứ tự trị riêng trong SVG | Giá trị đúng nửa ô, lệch nhau 10⁻¹⁶ | Làm tròn có biên 10⁻⁹ |
+| `1.0e6` và `1000000.0` | Cách in số thực | `so.viet` |
+| `tim rùa` không ra gì khi máy không đặt locale UTF-8 | Erlang đọc tham số theo latin1 | Ghép lại đúng byte gốc |
+
+Phần tính nặng trên BEAM chậm hơn: `cau-truc` mất khoảng 36 giây so với 21 giây
+trên Node 22 (cùng máy, chạy chung với lệnh khác). Thông báo lỗi cú pháp JSON là
+của từng nền nên câu chữ khác nhau.
 
 ### Các lệnh
 
@@ -1754,8 +1783,9 @@ và trang cũng cho tải hai tệp mẫu về.
    để lấy dữ liệu ra (`let assert HoaThachSong(dong_doi:, ..) = l.nien_dai`).
 6. **Phép toán số thực có toán tử riêng:** `+.`, `/.`, `<.`. Gleam không tự đổi
    `Int` sang `Float`.
-7. **FFI:** `sinh_quyen_ffi.mjs` đọc `process.argv`, kiểm tra `isTTY` để quyết định tô màu, và ghi tệp SVG qua `@external`.
-8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 150 test,
+7. **FFI hai nền:** mỗi hàm ngoài có một `@external(erlang, …)` và một `@external(javascript, …)`: đọc
+   tham số, kiểm tra terminal để tô màu, đọc/ghi tệp, `cos`, JSON.
+8. **Hàm thuần dễ test:** `chay(args) -> String` không đụng tới I/O. Có 190 test,
    một số test kiểm tra *toàn vẹn dữ liệu*: các kỷ phải liên tục, loài bị đe
    dọa phải ghi mối đe dọa, loài tuyệt chủng phải mang nhãn EX…
 
@@ -1810,7 +1840,7 @@ Bộ dữ liệu chỉ phục vụ việc học:
 - [x] Suy thoái cận huyết, vòng xoáy tuyệt chủng và cứu hộ di truyền (nhập cư)
 - [x] Trang HTML tương tác (kéo thanh trượt b, d, K, th rồi xem quỹ đạo ngay)
 - [x] Tính ED thật từ cây phát sinh chủng loại có chiều dài nhánh
-- [ ] Chạy trên Erlang/BEAM (cần OTP ≥ 27) và so sánh với target JavaScript
+- [x] Chạy trên Erlang/BEAM (OTP ≥ 27), đầu ra giống bản JavaScript từng ký tự
 
 ## Cấu trúc
 
@@ -1819,6 +1849,7 @@ src/
   sinh_quyen.gleam              CLI: phân tích tham số → chuỗi kết quả
   sinh_quyen_ffi.mjs            Cầu nối JavaScript thuần (chạy cả trong trình duyệt)
   sinh_quyen_node.mjs           Cầu nối chỉ cho Node (argv, isTTY, ghi tệp)
+  sinh_quyen_ffi.erl            Cầu nối cho Erlang/BEAM (cả hai phần trên)
   sinh_quyen/
     loai.gleam                  Kiểu dữ liệu: Loai, PhanLoai, TinhTrang, NienDai, MoiDeDoa
     du_lieu.gleam               Gộp toàn bộ dữ liệu
@@ -1876,7 +1907,7 @@ src/
     cong_sinh.gleam             Phân loại quan hệ, tuyệt chủng đồng hành, mạng thụ phấn, NODF
     ho_sinh.gleam               Mô hình hai loài hỗ sinh: RK4, cân bằng, ngưỡng Allee
     lenh_cong_sinh.gleam        Lệnh CLI cong-sinh, thu-phan, ho-sinh
-test/sinh_quyen_test.gleam      187 test (gleeunit)
+test/sinh_quyen_test.gleam      190 test (gleeunit), chạy trên cả hai nền
 vendor/                         gleam_stdlib + gleeunit (bản offline)
 docs/hinh/                      Ảnh SVG / PNG do chính chương trình vẽ
 docs/du_lieu/                   Thí nghiệm cho ăn mẫu (CSV, JSON) cho phan-ung tep=; chữ của Phụ lục I TT 85/2025
@@ -1885,6 +1916,6 @@ docs/anh/                       Ảnh thật của các loài + nguon.json (tác
 docs/bai/                       Bài viết chi tiết từng loài (JSON, theo nhóm)
 docs/loai/                      Một trang Markdown cho mỗi loài (sinh bởi scripts/tao_trang_loai.mjs)
 docs/chup/                      Ảnh chụp trang web cho README
-scripts/                        xay_web.mjs (chép module cho trang), kiem_tra_web.mjs, tao_anh.mjs, tao_anh_nho.py, tao_trang_loai.mjs, tao_bai.mjs, lay_natgeo.mjs; cay/ (cây phát sinh: rda_luong.py, tinh_ed.mjs, doi_chieu_ed.py)
+scripts/                        xay_web.mjs (chép module cho trang), kiem_tra_web.mjs, so_sanh_dich.mjs (so bản JavaScript với bản Erlang), tao_anh.mjs, tao_anh_nho.py, tao_trang_loai.mjs, tao_bai.mjs, lay_natgeo.mjs; cay/ (cây phát sinh: rda_luong.py, tinh_ed.mjs, doi_chieu_ed.py)
 scripts/inat/                   Lọc dữ liệu mở iNaturalist, chọn và duyệt ảnh, gộp vào docs/anh
 ```

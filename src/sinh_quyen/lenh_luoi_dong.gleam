@@ -6,6 +6,7 @@ import gleam/float
 import gleam/int
 import gleam/list
 import gleam/option.{None, Some}
+import gleam/order
 import gleam/result
 import gleam/set
 import gleam/string
@@ -15,6 +16,7 @@ import sinh_quyen/hien_thi.{so_2}
 import sinh_quyen/loai.{type Loai}
 import sinh_quyen/luoi_dong.{type KetQua, type Nut} as ld
 import sinh_quyen/luoi_thuc_an as lta
+import sinh_quyen/so
 
 pub type ThiNghiem {
   ThiNghiem(
@@ -255,27 +257,26 @@ fn tieu_de(he: List(Nut), luoi: lta.Luoi, tn: ThiNghiem) -> List(String) {
     case tn.xn >. 0.0, tn.h >. 0.0 {
       True, _ ->
         "   Holling III · h="
-        <> float.to_string(tn.h)
+        <> so.viet(tn.h)
         <> " · xₙ="
-        <> float.to_string(tn.xn)
+        <> so.viet(tn.xn)
         <> " · F_pq = β·s_q·x_q·x_p / (1 + h·Σₖ βₖsₖxₖ), s = x/(x + xₙ) · RK4 dt="
-        <> float.to_string(dt)
+        <> so.viet(dt)
       False, True ->
         "   Holling II · h="
-        <> float.to_string(tn.h)
+        <> so.viet(tn.h)
         <> " · F_pq = β·x_q·x_p / (1 + h·Σₖ βₖxₖ) · RK4 dt="
-        <> float.to_string(dt)
+        <> so.viet(dt)
       False, False ->
-        "   dxᵢ/dt = xᵢ·(rᵢ + Σⱼ aᵢⱼ·xⱼ) · Holling I · RK4 dt="
-        <> float.to_string(dt)
+        "   dxᵢ/dt = xᵢ·(rᵢ + Σⱼ aᵢⱼ·xⱼ) · Holling I · RK4 dt=" <> so.viet(dt)
     },
     ..list.append(
       case tn.hs >. 0.0 {
         True -> [
           "   + Hỗ sinh · γ="
-          <> float.to_string(tn.hs)
+          <> so.viet(tn.hs)
           <> " · h_m="
-          <> float.to_string(tn.hsh)
+          <> so.viet(tn.hsh)
           <> " · Mᵢ = Σⱼ γxⱼ / (1 + h_m·Σⱼ γxⱼ) · "
           <> int.to_string(list.length(tn.quan_he))
           <> " quan hệ hỗ trợ",
@@ -287,11 +288,11 @@ fn tieu_de(he: List(Nut), luoi: lta.Luoi, tn: ThiNghiem) -> List(String) {
           case tn.ag {
             True ->
               "   + Arditi–Ginzburg · c="
-              <> float.to_string(tn.c)
+              <> so.viet(tn.c)
               <> " · mẫu số c·x_p + h·Σβsx (phụ thuộc tỉ lệ mồi / kẻ săn)"
             False ->
               "   + Beddington–DeAngelis · c="
-              <> float.to_string(tn.c)
+              <> so.viet(tn.c)
               <> " · mẫu số thêm c·x_p (kẻ săn cùng loài cản trở nhau)"
           },
           "",
@@ -340,7 +341,7 @@ fn bao_cao_goc(
       "💥 BÙNG NỔ ở năm "
       <> so_2(t)
       <> ": sinh khối vượt "
-      <> float.to_string(ld.tran_bung_no)
+      <> so.viet(ld.tran_bung_no)
       <> ", mô phỏng dừng lại. Xem phần HỖ SINH bên dưới.",
     ]
     None, [] -> ["✅ Mọi loài cùng tồn tại."]
@@ -437,9 +438,7 @@ fn ghi_holling_3(
         |> list.map(fn(n) { hien_thi.ten(ds, n.ma) })
       [
         "",
-        "🦎 PHẢN ỨNG CHỨC NĂNG HOLLING III (xₙ = "
-          <> float.to_string(tn.xn)
-          <> ")",
+        "🦎 PHẢN ỨNG CHỨC NĂNG HOLLING III (xₙ = " <> so.viet(tn.xn) <> ")",
         "   Tốc độ tấn công nhân với s = x/(x + xₙ): mồi càng hiếm càng khó tìm. Kẻ săn nhiều mồi tự CHUYỂN sang mồi đông hơn (prey switching).",
       ]
       |> list.append(case tru_an {
@@ -494,7 +493,7 @@ fn ghi_bd(
       [
         "",
         "🤼 KẺ SĂN CẢN TRỞ NHAU · BEDDINGTON–DeANGELIS (c = "
-          <> float.to_string(tn.c)
+          <> so.viet(tn.c)
           <> ")",
         "   Mẫu số cộng thêm c·x_kẻ_săn: cùng loài càng đông thì càng tốn thời gian tranh mồi, giữ lãnh thổ, nên mỗi con ăn ít hơn.",
         "   Lượng ăn bị mất do cản trở, trung bình theo bậc: "
@@ -542,9 +541,7 @@ fn ghi_ag(
       let n = int.to_string(list.length(ke_san))
       [
         "",
-        "⚖ PHẢN ỨNG TỈ LỆ · ARDITI–GINZBURG (c = "
-          <> float.to_string(tn.c)
-          <> ")",
+        "⚖ PHẢN ỨNG TỈ LỆ · ARDITI–GINZBURG (c = " <> so.viet(tn.c) <> ")",
         "   Mẫu số c·x_p + h·Σβsx, không có số hạng 1: lượng ăn của mỗi kẻ săn chỉ phụ thuộc tỉ lệ mồi / kẻ săn.",
         "   🌱 Tốc độ tăng trưởng KHI HIẾM (đẩy một loài xuống gần 0, giữ nguyên các loài khác): bao nhiêu kẻ săn tự hồi phục được?",
         "      Arditi–Ginzburg: "
@@ -575,7 +572,7 @@ fn ghi_holling(ds: List(Loai), he: List(Nut), tn: ThiNghiem) -> List(String) {
       let doi = chet_doi_chac_chan(he)
       [
         "",
-        "🍽  PHẢN ỨNG CHỨC NĂNG HOLLING II (h = " <> float.to_string(tn.h) <> ")",
+        "🍽  PHẢN ỨNG CHỨC NĂNG HOLLING II (h = " <> so.viet(tn.h) <> ")",
         "   Mỗi kẻ săn mất thời gian h để xử lý một con mồi, nên ăn tối đa 1/h = "
           <> so_2(1.0 /. tn.h)
           <> " dù mồi nhiều đến đâu.",
@@ -624,7 +621,7 @@ fn bao_cao_so_sanh(
     list.flatten([
       list.map(tn.bo, fn(m) { "loại bỏ " <> hien_thi.ten(ds, m) }),
       list.map(tn.san, fn(c) {
-        "săn " <> hien_thi.ten(ds, c.0) <> " (e=" <> float.to_string(c.1) <> ")"
+        "săn " <> hien_thi.ten(ds, c.0) <> " (e=" <> so.viet(c.1) <> ")"
       }),
     ])
     |> string.join(", ")
@@ -973,7 +970,7 @@ fn kim_tu_thap(he: List(Nut), cuoi: List(Float)) -> List(String) {
   ["🔺 KIM TỰ THÁP SINH KHỐI (tổng sinh khối cuối mỗi bậc)", ..dong]
   |> list.append([
     "   💡 Mỗi bậc chỉ nhận được một phần nhỏ năng lượng của bậc dưới (hiệu suất ε = "
-    <> float.to_string(ld.mac_dinh.hieu_suat)
+    <> so.viet(ld.mac_dinh.hieu_suat)
     <> "), nên sinh khối thu hẹp dần lên đỉnh. Vì vậy kẻ săn đầu bảng luôn hiếm và dễ tổn thương nhất.",
   ])
 }
@@ -1148,7 +1145,7 @@ fn ghi_ho_sinh(
           "   💥 Bùng nổ ở năm "
             <> so_2(t)
             <> ". Với h_m = "
-            <> float.to_string(tn.hsh)
+            <> so.viet(tn.hsh)
             <> case tn.hsh >. 0.0 {
             True -> ", lợi ích vẫn quá lớn so với cạnh tranh trong loài."
             False ->
@@ -1162,9 +1159,9 @@ fn ghi_ho_sinh(
         [
           "",
           "🤝 HỖ SINH TRONG LƯỚI (γ = "
-            <> float.to_string(tn.hs)
+            <> so.viet(tn.hs)
             <> ", h_m = "
-            <> float.to_string(tn.hsh)
+            <> so.viet(tn.hsh)
             <> ")",
           "   "
             <> int.to_string(list.length(tn.quan_he))
@@ -1280,6 +1277,7 @@ fn hinh_luoi(
         dict.get(kq.mat, a) |> result.unwrap(0.0),
         dict.get(kq.mat, b) |> result.unwrap(0.0),
       )
+      |> order.break_tie(int.compare(a, b))
     })
   let hinh2 = case mat {
     [] -> []

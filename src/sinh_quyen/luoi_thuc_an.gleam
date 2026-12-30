@@ -103,6 +103,9 @@ pub fn chuoi_dai_nhat(luoi: Luoi) -> List(String) {
   luoi
   |> dict.values()
   |> list.filter(fn(l) { l.che_do_an == TuDuong })
+  // Thứ tự duyệt Dict khác nhau giữa các nền: sắp theo mã để hòa thì vẫn
+  // chọn cùng một chuỗi.
+  |> list.sort(fn(a, b) { string.compare(a.ma, b.ma) })
   |> list.map(fn(l) { dfs_dai_nhat(luoi, l.ma, set.new()) })
   |> list.fold([], fn(tot_nhat, c) {
     case list.length(c) > list.length(tot_nhat) {

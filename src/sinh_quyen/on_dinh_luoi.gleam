@@ -313,6 +313,7 @@ fn nua_chuan(h: Hat) -> #(Float, Hat) {
   #(float.absolute_value(r *. cos(6.283185307179586 *. u2)), h)
 }
 
+@external(erlang, "math", "cos")
 @external(javascript, "../sinh_quyen_ffi.mjs", "cos")
 fn cos(x: Float) -> Float
 
@@ -425,6 +426,7 @@ pub fn duong_elip(e: Elip, so_diem: Int) -> List(#(Float, Float)) {
   })
 }
 
+@external(erlang, "math", "sin")
 @external(javascript, "../sinh_quyen_ffi.mjs", "sin")
 fn sin(x: Float) -> Float
 

@@ -30,7 +30,9 @@ import sinh_quyen/lenh_tien_su
 import sinh_quyen/loai.{type Loai, DaTuyetChung, HienDai, HoaThachSong}
 import sinh_quyen/luoi_thuc_an as lta
 import sinh_quyen/phan_loai
+import sinh_quyen/so
 
+@external(erlang, "sinh_quyen_ffi", "argv")
 @external(javascript, "./sinh_quyen_node.mjs", "argv")
 fn argv() -> List(String)
 
@@ -338,7 +340,7 @@ fn xem(
     False -> []
     True -> {
       let bac = case lta.bac_dinh_duong(luoi, l.ma) {
-        Ok(b) -> float.to_string(float.to_precision(b, 2))
+        Ok(b) -> so.viet(float.to_precision(b, 2))
         Error(Nil) -> "(chưa đủ dữ liệu)"
       }
       let an = case l.che_do_an {

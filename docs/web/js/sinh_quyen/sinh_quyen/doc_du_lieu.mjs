@@ -19,6 +19,7 @@ import {
 } from "../gleam.mjs";
 import * as $cho_an from "../sinh_quyen/du_lieu/cho_an.mjs";
 import { BoDuLieu, Nhom } from "../sinh_quyen/du_lieu/cho_an.mjs";
+import * as $so from "../sinh_quyen/so.mjs";
 import { bo_dau, json_doc } from "../sinh_quyen_ffi.mjs";
 
 const FILEPATH = "src/sinh_quyen/doc_du_lieu.gleam";
@@ -669,15 +670,15 @@ function truong_bat_buoc(ten, bo_giai, gia_tri_gia) {
             "let_assert",
             FILEPATH,
             "sinh_quyen/doc_du_lieu",
-            480,
+            483,
             "truong_bat_buoc",
             "Pattern match failed, no pattern matched the value.",
             {
               value: ten,
-              start: 14989,
-              end: 15015,
-              pattern_start: 15000,
-              pattern_end: 15009
+              start: 15104,
+              end: 15130,
+              pattern_start: 15115,
+              pattern_end: 15124
             }
           )
         } else {
@@ -1048,7 +1049,7 @@ export function sang_json(b) {
   );
   _block = $string.join(_pipe, ",\n");
   let nhom = _block;
-  return ((((((("{\n  \"ten\": " + chuoi_json(b.ten)) + ",\n  \"thoi_gian\": ") + $float.to_string(
+  return ((((((("{\n  \"ten\": " + chuoi_json(b.ten)) + ",\n  \"thoi_gian\": ") + $so.viet(
     b.thoi_gian,
   )) + ",\n  \"nguon\": ") + chuoi_json(b.nguon)) + ",\n  \"nhom\": [\n") + nhom) + "\n  ]\n}\n";
 }

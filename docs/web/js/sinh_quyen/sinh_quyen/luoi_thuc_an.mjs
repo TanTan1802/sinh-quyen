@@ -201,12 +201,16 @@ export function chuoi_dai_nhat(luoi) {
     _pipe$1,
     (l) => { return l.che_do_an instanceof TuDuong; },
   );
-  let _pipe$3 = $list.map(
+  let _pipe$3 = $list.sort(
     _pipe$2,
+    (a, b) => { return $string.compare(a.ma, b.ma); },
+  );
+  let _pipe$4 = $list.map(
+    _pipe$3,
     (l) => { return dfs_dai_nhat(luoi, l.ma, $set.new$()); },
   );
   return $list.fold(
-    _pipe$3,
+    _pipe$4,
     toList([]),
     (tot_nhat, c) => {
       let $ = $list.length(c) > $list.length(tot_nhat);

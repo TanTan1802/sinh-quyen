@@ -15,6 +15,7 @@ import sinh_quyen/lenh_san_moi_ngau_nhien
 import sinh_quyen/loai.{type Loai}
 import sinh_quyen/luoi_thuc_an as lta
 import sinh_quyen/quan_the.{type Diem, type ThamSo, ThamSo}
+import sinh_quyen/so
 
 pub type KichBan {
   KichBan(
@@ -1332,5 +1333,5 @@ fn day(tu: Int, den: Int) -> List(Int) {
 
 /// Tham số nhỏ như 0.004 vẫn hiện đủ chữ số có nghĩa.
 fn so_gon(x: Float) -> String {
-  float.to_string(float.to_precision(x, 4))
+  so.viet(float.to_precision(x, 4))
 }
